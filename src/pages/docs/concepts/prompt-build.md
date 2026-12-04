@@ -10,16 +10,16 @@ Prompt Build 可以通过四个概念建立理解：
 
 | 概念 | 职责 |
 | --- | --- |
-| Structure | 定义提示词的槽位、挂载点、排序与预算骨架 |
+| Structure | 定义提示词的消息序列、Anchor / Slot 锚点与有序树编排骨架 |
 | Source | 提供 Preset、Lore、Narrative 投影、Session 工作历史与本轮输入 |
 | Activation | 按启用状态、关键词或运行时事实求值本轮是否纳入 |
 | Trace | 说明来源选择、加工、激活与消息投影的可观察记录 |
 
 ## 保存启用（Enabled）与本轮生效（Active）
 
-`Enabled` 是创作者长期保存的启用状态，`Active` 则是单轮提示词编译的动态计算结果，二者不能混淆
+`Enabled` 表示创作者保存的启用开关状态，`Active` 则是某轮提示词编译时动态求值后的实际生效结果。
 
-例如，一个 Lore 条目可以长期处于 `Enabled`，而本轮是否 `Active` 由其 Activation 条件和当前事实决定。作者正文处理器也只能修改本轮候选内容或激活结果，不会改写已保存的原文。
+例如，一条 Lore 设定可以长期保持 `Enabled`，但在某一轮是否 `Active` 并进入模型上下文，取决于它的触发条件是否与当前剧情事实匹配。扩展处理器对正文或候选内容的加工也只作用于本轮编译结果，不会修改已保存的原文数据。
 
 ## 从内容来源到模型接入
 
@@ -32,10 +32,8 @@ Prompt Build 可以通过四个概念建立理解：
   → AI Gateway / Adapter 映射 Provider 请求并记录外部响应事实
 ~~~
 
-PromptBuild 属于 Application；Loom Core 的旧 Pass 原型已退役。Gateway / Adapter 负责 Provider 调用与协议映射，不决定正文提交。Content Tool 描述进入 PromptBuild；Native Function Tools 与 messages 分开传递。
+Prompt Build 在应用层完成组装，随后交由 Gateway / Adapter 映射为各模型服务商的请求协议并记录返回结果。用于提示词说明的 Content Tool 描述会随消息一起编入上下文，而原生函数调用工具（Native Function Tools）则作为独立参数传给模型接口。
 
 ## 链路追踪（Trace）的价值
 
-长篇故事的上下文往往极其庞大。缺少链路追踪时，创作者只能猜测某段设定为什么被遗忘、为什么被截断，或是哪段逻辑修改了最终输出
-
-可查阅的编译链路将这些猜测转变为明确的事实：来源文件、版本编号、装配顺序与激活原因全部有迹可循，让复杂的长篇创作重获掌控感
+长篇故事往往同时包含大量设定、历史消息与动态规则。Prompt Build 在编译过程中记录来源文件、版本号、装配位置、激活条件以及加工前后的变化，创作者可以直接在检查视图中核对某条设定为何生效或未被纳入，排查上下文问题时无需盲猜。

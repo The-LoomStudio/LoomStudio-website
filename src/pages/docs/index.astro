@@ -3,15 +3,15 @@ import DocsLayout from '../../layouts/DocsLayout.astro';
 import { ArrowRight } from '@lucide/astro';
 
 const cards = [
-  { href: '/docs/architecture', title: '开发者架构地图', copy: '追踪文件导入、剧情创建、模型与工具如何连接本地数据，查看每一步的职责与边界' },
+  { href: '/docs/architecture', title: '开发者架构地图', copy: '查看文件导入、剧情创建、模型与工具如何连接本地数据，梳理各模块的职责划分' },
   { href: '/docs/getting-started', title: '快速开始', copy: '安装并启动 Loom Studio，配置模型并开始第一段故事' },
-  { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: '正文节点与分支保存故事；根 Session 按正文模式采用回复，讨论保留在工作记录' },
-  { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: '区分普通工作 Session 与 Timeline 根 Session，以及各自的 Transcript 和上下文' },
-  { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: 'Runtime 组合来源，按 Activation 与 DFS 编排；可选处理器加工正文并留下构建观察' },
-  { href: '/docs/concepts/composition-skeleton', title: '设定层与装配骨架', copy: '存储拓扑与装配投影分离，让世界设定与运行时上下文井然有序' },
-  { href: '/docs/concepts/extension-system', title: '插件与扩展体系', copy: '安装包、模块与实例分层；扩展权限受 Host API 约束，服务端模块仍是可信代码' },
-  { href: '/docs/concepts/trace-and-audit', title: '可解释性与 Trace', copy: '查看构建投影、Provider Observation、运行记录与数据变更；各记录范围不同' },
-  { href: '/docs/concepts/local-first', title: '本地数据边界', copy: '工作区数据保存在本机；发送给外部模型的上下文取决于所配置的 Provider' },
+  { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: '用节点和分支组织故事正文与世界线；工作讨论单独留在会话记录，不混入剧情' },
+  { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: '说明故事根会话与独立工作会话的分工，以及工具调用和对话记录如何进入上下文' },
+  { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: '将预设、世界设定、故事正文和当前输入按顺序编译为发往模型的提示词' },
+  { href: '/docs/concepts/composition-skeleton', title: '设定层与装配骨架', copy: '将设定文件的目录分类与发送给模型的排列顺序分开管理，按锚点和触发条件动态装配' },
+  { href: '/docs/concepts/extension-system', title: '插件与扩展体系', copy: '介绍扩展包、模块与运行实例的三层结构，以及声明式权限和单文件 Loom Script' },
+  { href: '/docs/concepts/trace-and-audit', title: '可解释性与 Trace', copy: '查看每次请求的提示词组装来源、模型调用记录、用量统计与结构化数据变更' },
+  { href: '/docs/concepts/local-first', title: '本地数据边界', copy: '故事、设定与凭据保存在本机；连接外部模型时，组装好的上下文会发送至所选服务商' },
 ];
 const overviewHeadings = [
   { depth: 2, slug: '从故事开始', text: '从故事开始' },
@@ -25,7 +25,7 @@ const overviewHeadings = [
 >
   <section class="docs-intro" data-motion-reveal>
     <h2 id="从故事开始">从故事开始</h2>
-    <p>Loom Studio 是面向深度长篇角色扮演与互动叙事的桌面创作工具，故事可以持续生长，Agent 可以在幕后推演，提示词装配可通过已有构建记录检查</p>
+    <p>Loom Studio 是面向长篇角色扮演与互动叙事的桌面创作工具。故事正文、Agent 工作推演与提示词组装各自独立管理，并保留构建观察记录供随时查阅。</p>
   </section>
 
   <section class="docs-card-grid" data-motion-group>

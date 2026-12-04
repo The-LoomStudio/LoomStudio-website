@@ -175,13 +175,13 @@ const connectionKinds = { call: '调用', write: '写入', read: '读取', retur
 const regionColumns = { client: 2, server: 2, runtime: 2, storage: 3, extensions: 1, external: 1 };
 
 const examples: Record<string, { title: string; text: string }> = {
-  lore: { title: '让 Nom 记得图书馆规则', text: '把“借阅规则”作为 Lore 挂到故事助手的 Preset。它是否进入这一轮，还取决于条目启用、激活与编排；保存资源并不等于已经发送给模型。' },
-  adoption: { title: '让扩展加入 Nom 的故事', text: 'Card 显式采用一个参与 Timeline 的扩展。新故事初始化它的 State；仅在全局安装这个扩展，不会自动替所有故事添加状态。' },
+  lore: { title: '让 Nom 记得图书馆规则', text: '把“借阅规则”作为 Lore 挂到故事助手的 Preset。保存资源后，还需满足条目启用、激活求值与编排条件，才会在本轮发送给模型。' },
+  adoption: { title: '让扩展加入 Nom 的故事', text: 'Card 显式采用一个参与 Timeline 的扩展后，新创建的故事线会初始化该扩展的 State；全局安装扩展仅提供能力可用性，需由 Card 按需声明采用。' },
   import: { title: 'Nom 的角色包', text: '假设选中 nom.loomcard.zip：媒体先保存为 Blob，随后导入 Card 与资源。此时还没有故事线或 Session。' },
   timeline: { title: '让 Nom 的故事开始', text: '从已导入的 Card 开始游玩，生成 Timeline、初始状态和 Opening；Agent 的工作历史仍独立存在。' },
   submit: { title: '“Nom，打开那本书。”', text: '这句话先成为 Narrative Input，再把该节点的身份交给 Session 创建 Run。投递失败不会抹去这句话。' },
-  agent: { title: 'Nom 翻开书后的下一幕', text: '模型可请求授权工具来提交剧情。最终回复只是工作输出，不会自行变成下一段正文。' },
-  extension: { title: '为故事加一个扩展', text: '假设安装一个扩展包：安装记录、资源导入、模块启用各自独立，安装成功不等于当前故事正在使用它。' },
+  agent: { title: 'Nom 翻开书后的下一幕', text: '模型可请求授权工具来提交剧情。最终回复作为助手工作输出保存，需通过写入工具才成为下一段正文。' },
+  extension: { title: '为故事加一个扩展', text: '安装一个扩展包时，安装记录、资源导入与模块启用分步管理；安装并启用后，还需当前故事或预设满足条件才会实际调用。' },
 };
 
 function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { view: 'modules' | 'flows'; setView: (view: MapView) => void }) {
@@ -326,7 +326,7 @@ function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { vie
     setExploredJourney({
       id: 'explored', title: `${first.title} → ${last.title}`,
       summary: `沿地图中已记录的箭头连接，展示一条 ${route.length} 步的最短关系路径。`,
-      boundary: '这是架构关系导航，不表示每次请求必经此路径，也不表示故障影响范围。条件与权限以节点边界和具体业务流程为准。',
+      boundary: '展示两个模块间沿图上连线的最短关系路径，具体的触发条件与权限校验以各节点的边界及操作流程为准。',
       steps: route.map(edge => ({ edge: edge.id, title: edge.label,
         detail: `${items.find(item => item.id === edge.source)!.title} → ${items.find(item => item.id === edge.target)!.title} · ${connectionKinds[edge.kind]}` })),
     });
@@ -473,14 +473,14 @@ function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { vie
               <h2>{selected.title}</h2>
               <p className="am-lead">{selected.summary}</p>
               <section><h3>当前职责</h3><p><TermText text={selected.detail} explain={explain} /></p></section>
-              <section className="am-boundary"><h3>边界</h3><p><TermText text={selected.boundary} explain={explain} /></p></section>
+              <section className="am-boundary"><h3>机制边界</h3><p><TermText text={selected.boundary} explain={explain} /></p></section>
               <section>
                 <h3>探索关系</h3>
                 <div className="am-reach-switch" role="group" aria-label="关系方向">
                   {([['direct', '直接关联'], ['upstream', '上游'], ['downstream', '下游']] as const).map(([direction, label]) =>
                     <button key={direction} aria-pressed={reachDirection === direction} onClick={() => setReachDirection(direction)}>{label}</button>)}
                 </div>
-                <p className="am-reach-note" aria-live="polite">{reachable.size} 个关联模块 · {reachDirection === 'direct' ? '与当前模块直接相连' : reachDirection === 'upstream' ? '沿箭头可到达当前模块' : '从当前模块沿箭头可到达'}。关系包含读取、写入和返回，不代表运行时影响范围。</p>
+                <p className="am-reach-note" aria-live="polite">{reachable.size} 个关联模块 · {reachDirection === 'direct' ? '与当前模块直接相连' : reachDirection === 'upstream' ? '沿箭头可到达当前模块' : '从当前模块沿箭头可到达'}。关系涵盖调用、读取、写入与返回，可用于追踪静态架构流向。</p>
                 {!journey && <button className="am-reach-fit" onClick={() => focusNodes([selected.id, ...reachable.keys()])}><Focus size={14} />定位这些模块</button>}
                 <div className="am-neighbors">{[...reachable].map(([id, route]) => {
                   const other = items.find(item => item.id === id)!;
@@ -514,7 +514,7 @@ function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { vie
                 <img src={nomGuide.src} srcSet={nomGuide.srcSet} sizes="80px" width={nomGuide.width} height={nomGuide.height} alt="" draggable={false} />
                 <div><h3>示例 · {examples[journey.id].title}</h3><p>{examples[journey.id].text}</p></div>
               </section>}
-              <section className="am-boundary"><h3>先记住这个边界</h3><p><TermText text={journey.boundary} explain={explain} /></p></section>
+              <section className="am-boundary"><h3>流程边界</h3><p><TermText text={journey.boundary} explain={explain} /></p></section>
               <ol className="am-steps">
                 {journey.steps.map((step, index) => <li key={step.edge}>
                   <button className={activeStep === index ? 'is-active' : ''} aria-pressed={activeStep === index} onClick={() => {
@@ -539,13 +539,13 @@ function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { vie
                 <h3>三个关键区别</h3>
                 <p><strong>故事 ≠ 聊天记录</strong>Narrative Timeline 保存剧情；Agent Session 保存执行与工作历史。</p>
                 <p><strong>文件 ≠ 运行数据库</strong>SQLite 保存可修改、可关联的状态；Blob 保存原始字节。</p>
-                <p><strong>本地 ≠ 不出网</strong>所选模型 Provider 会收到本轮构建的上下文，不直接访问本地数据库。</p>
+                <p><strong>本地 ≠ 不出网</strong>所选模型 Provider 仅接收本轮构建的上下文，完整本地数据保存在本地存储中。</p>
               </section>
               <section><h3>操作路径</h3><div className="am-overview-paths">{journeys.map(value =>
                 <button key={value.id} onClick={() => chooseJourney(value.id)}><span><strong>{value.title}</strong><small>{value.summary}</small></span><ChevronRight size={16} /></button>,
               )}</div></section>
               <section><h3>数据概念</h3><div className="am-concept-list">{Object.keys(concepts).map(term => <button key={term} onClick={() => explain(term)}>{term}<ChevronRight size={14} /></button>)}</div></section>
-              <section className="am-boundary"><h3>尚未覆盖</h3><p>未完成 Run 的重启恢复、Client Renderer 细节及摘要内部流程不在本图中。</p></section>
+              <section className="am-boundary"><h3>图谱范围</h3><p>本图聚焦核心业务流向与服务端执行主干；未完成 Run 的重启恢复、Client Renderer 细节与摘要内部流程可在对应模块源码中进一步查阅。</p></section>
             </>}
           </div>
           <footer className="am-snapshot"><span>核对于 {snapshot.date}</span><span>{snapshot.baseline.slice(0, 7)} · 只读文档</span></footer>
