@@ -1,6 +1,6 @@
 # 发布页设计升级方案：沉浸叙事与创作者自由度重构
 
-状态：按组件迭代。Banner、品牌入场和诺姆导览已接入正式首页；下文其余展区仍为设计方向。用户要求后续小组件直接在正式页迭代，本轮开发预览已清理。
+状态：正式首页已完整落地（`HeroBanner` → `BrandWelcome` → `CharacterJourney` + `DeviceShowcase`/`StoryDemo` → `PromptComposition` → `StoryWorkspace` → `StoryParallaxWall` → `NomSticker` + `NomGuide`）。第 1～3 节保留早期探索原稿，其中模块 B / C1–C3 的初设方案已由现行瀑布流工作台、`PromptComposition` 与 `StoryWorkspace` 替代。
 
 ## 2026-10-27 Banner 组件实验与当前决定
 

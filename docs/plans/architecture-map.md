@@ -4,7 +4,13 @@
 
 在 `/docs/architecture` 提供人类可读的只读架构地图，支持缩放、平移、路径高亮、节点详情和搜索定位。只修改 website；不连接 Studio Server，不写工作区数据，不部署。
 
-当前事实固定到 LoomStudio 提交 `faeaba7001be77bb1b046ace483ccae069ea462c`，于 2026-10-13 核对。该提交包含 Settings → Lore 命名切换与职责重构；主仓后续未提交修改不纳入这份地图。
+当前事实固定到 LoomStudio 提交 `0a5d5f617ed89e359578c7dc2eb749d8c452daf7`（2026-11-11），并于 2026-11-15 逐处复核源码路径与行范围；主仓后续未提交修改不纳入这份地图。
+
+## 2026-11-15 基线与契约对齐
+
+- 固定提交更新至 `0a5d5f617ed89e359578c7dc2eb749d8c452daf7`（2026-11-11），同步修正 `map-data.ts`、`concepts.ts` 与 `semantic-scenes.ts` 中全部源码路径（如 `cards/workspace.ts` → `cards/card-bundle.ts`）与精确行号锚点。
+- 对齐主应用 RPC 传输说明：客户端统一由 `trpc-client.ts` 与 `session-fetch.ts` 访问本地 `POST /trpc/<procedure>`，替代历史 `client-bridge` 与 `/rpc` JSON-RPC 描述。
+- 对齐创建 Timeline 边界：共享事务初始化同 ID 的 `kind: timeline` 根 Session，不自动创建独立的普通副 Session。
 
 ## 2026-10-13 更新
 

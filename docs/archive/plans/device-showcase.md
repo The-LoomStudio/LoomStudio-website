@@ -1,6 +1,8 @@
 # 产品演示设备外壳
 
-状态：实现与自动化验证完成，待浏览器交互与视觉验收。
+状态：已落地并演进为响应式自动外壳（挂载于 `CharacterJourney.tsx`）。
+
+> **现状说明**：早期 `ProductPreview` 与顶部手动手机 / 电脑切换 Tab 已移除；现行 `src/components/DeviceShowcase.tsx` 通过 `matchMedia('(max-width: 680px)')` 按视口宽度自动切换 iPhone 14 Pro / MacBook Pro 外壳，并嵌入 `src/components/card-showcase/CharacterJourney.tsx` 末段粘性舞台承载 `StoryDemo`。下文保留初始方案与阶段记录。
 
 目标：使用 Devices.css 的 MacBook Pro 与 iPhone 14 Pro 外壳承载真实 StoryDemo。
 默认手机，顶部 Tab 可切换电脑，每次仅显示一台设备；设备仅是网页演示，不代表原生客户端发布状态。

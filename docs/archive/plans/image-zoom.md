@@ -1,10 +1,9 @@
 # 图片放大组件
 
-Status: implemented，待实际素材接入后的浏览器验收。
+Status: implemented（已接入正式首页 `BrandWelcome`、`CardMasonry` 与 `StoryParallaxWall`）。
 
 来源：`loom_studio_flat_diverse_edition.html` 的 lightbox 开关逻辑。
-范围：新增 `src/components/illustration/ZoomImage.tsx` 与 `zoom-image.css`，
-不挂载首页，不引入库。
+初始范围：新增 `src/components/illustration/ZoomImage.tsx` 与 `zoom-image.css`（首轮独立交付，后续已挂载至正式首页多处插画展区），不引入第三方灯箱库。
 
 以原图比例展示缩略图，记录起止矩形，通过 translate / scale 和 CSS transition
 完成 FLIP 展开、回缩。使用原生 dialog 的模态焦点管理、Esc、背景点击关闭，

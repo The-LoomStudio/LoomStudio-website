@@ -1,8 +1,8 @@
 # 双层特殊插图
 
-Status: implemented，待提供正式插图后进行视觉验收。
+Status: implemented（已接入正式首页首屏 `HeroBanner.tsx`）。
 
-目标：移植 Odysseia 的双层视差，作为 Website 后续插图组件；不挂载到 Home，不恢复天空系统，不新增依赖。
+目标：移植 Odysseia 的双层视差组件（首轮独立封装，现已由首页 `HeroBanner.tsx` 承载首屏双层视差画面）；不恢复旧天空系统，不新增外部依赖。
 
 来源：`/Users/macbookair/Odysseia-Forum-webpage/src/pages/AuthPage/AuthSceneBackground.tsx`、
 `src/shared/hooks/useSettledParallax.ts` 和 `useDeviceOrientationParallax.ts`。

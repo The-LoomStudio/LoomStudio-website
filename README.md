@@ -107,7 +107,7 @@ Motion 当前覆盖 Banner、叠放卡片、图片放大、Agent 浮层、表情
 
 下载页使用 `src/components/download/DownloadConsole.tsx`，提供首次安装 / 日常启动 / 更新源码页签、系统提示、逐步说明与真实剪贴板反馈。四种语言共用 `download-copy.ts` 中的命令清单；复制只写入剪贴板，不执行安装或模拟安装进度。没有 JavaScript 时，首次安装和更新命令仍可手动复制。
 
-`src/scripts/site-motion.ts` 只处理页面显式标注的 `data-motion-reveal`（分组进场）、`data-motion-feedback`（鼠标 / 键盘 / 按压反馈）和 `data-motion-drift`（滚动层次），并驱动阅读进度和发布页章节定位反馈。发布页、展厅、文档入口、市场、扩展详情和贴纸页面已接入；不要把这些标记加到已有视差、React 布局重排或图片缩放正在控制的节点上。减少动态效果时关闭进场位移、手势回弹和漂移，保留阅读进度与章节信息。
+`src/scripts/site-motion.ts` 只处理页面显式标注的 `data-motion-reveal`（分组进场）、`data-motion-feedback`（鼠标 / 键盘 / 按压反馈）和 `data-motion-drift`（滚动层次），并驱动阅读进度和发布页章节定位反馈。发布页、展厅、文档入口、市场、扩展详情和贴纸页面已接入；不要把这些标记加到已有视差、React 布局重排或图片缩放正在控制的节点上。减少动态效果时关闭进场位移、手势回弹和漂移，保留阅读进度与章节信息。标注 `data-buffered-scroll` 的页面由 `src/scripts/page-scroll.ts` 提供桌面滚轮指数缓冲跟随，自动避让原生触控滚动、系统减少动态效果、菜单打开态、表单控件与内部可滚动容器。文档布局（`src/layouts/DocsLayout.astro`）在移动端提供原生 `dialog` 目录抽屉；统计授权由四语言 `src/components/AnalyticsConsent.astro` 与 `src/scripts/analytics-consent.ts` 控制，未获允许前不启用统计 Cookie，拒绝不影响全站浏览。
 
 图片放大由 Motion 驱动 FLIP 进度。关闭时逐帧测量缩略图的位置，适应布局位置变化。原生 `dialog` 继续负责模态、Escape 与焦点恢复。
 

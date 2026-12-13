@@ -1,6 +1,8 @@
 # Studio 组件展示草稿
 
-Status: Superseded by playable story demo; component draft retained as secondary
+Status: Superseded and removed（`src/components/studio-demo/` 与 `/#system` 原生组件快照已下线清理）
+
+> **现状说明**：早期复制的原生 Studio 组件快照目录 `src/components/studio-demo/` 与首页 `/#system` 展区已在后续精简中完整移除；现行首页由 `CharacterJourney`（含 `StoryDemo`）、`PromptComposition` 与 `StoryWorkspace` 分别呈现叙事体验、提示词编排和工作文件协同。下文仅作为历史阶段记录保留。
 
 ## 目标与授权
 
