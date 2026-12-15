@@ -13,7 +13,17 @@ const clamp = (n: number) => Math.max(0, Math.min(1, n))
 const ramp = (p: number, a: number, b: number) => clamp((p - a) / (b - a))
 
 /** Fixed context-composition example; the illustration visualizes the scene, not image generation. */
-export default function PromptComposition({ portrait, locale = 'zh-CN' }: { portrait: string; locale?: SiteLocale }) {
+export default function PromptComposition({
+  portrait,
+  locale = 'zh-CN',
+  embedded = false,
+  active: externalActive,
+}: {
+  portrait: string
+  locale?: SiteLocale
+  embedded?: boolean
+  active?: boolean
+}) {
   const text = getHomeDemoText(locale)
   const root = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -26,12 +36,14 @@ export default function PromptComposition({ portrait, locale = 'zh-CN' }: { port
   const reduced = useReducedMotion()
   const p = reduced ? 1 : progress
   const phase = p < .12 ? 0 : p < .39 ? 1 : p < .58 ? 2 : p < .72 ? 3 : 4
+  const isActive = externalActive ?? visible
 
   useEffect(() => {
+    if (externalActive !== undefined) return
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting))
     observer.observe(root.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [externalActive])
 
   useEffect(() => {
     const image = new Image()
@@ -49,7 +61,7 @@ export default function PromptComposition({ portrait, locale = 'zh-CN' }: { port
   }, [portrait])
 
   useEffect(() => {
-    if (!playing || !visible || reduced || (!pixels && !imageFailed)) return
+    if (!playing || !isActive || reduced || (!pixels && !imageFailed)) return
     let frame = 0
     let previous = 0
     const tick = (now: number) => {
@@ -70,7 +82,7 @@ export default function PromptComposition({ portrait, locale = 'zh-CN' }: { port
       cancelAnimationFrame(frame)
       document.removeEventListener('visibilitychange', syncVisibility)
     }
-  }, [playing, visible, reduced, pixels, imageFailed])
+  }, [playing, isActive, reduced, pixels, imageFailed])
 
   useEffect(() => {
     const element = canvas.current!
@@ -106,11 +118,23 @@ export default function PromptComposition({ portrait, locale = 'zh-CN' }: { port
     setProgress(value)
     setPlaying(false)
   }
-  return <section ref={root} id="prompt-builder" lang={locale} className="prompt-composition" aria-labelledby="prompt-composition-title">
+  const promptIntro: Record<SiteLocale, string> = {
+    'zh-CN': '预设搭起装配骨架，语义锚点各归其位不打架。AI 突然漏了设定？点开这一轮的 Trace 记录，哪条世界书触发了、排在什么位置一目了然。',
+    en: 'Presets form the assembly skeleton and semantic anchors keep layers from colliding. Model missed a detail? Open that turn’s Trace to see exactly which lore fired and where.',
+    ja: 'プリセットが骨格を組み、セマンティックアンカーで設定の衝突を防止。設定が抜けたときも、そのターンの Trace を開けば発火した設定と配置が一目で分かります。',
+    ko: '프리셋이 조립 골격을 만들고 시맨틱 앵커가 설정 충돌을 막습니다. 모델이 설정을 놓쳤다면 해당 턴의 Trace를 열어 어떤 세계관이 어디에 들어갔는지 바로 확인하세요.',
+  }
+  const heading = (
+    <>
+      <h2 id="prompt-composition-title">{text("从设定编排")}<br />{text("到角色回应")}</h2>
+      <p className="prompt-composition__intro">{promptIntro[locale]}</p>
+    </>
+  )
+  return <section ref={root} id="prompt-builder" lang={locale} className="prompt-composition" data-embedded={embedded ? 'true' : undefined} aria-labelledby="prompt-composition-title">
+    {embedded && <header className="prompt-composition__heading">{heading}</header>}
     <div className="prompt-composition__layout">
       <div className="prompt-composition__copy">
-        <h2 id="prompt-composition-title">{text("从设定编排")}<br />{text("到角色回应")}</h2>
-        <p className="prompt-composition__intro">{text("预设构成骨架 Lore 按条件注入锚点 历史与当前输入共同组成上下文")}</p>
+        {!embedded && heading}
         <div className="prompt-composition__assembly-stage">
           <div className="prompt-composition__assembly-size" aria-hidden="true" inert><PresetAssembly locale={locale} progress={1} /></div>
           <div className="prompt-composition__assembly-live"><PresetAssembly locale={locale} progress={p} /></div>

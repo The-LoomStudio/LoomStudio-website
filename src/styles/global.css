@@ -23,12 +23,25 @@
   --loom-site-font-sans: "Avenir Next", "Hiragino Sans", "PingFang SC", "Helvetica Neue", ui-sans-serif, sans-serif;
   --loom-site-font-display: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Hiragino Sans", "PingFang SC", sans-serif;
   --loom-site-font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --loom-site-note-paper: #fff;
+  --loom-site-note-paper: #ffffff;
+  --loom-site-note-ticket: #fafcfb;
   --loom-site-note-ink: #293238;
   --loom-site-note-muted: #58646a;
   --loom-site-note-yellow: #f4d06f;
+  --loom-site-note-yellow-hover: #f8da85;
+  --loom-site-note-yellow-ink: #293238;
+  --loom-site-note-tape: rgba(244, 208, 111, 0.9);
   --loom-site-note-mint: #d9eee4;
   --loom-site-note-lilac: #e8def3;
+  --loom-site-note-rule: rgba(41, 50, 56, 0.16);
+  --loom-site-note-rule-strong: rgba(41, 50, 56, 0.28);
+  --loom-site-note-tint: rgba(41, 50, 56, 0.09);
+  --loom-site-note-tint-hover: rgba(41, 50, 56, 0.16);
+  --loom-site-note-check: #2f6653;
+  --loom-site-note-before: #6e7b82;
+  --loom-site-note-outline: rgba(41, 50, 56, 0.08);
+  --loom-site-note-copied-bg: #293238;
+  --loom-site-note-copied-ink: #fffdf5;
   --loom-site-note-heading: "Fredoka", "ZCOOL KuaiLe", var(--loom-site-font-display);
   --loom-site-note-body: "Nunito", var(--loom-site-font-sans);
   --loom-site-radius-sm: 6px;
@@ -61,6 +74,25 @@ html[data-theme='dark'] {
   --loom-site-violet: #c5c9d2;
   --loom-site-success: #b8d2c2;
   --loom-site-danger: #d6b4b9;
+  --loom-site-note-paper: #323941;
+  --loom-site-note-ticket: #2f373f;
+  --loom-site-note-ink: #eef2f5;
+  --loom-site-note-muted: #b6c2ca;
+  --loom-site-note-yellow: #d7b25a;
+  --loom-site-note-yellow-hover: #e3c16e;
+  --loom-site-note-yellow-ink: #1e2429;
+  --loom-site-note-tape: rgba(215, 178, 90, 0.78);
+  --loom-site-note-mint: #2c3d39;
+  --loom-site-note-lilac: #393446;
+  --loom-site-note-rule: rgba(235, 242, 246, 0.16);
+  --loom-site-note-rule-strong: rgba(235, 242, 246, 0.28);
+  --loom-site-note-tint: rgba(235, 242, 246, 0.1);
+  --loom-site-note-tint-hover: rgba(235, 242, 246, 0.17);
+  --loom-site-note-check: #89c9ac;
+  --loom-site-note-before: #8f9ca4;
+  --loom-site-note-outline: rgba(255, 255, 255, 0.08);
+  --loom-site-note-copied-bg: #eef2f5;
+  --loom-site-note-copied-ink: #1e2429;
 }
 
 * { box-sizing: border-box; }

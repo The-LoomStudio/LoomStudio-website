@@ -9,9 +9,11 @@ import BrandWelcome from '../components/brand-welcome/BrandWelcome';
 import { nomExpressions, type NomExpression } from '../components/nom-guide/NomGuide';
 import { getHomeGuide } from '../components/nom-guide/home-guide';
 import HeroBanner, { slides } from '../components/HeroBanner';
+import WhyDifferent from '../components/WhyDifferent.astro';
+import AudienceSplit from '../components/AudienceSplit.astro';
+import HomeClosingCta from '../components/HomeClosingCta.astro';
 import StoryParallaxWall from '../components/StoryParallaxWall.astro';
-import StoryWorkspace from '../components/story-workspace/StoryWorkspace';
-import PromptComposition from '../components/prompt-composition/PromptComposition';
+import StudioStageJourney from '../components/studio-stage/StudioStageJourney';
 import { siteImage } from '../lib/site-images';
 import { ArrowUpRight } from '@lucide/astro';
 
@@ -45,12 +47,20 @@ const { locale: propLocale } = Astro.props;
 const currentLocale = propLocale ?? getLocaleFromPath(Astro.url.pathname);
 const homeCopy = getHomeCopy(currentLocale);
 const guide = getHomeGuide(currentLocale);
+const downloadHref = getLocalizedPath('/download', currentLocale);
+
+const cardBannerLeads: Record<SiteLocale, string> = {
+  'zh-CN': '直接导入现有的 ST 角色卡和聊天记录就能接着写。阅读流干净克制，不被满屏补丁和表单打断。',
+  en: 'Import your existing ST character cards and chat logs and pick up right away, in a clean reading stream free of panel clutter.',
+  ja: '手元の ST キャラクターカードや履歴をそのまま取り込んで続きから遊べます。ごちゃついたパネルに邪魔されない読書体験。',
+  ko: '기존 ST 캐릭터 카드와 대화 기록을 그대로 불러와 이어서 플레이하세요. 복잡한 패널 없이 깔끔한 읽기 흐름을 유지합니다.',
+};
 
 const descriptions: Record<SiteLocale, string> = {
-  'zh-CN': 'Loom Studio 是本地运行的 AI 角色扮演与互动叙事工作台，将角色、世界设定、故事分支和 Agent 工具放在一起。',
-  'en': 'Loom Studio is a local AI roleplay and interactive storytelling workbench bringing characters, lorebooks, branching narratives, and Agent tools together.',
-  'ja': 'Loom Studio は、キャラクター、世界設定、ストーリー分岐、Agent ツールを統合したローカル実行型 AI インタラクティブノベル制作スタジオです。',
-  'ko': 'Loom Studio는 캐릭터, 세계관 설정, 이야기 분기 및 Agent 도구를 한곳에 모은 로컬 실행형 AI 롤플레잉 및 인터랙티브 서사 작업대입니다.',
+  'zh-CN': 'Loom Studio 是本地优先、Agent 驱动的互动叙事工作台，支持 AI 主动检索世界书档案、原生工具读写世界状态与每轮 Trace 观测。',
+  'en': 'Loom Studio is a local-first, Agent-driven interactive narrative workbench with active lore retrieval, native world-state tools, and turn-by-turn Trace observability.',
+  'ja': 'Loom Studio は、AI による能動的な設定検索・ネイティブ状態ツール・Trace 観測を備えたローカル優先のインタラクティブ物語スタジオです。',
+  'ko': 'Loom Studio는 능동적 세계관 검색, 네이티브 상태 도구, 턴별 Trace 관측을 갖춘 로컬 우선 Agent 기반 인터랙티브 서사 작업대입니다.',
 };
 ---
 
@@ -59,30 +69,35 @@ const descriptions: Record<SiteLocale, string> = {
 
   <main>
     <section class="hero" id="top">
-      <HeroBanner locale={currentLocale} client:load images={topImages} layers={layers} />
+      <HeroBanner locale={currentLocale} client:load downloadHref={downloadHref} images={topImages} layers={layers} />
     </section>
 
     <div class="home-content">
     <BrandWelcome client:visible={{ rootMargin: '200px' }} id="brand-intro" logo={brand}
-      copy={guide.brand} downloadHref={getLocalizedPath('/download', currentLocale)} />
+      copy={guide.brand} />
     <noscript><style is:inline>.brand-ascii { --brand-image-opacity: 1 !important; }.brand-ascii > canvas { display: none; }</style></noscript>
+
+    <WhyDifferent locale={currentLocale} />
 
     <section id="characters" class="card-banner card-banner--top" aria-labelledby="card-banner-title">
       <div class="container card-banner__heading" data-motion-reveal>
         <div class="card-banner__copy">
           <p class="eyebrow">{homeCopy.cardBanner.eyebrow}</p>
           <h2 id="card-banner-title">{homeCopy.cardBanner.title}</h2>
+          <p class="card-banner__lead">{cardBannerLeads[currentLocale]}</p>
         </div>
       </div>
       <CharacterJourney locale={currentLocale} client:visible={{ rootMargin: '400px' }} images={cardImages} diaryImages={diaryImages} background={journeyBackground} />
     </section>
 
-    <PromptComposition locale={currentLocale} client:visible portrait={promptIllustration.src} />
+    <StudioStageJourney locale={currentLocale} client:visible={{ rootMargin: '300px' }} expressions={guideExpressions} portrait={promptIllustration.src} />
     <noscript><style is:inline>.prompt-composition__picture img, .prompt-composition figcaption { opacity: 1 !important; }</style></noscript>
 
-    <StoryWorkspace locale={currentLocale} client:visible expressions={guideExpressions} />
+    <AudienceSplit locale={currentLocale} />
 
     <StoryParallaxWall locale={currentLocale} />
+
+    <HomeClosingCta locale={currentLocale} />
     <section id="nom-stickers" class="home-nom" aria-labelledby="home-nom-title">
       <div class="container home-nom__inner">
         <div>
@@ -316,6 +331,14 @@ const descriptions: Record<SiteLocale, string> = {
     font: 540 clamp(38px, 5vw, 64px)/1.18 var(--loom-site-font-display);
     letter-spacing: -0.025em;
     text-wrap: balance;
+  }
+  .card-banner__lead {
+    max-width: 560px;
+    margin: 18px auto 0;
+    color: var(--loom-site-text-muted);
+    font-size: 15px;
+    line-height: 1.85;
+    text-wrap: pretty;
   }
   .card-stack-banner {
     position: relative;

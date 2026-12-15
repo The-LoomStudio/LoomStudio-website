@@ -26,7 +26,7 @@ const rawRoutes: RouteTemplate[] = [
     image: 'banners/nom-banner-015.png',
     detail: 'illustrations/nom-illustration-004.png',
     i18n: {
-      'zh-CN': { label: '发布', short: '首页', caption: '编织世界，交织故事。从一位角色开始，展开独特的世界线。' },
+      'zh-CN': { label: '发布', short: '首页', caption: '本地优先的 Agent 叙事工作台。从一个角色出发，走进完整世界。' },
       'en': { label: 'Release', short: 'Home', caption: 'Weave worlds, interweave stories. A single character opens a new timeline.' },
       'ja': { label: 'リリース', short: 'ホーム', caption: '世界を紡ぎ、物語を交差させる。一人のキャラクターから、新たな世界線へ。' },
       'ko': { label: '릴리스', short: '홈', caption: '세계를 엮고, 이야기를 교차하다. 한 명의 캐릭터에서 시작해 나만의 세계선을 남겨보세요.' },
@@ -98,7 +98,7 @@ const rawRoutes: RouteTemplate[] = [
     image: 'banners/nom-banner-018.png',
     detail: 'banners/nom-banner-021.png',
     i18n: {
-      'zh-CN': { label: '工作室手记', short: 'News', caption: '新消息、小修补，还有创作途中的一点灵感。来公告板前，看看最近的故事。' },
+      'zh-CN': { label: '工作室手记', short: '动态', caption: '新消息、小修补，还有创作途中的一点灵感。来公告板前，看看最近的故事。' },
       'en': { label: 'Studio Notes', short: 'News', caption: 'Updates, refinements, and creative sparks. Check the board for the latest stories.' },
       'ja': { label: 'スタジオノート', short: 'News', caption: '最新情報、小さな修正、創作の合間のひらめき。掲示板で最近の出来事を覗いてみましょう。' },
       'ko': { label: '스튜디오 노트', short: 'News', caption: '새 소식, 소소한 개선, 그리고 창작 여정의 영감. 게시판에서 최근 이야기를 확인하세요.' },
@@ -118,6 +118,8 @@ const rawRoutes: RouteTemplate[] = [
   },
 ];
 
+export const navRouteIds = ['home', 'marketplace', 'docs', 'news', 'download'] as const;
+
 export function getRoutes(locale: SiteLocale): RouteItem[] {
   return rawRoutes.map((item) => {
     const text = item.i18n[locale] ?? item.i18n['zh-CN'];
@@ -131,6 +133,13 @@ export function getRoutes(locale: SiteLocale): RouteItem[] {
       detail: item.detail,
     };
   });
+}
+
+export function getNavRoutes(locale: SiteLocale): RouteItem[] {
+  const all = getRoutes(locale);
+  return navRouteIds
+    .map((id) => all.find((route) => route.id === id))
+    .filter((route): route is RouteItem => Boolean(route));
 }
 
 // Backward-compatible default export

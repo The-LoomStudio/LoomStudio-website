@@ -35,12 +35,18 @@ export function stripLocalePrefix(pathname: string): string {
   return normalized;
 }
 
+// Only these pages have [lang] routes. Detailed docs and extension pages
+// currently stay in Chinese; do not generate links to nonexistent translations.
+export const translatedPages = ['/', '/showcase', '/marketplace', '/download', '/docs', '/news', '/stickers'] as const;
+
+export function hasLocalizedRoute(pathname: string): boolean {
+  const unlocalized = stripLocalePrefix(pathname);
+  return (translatedPages as readonly string[]).includes(unlocalized);
+}
+
 export function getLocalizedPath(pathname: string, targetLocale: SiteLocale): string {
   const unlocalized = stripLocalePrefix(pathname);
-  // Only these pages have [lang] routes. Detailed docs and extension pages
-  // currently stay in Chinese; do not generate links to nonexistent translations.
-  const translatedPages = ['/', '/showcase', '/marketplace', '/download', '/docs', '/news', '/stickers'];
-  if (targetLocale === defaultLocale || !translatedPages.includes(unlocalized)) {
+  if (targetLocale === defaultLocale || !hasLocalizedRoute(unlocalized)) {
     return unlocalized;
   }
   return unlocalized === '/' ? `/${targetLocale}` : `/${targetLocale}${unlocalized}`;
@@ -156,19 +162,19 @@ export function getHomeFeatures(locale: SiteLocale) {
         index: '01',
         title: '翻开正文，接着上回读',
         sticker: '/images/nom/stickers/fullbody/reading.png',
-        paragraphs: ['剧情正文和 Agent 的工作记录分开呈现，阅读时只看故事，需要时再展开工作过程。', '故事读到一半，不会突然夹进一长串工具调用。'],
+        paragraphs: ['正文和 Agent 的工作记录分开展现，读故事时不被打扰，想看细节随时点开。', '读到关键处，不会突然被一长串工具调用打断。'],
       },
       {
         index: '02',
         title: 'Agent 忙了些什么',
         sticker: '/images/nom/stickers/fullbody/working.png',
-        paragraphs: ['故事输入与讨论沿用同一会话历史，工作过程可按需展开；辅助 Agent 会话也可独立使用。', '运行记录、诊断与工具结果可按各自范围查看。'],
+        paragraphs: ['聊天、设定讨论和剧情推进共处同一条会话历史，辅助 Agent 也能独立开窗。', '每一步运行记录、工具读写和排查结果，想查就能翻到。'],
       },
       {
         index: '03',
         title: '这一轮，模型看到了什么',
         sticker: '/images/nom/stickers/bust/thinking.png',
-        paragraphs: ['哪些来源进入上下文、提示词怎样排列，可按该轮已有的构建观察查看。', '模型漏了设定？可以从可用记录开始排查。'],
+        paragraphs: ['这一轮哪些世界书被激活、提示词按什么顺序排布，点开 Trace 一目了然。', '模型突然漏了设定？顺着那一轮的记录就能查出原因。'],
       },
     ],
     'en': [
@@ -245,7 +251,7 @@ export function getHomeCopy(locale: SiteLocale) {
         { href: '#architecture', id: 'architecture', label: '03 架构' },
       ],
       scroll: '往下看看',
-      brand: { copy: '编织世界，交织故事。', download: '下载与启动' },
+      brand: { copy: '把长篇叙事和 Agent 放进同一个本地工作台。', download: '下载与启动' },
       cardBanner: {
         eyebrow: 'A gallery of possibilities',
         title: '故事从谁开始？',
@@ -634,8 +640,8 @@ export const pageMeta = {
       description: '通过 Git 克隆 Loom Studio，使用 npm start 安装依赖、构建并启动本地工作台。',
       eyebrow: 'Get Loom Studio',
       marker: 'PAGE / 03 · GET STARTED',
-      headline: '把工作台留在自己的机器上',
-      intro: '现在可以从源码启动 Loom Studio。安装包尚未发布，先准备好 Git 和 Node.js，三行命令就能开始安装。',
+      headline: '把工作台装进自己的电脑',
+      intro: '目前还处于源码启动阶段，安装包稍后补上。准备好 Git 和 Node.js，或者直接把页面里的提示词复制给你的 AI Agent 就能跑起来。',
     },
     'en': {
       title: 'Download & Launch',
@@ -668,8 +674,8 @@ export const pageMeta = {
       description: '探索 Loom Studio 官方与社区角色卡、世界设定与故事示例。',
       eyebrow: 'Community & Official Showcase',
       marker: 'PAGE / 01 · SHOWCASE',
-      headline: '一封来信一座陌生的城',
-      intro: '每一次选择，都有新的故事。角色卡与设定集承载不同世界，也展开新的旅途。',
+      headline: '从一张角色卡，走进一座陌生的城',
+      intro: '挑一张官方或社区制作的角色卡与设定集，看看 Agent 工作台里的故事是如何展开的。',
     },
     'en': {
       title: 'Work Showcase',
@@ -702,8 +708,8 @@ export const pageMeta = {
       description: '官方与社区扩展插件、预设模型与创作工具集市。',
       eyebrow: 'Extensions & Presets Market',
       marker: 'PAGE / 02 · MARKETPLACE',
-      headline: '为故事世界带来新的灵感',
-      intro: '扩展脚本、正则流水线与 Agent 工具箱。工作台的能力随创作需求一同扩展。',
+      headline: '给你的世界添点新工具',
+      intro: '扩展脚本、正则流水线与 Agent 工具箱，按需装进自己的工作台。',
     },
     'en': {
       title: 'Ecosystem Marketplace',
@@ -736,8 +742,8 @@ export const pageMeta = {
       description: 'Loom Studio 版本更新日志、技术手记与开发动态。',
       eyebrow: 'Studio Devlogs & Updates',
       marker: 'PAGE / 05 · NEWS',
-      headline: '来公告板前看看最近的故事',
-      intro: '新消息、小修补，还有创作途中的一点灵感。了解工作台的最新进展与设计考量。',
+      headline: '开发近况与版本手记',
+      intro: '新功能、小修补，还有做工作台时踩过的坑和设计取舍。',
     },
     'en': {
       title: 'Studio Notes',
@@ -770,8 +776,8 @@ export const pageMeta = {
       description: 'Loom Studio 快速上手、核心概念与系统架构指南。',
       eyebrow: 'Documentation & Guide',
       marker: 'PAGE / 04 · DOCS',
-      headline: '翻开工作台的使用手册',
-      intro: '从第一步到故事的深处。了解角色资源、提示词构建、Session 工作历史与本地数据边界。',
+      headline: '翻开工作台使用手册',
+      intro: '从 5 分钟本地启动到写卡、世界书与预设骨架，玩家和创作者都能在这里找到对应路径。',
     },
     'en': {
       title: 'Documentation',

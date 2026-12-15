@@ -1,24 +1,10 @@
-.brand-welcome { width: min(1200px, 100%); margin-inline: auto; padding: 18px 24px 60px; overflow: clip; }
-.brand-welcome__desk { display: grid; justify-items: center; padding: 24px 0 8px; }
-.brand-welcome__logo-position { width: min(510px, 70vw); pointer-events: none; }
+.brand-welcome { width: min(1200px, 100%); margin-inline: auto; padding: 36px 24px 8px; overflow: clip; }
+.brand-welcome__desk { display: grid; justify-items: center; padding: 12px 0 0; }
+.brand-welcome__logo-position { width: min(360px, 62vw); pointer-events: none; }
 .brand-welcome__logo { display: block; width: 100%; height: auto; transform-origin: 50% 80%; filter: drop-shadow(0 13px 14px rgb(8 12 16 / .26)); }
-.brand-welcome__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 20px 28px; margin-top: 32px; }
-.brand-welcome__actions .button { gap: 10px; }
-.brand-welcome button:focus-visible, .brand-welcome a:focus-visible { outline: 2px solid var(--loom-site-accent-strong); outline-offset: 5px; }
 @media (max-width: 640px) {
-  .brand-welcome { padding: 12px 20px 40px; }
-  .brand-welcome__actions { gap: 12px 22px; margin-top: 26px; }
+  .brand-welcome { padding: 24px 20px 4px; }
 }
-.brand-welcome__slogan-row { position: relative; width: fit-content; max-width: 100%; margin: 32px auto 0; }
-.brand-welcome__slogan { display: grid; margin: 0; color: var(--loom-site-text); font: 500 clamp(23px, 2.6vw, 32px)/1.6 var(--loom-site-note-heading); text-align: left; overflow-wrap: anywhere; }
-.brand-welcome__slogan-size, .brand-welcome__slogan-live, .brand-welcome__slogan-current { grid-area: 1 / 1; }
-.brand-welcome__slogan-current { display: grid; justify-self: center; max-width: 100%; }
-.brand-welcome__slogan-size { visibility: hidden; pointer-events: none; }
-.brand-welcome__slogan i { display: inline-block; width: .075em; height: .95em; margin-left: .16em; vertical-align: -.08em; }
-.brand-welcome__caret { background: currentColor; animation: brand-caret-blink 1s step-end infinite; }
-.brand-welcome__caret[data-paused='true'] { animation: none; }
-@keyframes brand-caret-blink { 50% { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .brand-welcome__caret { animation: none; } }
 
 .brand-ascii { position: relative; }
 .brand-ascii > canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; border-radius: inherit; }

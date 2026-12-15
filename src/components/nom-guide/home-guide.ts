@@ -12,7 +12,7 @@ type LocaleCopy = {
 }
 const copy: Record<SiteLocale, LocaleCopy> = {
   'zh-CN': {
-    brand: { label: 'Loom Studio 品牌入场', slogans: ['编织世界，交织故事。', '本地优先的 AI 角色扮演工作台。', '从一个角色，走进一个世界。', '故事的下一步，由你决定。'] },
+    brand: { label: 'Loom Studio 品牌入场', slogans: ['本地优先的 Agent 叙事工作台。', '正文归正文，幕后交给 Agent。', '从一个角色，走进一个世界。', '故事的下一步，由你决定。'] },
     controls: { label: '诺姆的导览', expand: '展开诺姆的导览', minimize: '缩小诺姆的导览', close: '关闭诺姆的导览', greet: '和诺姆打个招呼', minimized: '诺姆在这里' },
     greeting: { title: '啊，你来啦。', text: '我是诺姆，Loom Studio 的看板娘。欢迎来到这间装着角色和故事的小小工作室。往下看看，我陪你。' },
     workspace: { title: '故事之外，还有准备。', text: '点开工作文件，看看这一条伏笔怎样被写下、接续，再回到故事里。' },

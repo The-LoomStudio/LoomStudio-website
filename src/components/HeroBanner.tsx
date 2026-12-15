@@ -32,11 +32,12 @@ export const slides = [
 type Props = {
   locale?: SiteLocale
   className?: string
+  downloadHref?: string
   images: Record<string, DisplayImage & { fullSrc: string }>
   layers?: { background: DisplayImage; foreground: DisplayImage }
 }
 
-export default function HeroBanner({ className = '', images, layers, locale = 'zh-CN' }: Props) {
+export default function HeroBanner({ className = '', downloadHref = '/download', images, layers, locale = 'zh-CN' }: Props) {
   const text = getHomeDemoText(locale)
   const reducedMotion = useReducedMotion()
   const root = useRef<HTMLDivElement>(null)
@@ -154,9 +155,9 @@ export default function HeroBanner({ className = '', images, layers, locale = 'z
               </ZoomImage>
               </BannerArtwork>
             )}
-            {'layered' in slide && slide.layered === true && <BannerIntro locale={locale} />}
           </m.article>
         ))}
+        <BannerIntro locale={locale} downloadHref={downloadHref} />
       </div>
       {controls}
     </SiteMotion>

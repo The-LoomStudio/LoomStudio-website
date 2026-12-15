@@ -56,7 +56,17 @@ function editFrame(before: string, after: string, progress: number) {
   return { prefix, removed: selecting ? removed : '', typed, suffix, selecting, text: prefix + (selecting ? removed : typed) + suffix }
 }
 
-export default function StoryWorkspace({ expressions, locale = 'zh-CN' }: { expressions: Record<NomExpression, DisplayImage>; locale?: SiteLocale }) {
+export default function StoryWorkspace({
+  expressions,
+  locale = 'zh-CN',
+  embedded = false,
+  active: externalActive,
+}: {
+  expressions: Record<NomExpression, DisplayImage>
+  locale?: SiteLocale
+  embedded?: boolean
+  active?: boolean
+}) {
   const text = getHomeDemoText(locale)
   const scenes = sceneData.map(scene => ({ ...scene, title: text(scene.title), quote: text(scene.quote), prose: text(scene.prose) }))
   const root = useRef<HTMLElement>(null)
@@ -66,14 +76,16 @@ export default function StoryWorkspace({ expressions, locale = 'zh-CN' }: { expr
   const [visible, setVisible] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const reduced = useReducedMotion()
+  const isActive = externalActive ?? visible
   useEffect(() => {
     setTime(0)
+    if (externalActive !== undefined) return
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { threshold: .15 })
     observer.observe(root.current!)
     return () => observer.disconnect()
-  }, [])
+  }, [externalActive])
   useEffect(() => {
-    if (!visible || !playing || reduced) return
+    if (!isActive || !playing || reduced) return
     let frame = 0, previous = 0, painted = 0
     const tick = (now: number) => {
       if (previous) elapsed.current = Math.min(end, elapsed.current + now - previous)
@@ -90,7 +102,7 @@ export default function StoryWorkspace({ expressions, locale = 'zh-CN' }: { expr
     resume()
     document.addEventListener('visibilitychange', resume)
     return () => { cancelAnimationFrame(frame); document.removeEventListener('visibilitychange', resume) }
-  }, [visible, playing, reduced])
+  }, [isActive, playing, reduced])
 
   const t = reduced ? end : time
   const scene = scenes.findLast(item => t >= item.at)!
@@ -124,10 +136,16 @@ export default function StoryWorkspace({ expressions, locale = 'zh-CN' }: { expr
   function seek(value: number, play = false) {
     elapsed.current = value; setTime(value); setSelected(null); setPlaying(play)
   }
-  return <section className="story-workspace" id="story-workspace" ref={root} lang={locale} aria-labelledby="workspace-title">
+  const workspaceLead: Record<SiteLocale, string> = {
+    'zh-CN': '正文归正文，幕后交给 Agent。你在主时间线推进剧情时，Agent 会主动在工作区维护 MEMORY.md、伏笔与人物关系，重逢时自动接上。',
+    en: 'Prose stays on the main timeline while your Agent maintains MEMORY.md, foreshadowing, and relationship notes off-stage—ready whenever the plot circles back.',
+    ja: '本文はタイムラインに集中しつつ、裏方では Agent が MEMORY.md や伏線・人物関係を記録。再会の場面で自然に回収されます。',
+    ko: '본문은 메인 타임라인에 집중하고, 무대 뒤에서는 Agent가 MEMORY.md와 복선·인물 관계를 정리해 다음 장에서 자연스럽게 이어 줍니다.',
+  }
+  return <section className="story-workspace" id="story-workspace" ref={root} lang={locale} data-embedded={embedded ? 'true' : undefined} aria-labelledby="workspace-title">
     <header className="story-workspace__heading">
       <h2 id="workspace-title">{text("写下这一句")}<br />{text("也为下一章做好准备")}</h2>
-      <p>{text("从一条伏笔，到一整个世界。让助手用故事的工作文件，安排、记录，再接着写。")}</p>
+      <p>{workspaceLead[locale]}</p>
     </header>
     <div className="story-workspace__stage">
       <div className="story-workspace__actor">

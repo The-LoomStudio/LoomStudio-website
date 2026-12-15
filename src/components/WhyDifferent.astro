@@ -1,0 +1,426 @@
+---
+import { type SiteLocale } from '../lib/i18n';
+import NomSticker from './NomSticker.astro';
+import { BookSearch, FilePenLine, Radar } from '@lucide/astro';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+
+const copy = {
+  'zh-CN': {
+    eyebrow: '为什么和传统本地前端不一样',
+    title: '不是又一个聊天套壳，而是 Agent 驱动的叙事工作台',
+    intro: '把世界书、世界状态与上下文装配交回给真正理解剧情的 Agent，而不是靠正则补丁和手工备忘硬撑。',
+    beforeLabel: '传统聊天前端',
+    afterLabel: 'Loom Studio',
+    cards: [
+      {
+        kind: 'ticket',
+        tag: '01 · 主动检索世界书',
+        title: '世界书不再靠关键词盲目硬塞',
+        before: '靠关键词撞中就整段塞进上下文，稍微换个说法就漏触发，词条一多又把上下文塞爆。',
+        after: '蓝灯常驻、绿灯触发、白灯归档。AI 在推进剧情时主动按需翻查白灯档案，只读当下用得上的设定。',
+        foot: '全局池 + 角色池分层挂载',
+      },
+      {
+        kind: 'mint',
+        tag: '02 · 原生工具读写状态',
+        title: '伏笔与世界状态，交给幕后 Agent',
+        before: '靠正则脚本、外挂插件或手抄备忘维护数值与剧情，状态栏经常把正文糊成一团。',
+        after: '故事时间线和 Agent 工作区双轨并行。原生工具直接读写世界状态与 MEMORY.md、伏笔.md，正文始终干净。',
+        foot: '正文归正文，幕后有地方放',
+      },
+      {
+        kind: 'postcard',
+        tag: '03 · 锚点与 Trace 可观测',
+        title: '语义锚点不打架，吃设定有据可查',
+        before: '角色卡、世界书、预设、插件挤在同一条提示词里互相覆盖，模型漏了设定只能盲猜。',
+        after: '声明式装配骨架配语义锚点，各层职责清晰。每轮进了什么上下文、工具写了什么，点开 Trace 一目了然。',
+        foot: '完全本地运行 · 开放扩展生态',
+      },
+    ],
+  },
+  en: {
+    eyebrow: 'Why it feels different',
+    title: 'Not another chat wrapper—an Agent-driven narrative workbench',
+    intro: 'Let an Agent retrieve lore, update world state, and keep notes behind the scenes instead of stitching regex hacks together.',
+    beforeLabel: 'Traditional chat frontends',
+    afterLabel: 'Loom Studio',
+    cards: [
+      {
+        kind: 'ticket',
+        tag: '01 · Active lore retrieval',
+        title: 'Lorebooks without blind keyword stuffing',
+        before: 'Exact keyword hits dump whole entries into context—miss a phrasing and lore vanishes, trigger too many and tokens overflow.',
+        after: 'Always-on, conditional, and archive tiers. The AI actively searches archive entries when the scene calls for them.',
+        foot: 'Scoped global + character lore pools',
+      },
+      {
+        kind: 'mint',
+        tag: '02 · Native state & memory tools',
+        title: 'Foreshadowing and world state handled off-stage',
+        before: 'Fragile regex patches, manual notes, or status blocks pasted straight into story prose.',
+        after: 'Story Timeline and Agent Session run on dual tracks. Native tools read and write world state, MEMORY.md, and plot files cleanly.',
+        foot: 'Prose stays clean; notes stay structured',
+      },
+      {
+        kind: 'postcard',
+        tag: '03 · Semantic anchors & Trace',
+        title: 'No prompt collisions, full Trace observability',
+        before: 'Cards, lorebooks, presets, and plugins fight over the same prompt buffer—when the model drops a detail, you can only guess.',
+        after: 'Declarative composition skeletons with semantic anchors keep layers separate, and every turn has an inspectable Trace.',
+        foot: 'Local-first · Open extension ecosystem',
+      },
+    ],
+  },
+  ja: {
+    eyebrow: '従来のローカルフロントエンドとの違い',
+    title: 'ただのチャット画面ではない、Agent 駆動の物語スタジオ',
+    intro: '正規表現パッチや手作業のメモに頼らず、設定検索・状態更新・伏線管理を Agent の仕組みとして組み込みました。',
+    beforeLabel: '従来のチャットフロントエンド',
+    afterLabel: 'Loom Studio',
+    cards: [
+      {
+        kind: 'ticket',
+        tag: '01 · 能動的な設定検索',
+        title: 'キーワード任せの詰め込みから卒業',
+        before: 'キーワード一致だけで丸ごと挿入されるため、言い回しが変わると抜けるか、文脈が溢れがち。',
+        after: '常駐・条件発動・アーカイブの3層構造。必要なときに AI が自ら設定アーカイブを検索して読み込みます。',
+        foot: 'グローバル＋キャラ別の階層管理',
+      },
+      {
+        kind: 'mint',
+        tag: '02 · ネイティブ状態ツール',
+        title: '伏線と世界状態は裏方の Agent へ',
+        before: '正規表現スクリプトや手動メモに頼り、ステータス欄が本文に混ざって読みにくくなる。',
+        after: '本文タイムラインと Agent セッションが並行稼働。ネイティブツールで状態や MEMORY.md を直接更新し、本文を汚しません。',
+        foot: '本文は読むために、記録は裏方で',
+      },
+      {
+        kind: 'postcard',
+        tag: '03 · アンカーと Trace 観測',
+        title: '設定が衝突せず、抜けも Trace で即確認',
+        before: 'カード・世界設定・プリセットが同じプロンプト内で競合し、設定落ちの原因が見えない。',
+        after: '宣言的な構成骨格とセマンティックアンカーで役割を分離。毎ターンの組み立てとツール実行を Trace で確認できます。',
+        foot: 'ローカル優先・拡張エコシステム',
+      },
+    ],
+  },
+  ko: {
+    eyebrow: '기존 로컬 프론트엔드와 다른 이유',
+    title: '또 하나의 채팅 껍데기가 아닌, Agent 기반 서사 작업대',
+    intro: '정규식 패치와 수동 메모 대신, 세계관 검색과 상태 갱신, 복선 관리를 Agent 구조로 기본 내장했습니다.',
+    beforeLabel: '기존 채팅 프론트엔드',
+    afterLabel: 'Loom Studio',
+    cards: [
+      {
+        kind: 'ticket',
+        tag: '01 · 능동적 세계관 검색',
+        title: '키워드에만 의존하지 않는 세계관 책',
+        before: '키워드가 일치해야 통째로 삽입되어 표현이 달라지면 누락되거나 컨텍스트가 넘칩니다.',
+        after: '상시·조건·아카이브 3단계 구조. 장면이 필요할 때 AI가 직접 아카이브를 검색해 필요한 설정만 읽습니다.',
+        foot: '글로벌 + 캐릭터 풀 계층 마운트',
+      },
+      {
+        kind: 'mint',
+        tag: '02 · 네이티브 상태 도구',
+        title: '복선과 세계 상태는 무대 뒤 Agent에게',
+        before: '정규식 스크립트나 수동 메모에 의존하고, 상태창이 본문과 뒤섞여 몰입이 깨집니다.',
+        after: '스토리 타임라인과 Agent 세션이 이중 트랙으로 동작합니다. 네이티브 도구로 상태와 MEMORY.md를 직접 갱신해 본문을 깔끔하게 유지합니다.',
+        foot: '본문은 깔끔하게, 기록은 무대 뒤에서',
+      },
+      {
+        kind: 'postcard',
+        tag: '03 · 시맨틱 앵커와 Trace',
+        title: '충돌 없는 프롬프트 조립, 한눈에 보는 Trace',
+        before: '카드·세계관·프리셋·플러그인이 뒤엉켜 설정이 누락되어도 원인을 추측할 수밖에 없습니다.',
+        after: '선언적 조립 골격과 시맨틱 앵커로 역할을 분리하고, 매 턴의 컨텍스트와 도구 실행을 Trace로 투명하게 확인합니다.',
+        foot: '로컬 우선 · 개방형 확장 생태계',
+      },
+    ],
+  },
+}[locale];
+---
+
+<section id="why-loom" class="why-loom" aria-labelledby="why-loom-title">
+  <div class="why-loom__inner">
+    <header class="why-loom__heading" data-motion-reveal>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="why-loom-title">{copy.title}</h2>
+      <p class="why-loom__intro">{copy.intro}</p>
+    </header>
+
+    <div class="why-loom__board" data-motion-group>
+      {copy.cards.map((card, index) => (
+        <article class={`why-note why-note--${card.kind}`} data-motion-reveal>
+          {card.kind === 'postcard' && <span class="why-tape" aria-hidden="true"></span>}
+
+          <header class="why-note__head">
+            <span class="why-note__tag">{card.tag}</span>
+            {index === 0 && <BookSearch size={20} stroke-width={1.7} aria-hidden="true" />}
+            {index === 1 && <FilePenLine size={20} stroke-width={1.7} aria-hidden="true" />}
+            {index === 2 && <Radar size={20} stroke-width={1.7} aria-hidden="true" />}
+          </header>
+
+          {card.kind === 'ticket' && <div class="why-ticket-perforation" aria-hidden="true"></div>}
+
+          <h3>{card.title}</h3>
+
+          <dl class="why-note__compare">
+            <div class="why-note__row why-note__row--before">
+              <dt>{copy.beforeLabel}</dt>
+              <dd>{card.before}</dd>
+            </div>
+            <div class="why-note__row why-note__row--after">
+              <dt>{copy.afterLabel}</dt>
+              <dd>{card.after}</dd>
+            </div>
+          </dl>
+
+          <footer class="why-note__foot">
+            <span>{card.foot}</span>
+            {index === 1 && (
+              <div class="why-note__stamp" aria-hidden="true">
+                <NomSticker src="/images/nom/stickers/bust/wink.png" size="small" />
+              </div>
+            )}
+          </footer>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .why-loom {
+    --why-ink: var(--loom-site-note-ink);
+    --why-muted: var(--loom-site-note-muted);
+    --why-yellow: var(--loom-site-note-yellow);
+    --why-heading: var(--loom-site-note-heading);
+    --why-body: var(--loom-site-note-body);
+    padding: 36px 0 96px;
+    background: var(--loom-site-bg);
+  }
+
+  .why-loom__inner {
+    width: min(1200px, calc(100% - 64px));
+    margin: 0 auto;
+  }
+
+  .why-loom__heading {
+    max-width: 760px;
+    margin: 0 auto 48px;
+    text-align: center;
+  }
+
+  .why-loom__heading h2 {
+    margin: 12px 0 16px;
+    font: 540 clamp(28px, 3.8vw, 46px)/1.22 var(--loom-site-font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .why-loom__intro {
+    max-width: 600px;
+    margin: 0 auto;
+    color: var(--loom-site-text-muted);
+    font-size: 15px;
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+
+  .why-loom__board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 28px;
+    padding-top: 12px;
+  }
+
+  .why-note {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 28px 26px 24px;
+    border-radius: 8px;
+    background: var(--loom-site-note-paper);
+    color: var(--why-ink);
+    font-family: var(--why-body);
+    box-shadow: 0 14px 36px rgb(8 12 16 / .2), inset 0 0 0 1px var(--loom-site-note-outline);
+    transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .why-note--ticket {
+    background: var(--loom-site-note-ticket);
+  }
+
+  .why-note--mint {
+    background: var(--loom-site-note-mint);
+    border-radius: 8px 8px 32px 8px;
+  }
+
+  .why-note--postcard {
+    background: var(--loom-site-note-paper);
+    border-radius: 8px 28px 8px 8px;
+    transform: rotate(-1deg);
+  }
+
+  .why-note--postcard:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+
+  .why-note--ticket:hover,
+  .why-note--mint:hover {
+    transform: translateY(-2px);
+  }
+
+  .why-tape {
+    position: absolute;
+    z-index: 1;
+    width: 84px;
+    height: 24px;
+    left: calc(50% - 42px);
+    top: -11px;
+    background: var(--loom-site-note-tape);
+    transform: rotate(3.5deg);
+  }
+
+  .why-note__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--why-ink);
+  }
+
+  .why-note__tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--why-yellow);
+    color: var(--loom-site-note-yellow-ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .why-note--mint .why-note__tag {
+    background: var(--loom-site-note-tint);
+    color: var(--why-ink);
+  }
+
+  .why-ticket-perforation {
+    position: relative;
+    border-top: 2px dashed var(--loom-site-note-rule-strong);
+    margin: 22px -4px 4px;
+  }
+
+  .why-ticket-perforation::before,
+  .why-ticket-perforation::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--loom-site-bg);
+  }
+
+  .why-ticket-perforation::before { left: -34px; }
+  .why-ticket-perforation::after { right: -34px; }
+
+  .why-note h3 {
+    margin: 18px 0 18px;
+    font: 550 22px/1.35 var(--why-heading);
+    color: var(--why-ink);
+    text-wrap: balance;
+  }
+
+  .why-note__compare {
+    display: grid;
+    gap: 16px;
+    margin: 0;
+    flex: 1;
+  }
+
+  .why-note__row {
+    margin: 0;
+  }
+
+  .why-note__row--after {
+    padding-top: 14px;
+    border-top: 1px dashed var(--loom-site-note-rule);
+  }
+
+  .why-note__compare dt {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .why-note__row--before dt {
+    color: var(--loom-site-note-before);
+  }
+
+  .why-note__row--after dt {
+    color: var(--loom-site-note-check);
+  }
+
+  .why-note__compare dd {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.78;
+  }
+
+  .why-note__row--before dd {
+    color: var(--loom-site-note-muted);
+  }
+
+  .why-note__row--after dd {
+    color: var(--why-ink);
+    font-weight: 500;
+  }
+
+  .why-note__foot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 14px;
+    border-top: 1px solid var(--loom-site-note-rule);
+    font-size: 12px;
+    color: var(--why-muted);
+  }
+
+  .why-note__stamp {
+    margin: -18px -6px -10px 0;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .why-loom__inner { width: calc(100% - 48px); }
+    .why-loom__board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .why-note--postcard { grid-column: 1 / -1; transform: none; }
+  }
+
+  @media (max-width: 680px) {
+    .why-loom { padding: 24px 0 72px; }
+    .why-loom__inner { width: calc(100% - 32px); }
+    .why-loom__heading { margin-bottom: 32px; }
+    .why-loom__board { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .why-note { padding: 24px 22px 20px; }
+    .why-note--postcard { transform: none; }
+    .why-ticket-perforation::before { left: -30px; }
+    .why-ticket-perforation::after { right: -30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .why-note, .why-note--postcard { transform: none; transition: none; }
+  }
+</style>

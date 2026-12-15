@@ -4,22 +4,29 @@ import '../styles/site-motion.css';
 import PageArrival from '../components/PageArrival.astro';
 import PageMotif from '../components/PageMotif.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
-import NomGuide, { nomExpressions, type NomExpression } from '../components/nom-guide/NomGuide';
-import { getHomeGuide } from '../components/nom-guide/home-guide';
-import { siteImage } from '../lib/site-images';
 import { getImage } from 'astro:assets';
 import websiteIcon from '../../public/brand/website_logo.png';
 import socialBanner from '../../public/images/nom/banners/og-banner.png';
 import docsBanner from '../../public/images/nom/banners/nom-banner-004.png';
 import downloadBanner from '../../public/images/nom/banners/nom-banner-019.png';
 import marketplaceBanner from '../../public/images/nom/banners/nom-banner-003.png';
-import { type SiteLocale, getLocaleFromPath, getLocalizedPath, localeHtmlLang, stripLocalePrefix, t } from '../lib/i18n';
+import {
+  type SiteLocale,
+  getLocaleFromPath,
+  getLocalizedPath,
+  hasLocalizedRoute,
+  localeHtmlLang,
+  stripLocalePrefix,
+  supportedLocales,
+  t,
+} from '../lib/i18n';
 
 interface Props {
   title: string;
   description: string;
   image?: string;
   locale?: SiteLocale;
+  noindex?: boolean;
 }
 
 const {
@@ -27,17 +34,23 @@ const {
   description,
   image,
   locale: propLocale,
+  noindex = false,
 } = Astro.props;
 const currentLocale = propLocale ?? getLocaleFromPath(Astro.url.pathname);
 const unlocalizedPath = stripLocalePrefix(Astro.url.pathname);
-const localePaths = Object.fromEntries(['en', 'ja', 'ko'].map(locale => [
-  locale, getLocalizedPath(Astro.url.pathname, locale as SiteLocale),
-]));
-const nomGuide = getHomeGuide(currentLocale);
-const guideExpressions = Object.fromEntries(await Promise.all(nomExpressions.map(async expression => [
-  expression, await siteImage(`/images/nom/stickers/bust/${expression}.png`, [80, 136, 272], 90),
-]))) as Record<NomExpression, Awaited<ReturnType<typeof siteImage>>>;
 const isHome = unlocalizedPath === '/';
+const siteOrigin = (Astro.site ?? new URL(import.meta.env.CF_PAGES_URL ?? 'https://loomstudio.pages.dev')).toString().replace(/\/+$/, '');
+const normalizedPath = Astro.url.pathname === '/' ? '/' : Astro.url.pathname.replace(/\/+$/, '');
+const canonicalUrl = `${siteOrigin}${normalizedPath}`;
+const alternateLinks = hasLocalizedRoute(unlocalizedPath)
+  ? [
+      ...supportedLocales.map((loc) => ({
+        hreflang: localeHtmlLang[loc],
+        href: `${siteOrigin}${getLocalizedPath(unlocalizedPath, loc)}`,
+      })),
+      { hreflang: 'x-default', href: `${siteOrigin}${unlocalizedPath}` },
+    ]
+  : [];
 const sectionBanners = { docs: docsBanner, download: downloadBanner, marketplace: marketplaceBanner };
 const section = unlocalizedPath.split('/')[1] as keyof typeof sectionBanners;
 const sectionBanner = sectionBanners[section];
@@ -48,12 +61,44 @@ const defaultImage = image ? undefined : await getImage({
   format: 'jpg',
   quality: 88,
 });
-const imageUrl = new URL(image ?? defaultImage!.src, Astro.site ?? import.meta.env.CF_PAGES_URL ?? Astro.url).href;
+const imageUrl = new URL(image ?? defaultImage!.src, `${siteOrigin}/`).href;
 const favicon = await getImage({ src: websiteIcon, width: 48, height: 48, format: 'png' });
 const touchIcon = await getImage({ src: websiteIcon, width: 180, height: 180, format: 'png' });
 const pageTitle = title === 'Loom Studio'
   ? `Loom Studio ${t(currentLocale, 'portal.homeSuffix')}`
   : `${title} ${t(currentLocale, 'portal.suffix')}`;
+
+const structuredData = noindex
+  ? null
+  : unlocalizedPath === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'Loom Studio',
+        url: siteOrigin,
+        description,
+        inLanguage: localeHtmlLang[currentLocale],
+      }
+    : unlocalizedPath === '/download'
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'SoftwareApplication',
+          name: 'Loom Studio',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'macOS, Windows, Linux',
+          url: canonicalUrl,
+          downloadUrl: canonicalUrl,
+          isAccessibleForFree: true,
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          codeRepository: 'https://github.com/The-LoomStudio/LoomStudio',
+          description,
+          inLanguage: localeHtmlLang[currentLocale],
+        }
+      : null;
 ---
 
 <!doctype html>
@@ -66,7 +111,7 @@ const pageTitle = title === 'Loom Studio'
       @view-transition { navigation: auto; }
     </style>
     <meta name="theme-color" content={Astro.url.pathname === '/' ? '#252b31' : '#82919b'} data-theme-color />
-    <script is:inline define:vars={{ localePaths }}>
+    <script is:inline>
       try {
         const pendingTransition = sessionStorage.getItem('loom-site-route-transition');
         if (pendingTransition) {
@@ -81,44 +126,24 @@ const pageTitle = title === 'Loom Studio'
           sessionStorage.removeItem('loom-site-route-transition');
         }
 
-        const isHomePage = /^\/(?:en|ja|ko)?\/?$/.test(window.location.pathname);
-        if (!isHomePage) {
-          const savedTheme = localStorage.getItem('loom-site-theme');
-          if (savedTheme === 'light' || savedTheme === 'dark') {
-            document.documentElement.dataset.theme = savedTheme;
-            document.documentElement.style.colorScheme = savedTheme;
-            document.querySelector('[data-theme-color]')?.setAttribute('content', savedTheme === 'dark' ? '#252b31' : '#82919b');
-          }
-        }
-
-        // Auto-detect locale from browser on first visit
-        const userSavedLocale = localStorage.getItem('loom-site-locale');
-        const pathname = window.location.pathname;
-        const currentLangPrefix = (pathname.match(/^\/(en|ja|ko)(?:\/|$)/) || [])[1];
-        const isZhPath = !currentLangPrefix;
-
-        if (!userSavedLocale && isZhPath) {
-          const navLangs = navigator.languages || [navigator.language || ''];
-          let detectedLocale = null;
-          for (const lang of navLangs) {
-            const l = lang.toLowerCase();
-            if (l.startsWith('zh')) { detectedLocale = 'zh-CN'; break; }
-            if (l.startsWith('ja')) { detectedLocale = 'ja'; break; }
-            if (l.startsWith('ko')) { detectedLocale = 'ko'; break; }
-            if (l.startsWith('en')) { detectedLocale = 'en'; break; }
-          }
-          if (!detectedLocale) detectedLocale = 'en'; // default fallback for other international users
-
-          if (detectedLocale !== 'zh-CN') {
-            const targetPath = localePaths[detectedLocale];
-            if (targetPath !== (pathname.replace(/\/+$/, '') || '/')) {
-              window.location.replace(targetPath + window.location.search + window.location.hash);
-            }
-          }
+        const savedTheme = localStorage.getItem('loom-site-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+          document.documentElement.style.colorScheme = savedTheme;
+          document.querySelector('[data-theme-color]')?.setAttribute('content', savedTheme === 'dark' ? '#252b31' : '#82919b');
         }
       } catch {}
     </script>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && alternateLinks.map((alt) => (
+      <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />
+    ))}
+    {!noindex && <meta property="og:url" content={canonicalUrl} />}
+    {structuredData && (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -129,7 +154,7 @@ const pageTitle = title === 'Loom Studio'
       <meta property="og:image:height" content={defaultImage.attributes.height} />
       <meta property="og:image:alt" content={pageTitle} />
     </>}
-    <meta property="og:site_name" content="Loom Studio 官方门户" />
+    <meta property="og:site_name" content="Loom Studio" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
@@ -149,8 +174,6 @@ const pageTitle = title === 'Loom Studio'
     {unlocalizedPath !== '/docs/architecture' && <div class="site-reading-progress" data-reading-progress aria-hidden="true"></div>}
     <slot />
     <AnalyticsConsent locale={currentLocale} />
-    <NomGuide client:idle sections={isHome ? nomGuide.sections : []} expressions={guideExpressions}
-      reactions={isHome ? nomGuide.reactions : []} copy={nomGuide.controls} />
     <div
       class="page-scrollbar"
       role="scrollbar"

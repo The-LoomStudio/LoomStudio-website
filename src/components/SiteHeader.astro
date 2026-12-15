@@ -1,6 +1,6 @@
 ---
 import { ArrowDownRight, ArrowUpLeft, ArrowUpRight, Languages, Moon, Sun } from '@lucide/astro';
-import { getRoutes } from '../lib/site-routes';
+import { getNavRoutes } from '../lib/site-routes';
 import { type SiteLocale, getLocaleFromPath, getLocalizedPath, localeLabels, supportedLocales, stripLocalePrefix, t } from '../lib/i18n';
 import SiteSearch from './SiteSearch.astro';
 import PageMotif from './PageMotif.astro';
@@ -13,13 +13,12 @@ interface Props {
 
 const { locale: propLocale } = Astro.props;
 const currentLocale = propLocale ?? getLocaleFromPath(Astro.url.pathname);
-const routes = getRoutes(currentLocale);
+const routes = getNavRoutes(currentLocale);
 const logo = await siteImage('/brand/loom-logo.png', [28, 42, 56, 84], 90);
 const rawPath = stripLocalePrefix(Astro.url.pathname);
 
-const activeRoute = rawPath === '/docs/architecture'
-  ? 'architecture'
-  : rawPath.startsWith('/docs') ? 'docs'
+const activeRoute = rawPath.startsWith('/docs')
+  ? 'docs'
   : rawPath.startsWith('/marketplace/') ? 'marketplace'
   : routes.find((route) => route.href === Astro.url.pathname || route.id === (rawPath === '/' ? 'home' : rawPath.slice(1)))?.id ?? 'home';
 const activeRouteIndex = Math.max(0, routes.findIndex((route) => route.id === activeRoute));
@@ -37,6 +36,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   <nav class="site-quick-nav" aria-label={t(currentLocale, 'nav.quick')}>
     {routes.map((route) => (
       <a href={route.href} aria-label={route.label}
+        class:list={[{ 'site-quick-nav__download': route.id === 'download' }]}
         aria-current={route.id === activeRoute ? 'page' : undefined}>{route.short}</a>
     ))}
   </nav>
@@ -558,6 +558,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   }
   .site-quick-nav a { display: block; padding: 5px 0; color: var(--loom-site-text-muted); }
   .site-quick-nav a:hover, .site-quick-nav a[aria-current] { color: var(--loom-site-text); text-decoration: underline; text-underline-offset: 5px; }
+  .site-quick-nav a.site-quick-nav__download { color: var(--loom-site-text); font-weight: 600; }
   .site-controls--compact .site-quick-nav { flex-direction: column; gap: 3px; }
   body:has(.docs-shell) { --loom-site-header-height: 108px; }
   .architecture-page .site-quick-nav { flex-direction: column; gap: 3px; }

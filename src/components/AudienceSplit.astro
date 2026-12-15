@@ -1,0 +1,358 @@
+---
+import { ArrowUpRight, Compass, Wrench } from '@lucide/astro';
+import { getLocalizedPath, type SiteLocale } from '../lib/i18n';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+
+const downloadHref = getLocalizedPath('/download', locale);
+const marketplaceHref = getLocalizedPath('/marketplace', locale);
+const docsHref = getLocalizedPath('/docs', locale);
+
+const copy = {
+  'zh-CN': {
+    eyebrow: '从你的角色出发',
+    title: '不管你是来玩故事，还是来做世界，都有顺手的入口',
+    player: {
+      tag: '我是玩家',
+      title: '直接导入手里的角色卡，安静续写故事',
+      desc: '单服务本地运行，数据只留在你的设备上。支持直接导入 ST 的 .png 角色卡、世界书与 .jsonl 聊天记录；正文归正文，侧栏 Agent 帮你记伏笔、查设定。',
+      links: [
+        { label: '5 分钟安装与上手', href: '/docs/getting-started' },
+        { label: '端口、代理与报错排错', href: '/docs/troubleshooting' },
+        { label: '前往下载与启动', href: downloadHref },
+      ],
+    },
+    creator: {
+      tag: '我是创作者',
+      title: '不再靠正则硬拼，也能把规范直接喂给 AI',
+      desc: '角色卡、世界书池、预设装配骨架与世界状态各自解耦。原生支持 LoomScript 与完整扩展包，并准备了专为 AI 优化的 .md 规范库，方便你让 AI 协助制卡、调预设和写扩展。',
+      links: [
+        { label: '一页纸心智模型', href: '/docs/creator/mental-model' },
+        { label: '角色卡与世界书制作', href: '/docs/creator/cards' },
+        { label: '预设调优与扩展开发', href: '/docs/creator/presets' },
+        { label: '给 AI 喂规范 (.md)', href: '/docs/ai' },
+        { label: '浏览生态市场', href: marketplaceHref },
+      ],
+    },
+    docsMore: '查看完整文档站',
+  },
+  en: {
+    eyebrow: 'Pick your path',
+    title: 'Whether you are here to play or to build worlds',
+    player: {
+      tag: 'For Players',
+      title: 'Bring your cards and keep the story moving',
+      desc: 'Runs as a single local service with your data staying on your device. Import ST .png cards, lorebooks, and .jsonl logs directly, with an off-stage Agent tracking clues and lore.',
+      links: [
+        { label: '5-minute Getting Started', href: '/docs/getting-started' },
+        { label: 'Troubleshooting & proxies', href: '/docs/troubleshooting' },
+        { label: 'Download & launch', href: downloadHref },
+      ],
+    },
+    creator: {
+      tag: 'For Creators',
+      title: 'Clean boundaries—plus AI-ready specs out of the box',
+      desc: 'Cards, lorebook pools, preset skeletons, and world state stay cleanly separated. Build with LoomScript or full extension packages, or feed our .md spec library straight to your coding AI.',
+      links: [
+        { label: 'One-page mental model', href: '/docs/creator/mental-model' },
+        { label: 'Cards & lorebook craft', href: '/docs/creator/cards' },
+        { label: 'Preset authoring', href: '/docs/creator/presets' },
+        { label: 'AI-ready specs (.md)', href: '/docs/ai' },
+        { label: 'Explore Marketplace', href: marketplaceHref },
+      ],
+    },
+    docsMore: 'Browse all docs',
+  },
+  ja: {
+    eyebrow: '目的に合わせて始める',
+    title: '物語を楽しむ人にも、世界を創る人にも',
+    player: {
+      tag: 'プレイヤー向け',
+      title: '手元のカードを取り込んで、すぐ続きから遊ぶ',
+      desc: 'ローカルの単一サービスで動き、データは端末内に保存。ST の .png カード・世界設定・.jsonl 履歴をそのまま読み込み、裏方の Agent に伏線管理を任せられます。',
+      links: [
+        { label: '5分で始めるガイド', href: '/docs/getting-started' },
+        { label: 'トラブルシューティング', href: '/docs/troubleshooting' },
+        { label: 'ダウンロードと起動', href: downloadHref },
+      ],
+    },
+    creator: {
+      tag: 'クリエイター向け',
+      title: '正規表現パッチを卒業し、AI と一緒に創る',
+      desc: 'カード・世界設定・プリセット骨格・世界状態がきれいに分離。LoomScript や拡張パッケージに対応し、AI にそのまま渡せる .md 仕様書も用意しています。',
+      links: [
+        { label: '1枚でわかるメンタルモデル', href: '/docs/creator/mental-model' },
+        { label: 'カード・世界設定づくり', href: '/docs/creator/cards' },
+        { label: 'プリセット調整', href: '/docs/creator/presets' },
+        { label: 'AI 向け仕様書 (.md)', href: '/docs/ai' },
+        { label: 'マーケットを見る', href: marketplaceHref },
+      ],
+    },
+    docsMore: 'ドキュメント一覧を見る',
+  },
+  ko: {
+    eyebrow: '역할에 맞게 시작하기',
+    title: '이야기를 즐기는 분도, 세계를 만드는 분도 바로 시작하세요',
+    player: {
+      tag: '플레이어용',
+      title: '가지고 있는 카드를 불러와 깔끔하게 이어 쓰기',
+      desc: '단일 로컬 서비스로 동작하며 데이터는 내 기기에만 저장됩니다. ST .png 카드, 세계관, .jsonl 기록을 바로 가져오고 무대 뒤 Agent에게 복선 관리를 맡기세요.',
+      links: [
+        { label: '5분 시작 가이드', href: '/docs/getting-started' },
+        { label: '문제 해결 및 프록시', href: '/docs/troubleshooting' },
+        { label: '다운로드 및 실행', href: downloadHref },
+      ],
+    },
+    creator: {
+      tag: '크리에이터용',
+      title: '정규식 땜질 없이, AI와 함께 카드·확장 제작',
+      desc: '캐릭터 카드, 세계관 풀, 프리셋 골격, 세계 상태가 명확히 분리됩니다. LoomScript와 확장 패키지를 지원하며 AI에게 바로 먹일 수 있는 .md 명세서를 제공합니다.',
+      links: [
+        { label: '한눈에 보는 멘탈 모델', href: '/docs/creator/mental-model' },
+        { label: '카드·세계관 제작', href: '/docs/creator/cards' },
+        { label: '프리셋 튜닝', href: '/docs/creator/presets' },
+        { label: 'AI용 명세 문서 (.md)', href: '/docs/ai' },
+        { label: '마켓플레이스 보기', href: marketplaceHref },
+      ],
+    },
+    docsMore: '전체 문서 보기',
+  },
+}[locale];
+---
+
+<section id="audience-split" class="audience-split" aria-labelledby="audience-split-title">
+  <div class="audience-split__inner">
+    <header class="audience-split__heading" data-motion-reveal>
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="audience-split-title">{copy.title}</h2>
+    </header>
+
+    <div class="audience-split__grid" data-motion-group>
+      <article class="split-paper split-paper--player" data-motion-reveal>
+        <header class="split-paper__head">
+          <span class="split-paper__tag">{copy.player.tag}</span>
+          <Compass size={22} stroke-width={1.7} aria-hidden="true" />
+        </header>
+        <div class="split-paper__perforation" aria-hidden="true"></div>
+        <h3>{copy.player.title}</h3>
+        <p>{copy.player.desc}</p>
+        <ul class="split-paper__links">
+          {copy.player.links.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span>{item.label}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <article class="split-paper split-paper--creator" data-motion-reveal>
+        <header class="split-paper__head">
+          <span class="split-paper__tag">{copy.creator.tag}</span>
+          <Wrench size={22} stroke-width={1.7} aria-hidden="true" />
+        </header>
+        <h3>{copy.creator.title}</h3>
+        <p>{copy.creator.desc}</p>
+        <ul class="split-paper__links">
+          {copy.creator.links.map((item) => (
+            <li>
+              <a href={item.href}>
+                <span>{item.label}</span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+
+    <div class="audience-split__more" data-motion-reveal>
+      <a href={docsHref}>{copy.docsMore} <ArrowUpRight size={16} aria-hidden="true" /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .audience-split {
+    --split-ink: var(--loom-site-note-ink);
+    --split-muted: var(--loom-site-note-muted);
+    --split-yellow: var(--loom-site-note-yellow);
+    --split-heading: var(--loom-site-note-heading);
+    --split-body: var(--loom-site-note-body);
+    padding: 88px 0 72px;
+    background: var(--loom-site-bg);
+  }
+
+  .audience-split__inner {
+    width: min(1140px, calc(100% - 64px));
+    margin: 0 auto;
+  }
+
+  .audience-split__heading {
+    max-width: 720px;
+    margin: 0 auto 44px;
+    text-align: center;
+  }
+
+  .audience-split__heading h2 {
+    margin: 12px 0 0;
+    font: 540 clamp(28px, 3.8vw, 46px)/1.22 var(--loom-site-font-display);
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .audience-split__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .split-paper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 30px 28px 26px;
+    border-radius: 8px;
+    color: var(--split-ink);
+    font-family: var(--split-body);
+    box-shadow: 0 14px 36px rgb(8 12 16 / .2), inset 0 0 0 1px var(--loom-site-note-outline);
+  }
+
+  .split-paper--player {
+    background: var(--loom-site-note-ticket);
+  }
+
+  .split-paper--creator {
+    background: var(--loom-site-note-lilac);
+    border-radius: 8px 32px 8px 8px;
+  }
+
+  .split-paper__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .split-paper__tag {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--split-yellow);
+    color: var(--loom-site-note-yellow-ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .split-paper--creator .split-paper__tag {
+    background: var(--loom-site-note-tint);
+    color: var(--split-ink);
+  }
+
+  .split-paper__perforation {
+    position: relative;
+    border-top: 2px dashed var(--loom-site-note-rule-strong);
+    margin: 22px -4px 4px;
+  }
+
+  .split-paper__perforation::before,
+  .split-paper__perforation::after {
+    content: "";
+    position: absolute;
+    top: -12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--loom-site-bg);
+  }
+
+  .split-paper__perforation::before { left: -36px; }
+  .split-paper__perforation::after { right: -36px; }
+
+  .split-paper h3 {
+    margin: 18px 0 12px;
+    font: 550 24px/1.32 var(--split-heading);
+    color: var(--split-ink);
+    text-wrap: balance;
+  }
+
+  .split-paper p {
+    margin: 0 0 22px;
+    font-size: 14px;
+    line-height: 1.82;
+    color: var(--split-muted);
+  }
+
+  .split-paper__links {
+    list-style: none;
+    margin: auto 0 0;
+    padding: 0;
+    border-top: 1px dashed var(--loom-site-note-rule);
+  }
+
+  .split-paper__links li {
+    border-bottom: 1px dashed var(--loom-site-note-rule);
+  }
+
+  .split-paper__links li:last-child {
+    border-bottom: 0;
+  }
+
+  .split-paper__links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 2px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--split-ink);
+    text-decoration: none;
+    transition: transform 160ms ease, color 160ms ease;
+  }
+
+  .split-paper__links a:hover {
+    transform: translateX(3px);
+    color: #1d4e3d;
+  }
+
+  .split-paper__links a:focus-visible {
+    outline: 2px solid var(--split-ink);
+    outline-offset: 2px;
+  }
+
+  .audience-split__more {
+    margin-top: 28px;
+    text-align: center;
+  }
+
+  .audience-split__more a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--loom-site-border-strong);
+    font-size: 14px;
+    color: var(--loom-site-text);
+  }
+
+  @media (max-width: 820px) {
+    .audience-split { padding: 64px 0 56px; }
+    .audience-split__inner { width: calc(100% - 36px); }
+    .audience-split__grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .split-paper { padding: 26px 22px 22px; }
+    .split-paper__perforation::before { left: -30px; }
+    .split-paper__perforation::after { right: -30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .split-paper__links a { transition: none; }
+  }
+</style>

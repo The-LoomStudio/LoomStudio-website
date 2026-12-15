@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import NomSticker from '../components/NomSticker.astro';
+import { ArrowLeft, ArrowUpRight, BookOpen, Download } from '@lucide/astro';
+---
+
+<BaseLayout
+  title="404 · 页面未找到"
+  description="你访问的页面不存在或已移动。"
+  noindex={true}
+>
+  <SiteHeader locale="zh-CN" />
+
+  <main class="not-found-page">
+    <section class="not-found-card" aria-labelledby="not-found-title">
+      <span class="not-found-tape" aria-hidden="true"></span>
+      <div class="not-found-head">
+        <span class="not-found-badge">404 · PAGE NOT FOUND</span>
+      </div>
+
+      <div class="not-found-body">
+        <div class="not-found-copy">
+          <h1 id="not-found-title">这一页好像迷路了</h1>
+          <p>
+            你访问的地址可能已经移动，或者链接拼写有误。可以从下面回到首页、下载页，或者翻开使用手册继续找找。
+          </p>
+          <div class="not-found-actions">
+            <a class="not-found-btn not-found-btn--primary" href="/">
+              <ArrowLeft size={16} aria-hidden="true" />
+              回到首页
+            </a>
+            <a class="not-found-btn" href="/download">
+              <Download size={16} aria-hidden="true" />
+              下载与启动
+            </a>
+            <a class="not-found-btn" href="/docs">
+              <BookOpen size={16} aria-hidden="true" />
+              公开文档
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </div>
+
+        <div class="not-found-sticker" aria-hidden="true">
+          <NomSticker src="/images/nom/stickers/bust/thinking.png" size="medium" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter locale="zh-CN" />
+</BaseLayout>
+
+<style>
+  .not-found-page {
+    min-height: calc(100svh - 220px);
+    display: grid;
+    place-items: center;
+    padding: 128px 24px 72px;
+    background: var(--loom-site-bg);
+  }
+
+  .not-found-card {
+    position: relative;
+    width: min(760px, 100%);
+    padding: 36px 40px 34px;
+    border-radius: 10px 28px 10px 10px;
+    background: var(--loom-site-note-paper);
+    color: var(--loom-site-note-ink);
+    font-family: var(--loom-site-note-body);
+    box-shadow: 0 18px 44px rgb(8 12 16 / .2), inset 0 0 0 1px var(--loom-site-note-outline);
+  }
+
+  .not-found-tape {
+    position: absolute;
+    top: -12px;
+    left: 44px;
+    width: 92px;
+    height: 24px;
+    background: var(--loom-site-note-tape);
+    transform: rotate(-2.5deg);
+  }
+
+  .not-found-badge {
+    display: inline-block;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--loom-site-note-yellow);
+    color: var(--loom-site-note-yellow-ink);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .not-found-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px 36px;
+    align-items: center;
+    margin-top: 18px;
+  }
+
+  .not-found-copy h1 {
+    margin: 0 0 12px;
+    font: 560 clamp(26px, 4vw, 38px)/1.2 var(--loom-site-note-heading);
+    color: var(--loom-site-note-ink);
+  }
+
+  .not-found-copy p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.82;
+    color: var(--loom-site-note-muted);
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .not-found-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--loom-site-note-tint);
+    color: var(--loom-site-note-ink);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 160ms ease, background 160ms ease;
+  }
+
+  .not-found-btn:hover {
+    transform: translateY(-1px);
+    background: var(--loom-site-note-tint-hover);
+  }
+
+  .not-found-btn--primary {
+    background: var(--loom-site-note-yellow);
+    color: var(--loom-site-note-yellow-ink);
+  }
+
+  .not-found-btn--primary:hover {
+    background: var(--loom-site-note-yellow-hover);
+  }
+
+  .not-found-btn:focus-visible {
+    outline: 2px solid var(--loom-site-note-ink);
+    outline-offset: 2px;
+  }
+
+  .not-found-sticker {
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 680px) {
+    .not-found-page { padding: 108px 16px 56px; }
+    .not-found-card { padding: 28px 22px 24px; }
+    .not-found-body { grid-template-columns: minmax(0, 1fr); }
+    .not-found-sticker { justify-self: end; margin-top: -8px; }
+  }
+</style>
