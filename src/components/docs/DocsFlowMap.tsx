@@ -51,32 +51,33 @@ export default function DocsFlowMap() {
 
         <article className="doc-sheet journey-card journey-card--postcard">
           <span className="doc-sheet__tape" aria-hidden="true" />
-          <a
-            className="journey-card__main"
-            href="/docs/ai/index.md"
-            target="_blank"
-            rel="noreferrer"
-          >
+          <a className="journey-card__main" href="/docs/ai">
             <div className="doc-sheet__eyebrow">
               <Bot size={14} /> 给 AI 喂文档
             </div>
-            <h3 className="doc-sheet__title">纯 Markdown 总索引</h3>
+            <h3 className="doc-sheet__title">AI 规格打包下载与索引</h3>
             <p className="doc-sheet__desc">
-              全站任意页面加 .md 直出无噪音纯文本。把总索引发给网页 AI 或本地编程助手，直接按规范干活。
+              支持直接下载全量单文件（.txt，适合 Gemini / 网页 AI 直接上传）或完整 ZIP 包；能联网的助手也可直接读取在线索引。
             </p>
           </a>
           <div className="journey-card__meta">
             <a
               className="journey-card__go"
-              href="/docs/ai/index.md"
-              target="_blank"
-              rel="noreferrer"
+              href="/docs/ai/loom-studio-ai-docs.txt"
+              download="loom-studio-ai-docs.txt"
             >
-              打开 /docs/ai/index.md <ArrowUpRight size={15} />
+              下载单文件 (.txt) <ArrowUpRight size={15} />
+            </a>
+            <a
+              className="journey-card__sublink"
+              href="/docs/ai/loom-studio-ai-docs.zip"
+              download="loom-studio-ai-docs.zip"
+            >
+              打包下载 ZIP
             </a>
             <button type="button" className="journey-card__sublink" onClick={handleCopy}>
               {copied ? <Check size={12} /> : <Copy size={12} />}
-              {copied ? '已复制链接' : '复制链接'}
+              {copied ? '已复制索引链接' : '复制在线索引'}
             </button>
           </div>
         </article>

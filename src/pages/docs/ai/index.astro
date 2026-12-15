@@ -124,8 +124,11 @@ const routes = [
       <h1>Loom Studio AI 文档总索引</h1>
       <blockquote>
         用途：供网页 AI（ChatGPT / Claude / Gemini）与本地编程助手（Cursor / Claude Code / Codex）按需检索 Loom Studio 的核心机制、数据结构、脚本与扩展规格。<br />
-        纯文本版：<a href={`${base}/docs/ai/index.md`}>{`${base}/docs/ai/index.md`}</a> · 网页总索引：<a href={`${base}/docs/ai`}>{`${base}/docs/ai`}</a><br />
-        提示：优先按下方任务路由表抓取 1–2 篇目标文档；所有页面同时提供网页版与 <code>.md</code> 纯文本版。
+        一键离线投喂（推荐用于 Gemini / 无法抓取链接的网页 AI）：
+        <a href={`${base}/docs/ai/loom-studio-ai-docs.txt`} download="loom-studio-ai-docs.txt">下载全量单文件 (.txt)</a>
+        {' · '}
+        <a href={`${base}/docs/ai/loom-studio-ai-docs.zip`} download="loom-studio-ai-docs.zip">打包下载全套文档 (.zip)</a><br />
+        在线索引：<a href={`${base}/docs/ai/index.md`}>{`${base}/docs/ai/index.md`}</a> · <a href={`${base}/docs/ai`}>{`${base}/docs/ai`}</a>
       </blockquote>
 
       <h2>执行前必守的 5 条红线</h2>

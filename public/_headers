@@ -6,3 +6,11 @@
 /docs/*.md
   Content-Type: text/plain; charset=utf-8
   X-Content-Type-Options: nosniff
+
+/docs/ai/loom-studio-ai-docs.txt
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: attachment; filename="loom-studio-ai-docs.txt"
+
+/docs/ai/loom-studio-ai-docs.zip
+  Content-Type: application/zip
+  Content-Disposition: attachment; filename="loom-studio-ai-docs.zip"
