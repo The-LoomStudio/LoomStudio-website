@@ -1,7 +1,12 @@
 ---
-layout: ../../layouts/DocsLayout.astro
 title: 快速开始
 description: 启动 Loom Studio 配置模型并开始第一段故事
+group: guide
+order: 10
+audience: [player, creator]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 安装与启动

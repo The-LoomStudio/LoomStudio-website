@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: Narrative Timeline
 description: 通过正文节点与分支管理故事世界线，并将剧情内容与后台工作记录分开保存
+group: architecture
+order: 10
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 它记录什么

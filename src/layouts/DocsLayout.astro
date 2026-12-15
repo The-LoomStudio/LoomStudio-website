@@ -4,67 +4,78 @@ import BaseLayout from './BaseLayout.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import NomSticker from '../components/NomSticker.astro';
-import { ArrowUpRight, List, X } from '@lucide/astro';
-
+import DocActionBar from '../components/docs/DocActionBar.astro';
+import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, List, X } from '@lucide/astro';
 import { type SiteLocale, getLocaleFromPath, getLocalizedPath } from '../lib/i18n';
+import { getDocsNavGroups, type DocNavLink } from '../lib/docs-catalog';
 
 interface Props {
   frontmatter: {
     title: string;
     description?: string;
+    status?: 'ready' | 'draft';
+    aiReady?: boolean;
+    updatedAt?: string;
   };
   headings?: Array<{ depth: number; slug: string; text: string }>;
   locale?: SiteLocale;
+  mdHref?: string;
+  rawMarkdown?: string;
+  pagination?: {
+    prev: (DocNavLink & { groupLabel: string }) | null;
+    next: (DocNavLink & { groupLabel: string }) | null;
+  };
 }
 
-const { frontmatter, headings = [], locale } = Astro.props;
-const path = Astro.url.pathname;
+const { frontmatter, headings = [], locale, mdHref, rawMarkdown, pagination } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const currentLocale = locale ?? getLocaleFromPath(path);
 
 const navLabels = {
-  'zh-CN': { start: '开始', core: '核心概念', ext: '体系与扩展', arch: '开发者架构地图 ↗', status: '公开文档正在建立', companion: '故事背后的说明，\n都在这里。', breadcrumbRoot: '文档', next: '继续向下阅读', end: '已到达公开文档末尾', retry: '重新加载' },
-  'en': { start: 'Getting Started', core: 'Core Concepts', ext: 'System & Extensions', arch: 'Architecture Map ↗', status: 'Public Docs Under Construction', companion: 'The mechanics behind\nthe story are here.', breadcrumbRoot: 'Docs', next: 'Continue reading', end: 'Reached end of public docs', retry: 'Reload' },
-  'ja': { start: 'はじめに', core: 'コアコンセプト', ext: '体系と拡張', arch: 'アーキテクチャマップ ↗', status: '公開ドキュメント整備中', companion: '物語を支える仕組みが、\nここにあります。', breadcrumbRoot: 'ドキュメント', next: '下へスクロールして続きを読む', end: '公開ドキュメントの末尾です', retry: '再読み込み' },
-  'ko': { start: '시작하기', core: '핵심 개념', ext: '체계 및 확장', arch: '아키텍처 맵 ↗', status: '공개 문서 구축 중', companion: '이야기 뒤편의 설명이\n모두 여기에 있습니다.', breadcrumbRoot: '문서', next: '계속 아래로 읽기', end: '공개 문서의 끝에 도달했습니다', retry: '다시 로드' },
+  'zh-CN': {
+    overview: '文档概览',
+    companion: '故事背后的说明，\n都在这里。',
+    breadcrumbRoot: '文档',
+    tocTitle: '本页内容',
+    aiIndex: 'AI 总索引 (.md)',
+    github: '在 GitHub 查看',
+    prev: '上一篇',
+    next: '下一篇',
+  },
+  en: {
+    overview: 'Docs Overview',
+    companion: 'The mechanics behind\nthe story are here.',
+    breadcrumbRoot: 'Docs',
+    tocTitle: 'On this page',
+    aiIndex: 'AI Index (.md)',
+    github: 'View on GitHub',
+    prev: 'Previous',
+    next: 'Next',
+  },
+  ja: {
+    overview: 'ドキュメント概要',
+    companion: '物語を支える仕組みが、\nここにあります。',
+    breadcrumbRoot: 'ドキュメント',
+    tocTitle: '目次',
+    aiIndex: 'AI 総索引 (.md)',
+    github: 'GitHub で見る',
+    prev: '前へ',
+    next: '次へ',
+  },
+  ko: {
+    overview: '문서 개요',
+    companion: '이야기 뒤편의 설명이\n모두 여기에 있습니다.',
+    breadcrumbRoot: '문서',
+    tocTitle: '목차',
+    aiIndex: 'AI 총목록 (.md)',
+    github: 'GitHub에서 보기',
+    prev: '이전',
+    next: '다음',
+  },
 }[currentLocale];
 
-const rawGroups = [
-  {
-    labelKey: 'start' as const,
-    links: [
-      { href: '/docs', label: currentLocale === 'ja' ? 'ドキュメント概要' : currentLocale === 'ko' ? '문서 개요' : currentLocale === 'en' ? 'Docs Overview' : '文档概览' },
-      { href: '/docs/getting-started', label: currentLocale === 'ja' ? 'クイックスタート' : currentLocale === 'ko' ? '빠른 시작' : currentLocale === 'en' ? 'Quick Start' : '快速开始' },
-    ],
-  },
-  {
-    labelKey: 'core' as const,
-    links: [
-      { href: '/docs/concepts/narrative-timeline', label: 'Narrative Timeline' },
-      { href: '/docs/concepts/agent-sessions', label: 'Agent Session' },
-      { href: '/docs/concepts/prompt-build', label: 'Prompt Build' },
-      { href: '/docs/concepts/composition-skeleton', label: currentLocale === 'ja' ? '設定層とアセンブリ骨格' : currentLocale === 'ko' ? '설정 계층 및 조립 골격' : currentLocale === 'en' ? 'Setting Layer & Skeleton' : '设定层与装配骨架' },
-      { href: '/docs/concepts/local-first', label: currentLocale === 'ja' ? 'ローカルデータ境界' : currentLocale === 'ko' ? '로컬 데이터 경계' : currentLocale === 'en' ? 'Local Data Boundary' : '本地数据边界' },
-    ],
-  },
-  {
-    labelKey: 'ext' as const,
-    links: [
-      { href: '/docs/concepts/extension-system', label: currentLocale === 'ja' ? 'プラグインと拡張システム' : currentLocale === 'ko' ? '플러그인 및 확장 체계' : currentLocale === 'en' ? 'Extensions & Plugins' : '插件与扩展体系' },
-      { href: '/docs/concepts/trace-and-audit', label: currentLocale === 'ja' ? '説明可能性と Trace' : currentLocale === 'ko' ? '설명 가능성과 Trace' : currentLocale === 'en' ? 'Explainability & Trace' : '可解释性与 Trace' },
-    ],
-  },
-];
-
-const groups = rawGroups.map((g) => ({
-  label: navLabels[g.labelKey],
-  links: g.links.map((l) => ({
-    href: getLocalizedPath(l.href, currentLocale),
-    label: l.label,
-  })),
-}));
-
-const documents = groups.flatMap((group) => group.links.map((link) => ({ ...link, group: group.label })));
-const currentDocumentIndex = documents.findIndex((document) => document.href === path);
+const overviewHref = getLocalizedPath('/docs', currentLocale);
+const groups = await getDocsNavGroups(currentLocale);
 const pageHeadings = headings.filter((heading) => heading.depth === 2);
 ---
 
@@ -74,22 +85,29 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     <aside class="docs-nav" aria-label="文档导航">
       <div class="docs-nav__inner">
         <p class="docs-nav__title">DOCUMENTATION</p>
-        <a class="docs-nav__link" href={getLocalizedPath('/docs/architecture', currentLocale)}>{navLabels.arch}</a>
+        <a
+          class:list={['docs-nav__link docs-nav__overview', { active: path === overviewHref }]}
+          href={overviewHref}
+          aria-current={path === overviewHref ? 'page' : undefined}
+        >
+          {navLabels.overview}
+        </a>
         <div class="docs-nav__groups">
           {groups.map((group) => {
             const active = group.links.some((link) => path === link.href);
+            const open = active || group.defaultOpen;
             return (
-              <AnimatedDetails class:list={['docs-nav__group', { active }]} open>
+              <AnimatedDetails class:list={['docs-nav__group', { active }]} open={open}>
                 <span slot="summary">{group.label}</span>
                 <div class="docs-nav__links">
                   {group.links.map((link) => (
                     <a
-                      class:list={['docs-nav__link', { active: path === link.href }]}
+                      class:list={['docs-nav__link', { active: path === link.href, 'docs-nav__link--draft': link.status === 'draft' }]}
                       href={link.href}
                       aria-current={path === link.href ? 'page' : undefined}
-                      data-doc-link={link.href}
                     >
-                      {link.label}
+                      <span>{link.label}</span>
+                      {link.status === 'draft' && <small class="docs-nav__draft-dot" title="骨架完善中">草稿</small>}
                     </a>
                   ))}
                 </div>
@@ -104,31 +122,50 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
       </div>
     </aside>
 
-    <main class="docs-main" data-docs-reader data-documents={JSON.stringify(documents)}>
-      <div class="docs-breadcrumb"><a href={getLocalizedPath('/docs', currentLocale)}>{navLabels.breadcrumbRoot}</a><span>/</span><b data-doc-breadcrumb>{frontmatter.title}</b></div>
-      <article class="docs-article" data-doc-url={path} data-doc-title={frontmatter.title}>
+    <main class="docs-main">
+      <div class="docs-breadcrumb">
+        <a href={overviewHref}>{navLabels.breadcrumbRoot}</a>
+        <span>/</span>
+        <b>{frontmatter.title}</b>
+      </div>
+      <article class="docs-article">
         <header>
           <h1>{frontmatter.title}</h1>
           {frontmatter.description && <p class="docs-lead">{frontmatter.description}</p>}
+          {mdHref && rawMarkdown && (
+            <DocActionBar
+              mdHref={mdHref}
+              rawMarkdown={rawMarkdown}
+              aiReady={frontmatter.aiReady}
+              status={frontmatter.status}
+              updatedAt={frontmatter.updatedAt}
+            />
+          )}
         </header>
         <div class="markdown"><slot /></div>
       </article>
-      <div
-        class="docs-stream-status"
-        data-docs-stream-status
-        data-state={currentDocumentIndex < documents.length - 1 ? 'idle' : 'end'}
-        role="status"
-        aria-live="polite"
-      >
-        <i aria-hidden="true"></i>
-        <span>{currentDocumentIndex < documents.length - 1 ? navLabels.next : navLabels.end}</span>
-        <button type="button" data-docs-stream-retry hidden>{navLabels.retry}</button>
-      </div>
+
+      {pagination && (pagination.prev || pagination.next) && (
+        <nav class="docs-pagination" aria-label="文档上下篇导航" data-pagefind-ignore>
+          {pagination.prev ? (
+            <a class="docs-pagination__card" href={pagination.prev.href}>
+              <span class="docs-pagination__meta"><ArrowLeft size={14} aria-hidden="true" /> {navLabels.prev} · {pagination.prev.groupLabel}</span>
+              <strong>{pagination.prev.label}</strong>
+            </a>
+          ) : <div />}
+          {pagination.next ? (
+            <a class="docs-pagination__card docs-pagination__card--next" href={pagination.next.href}>
+              <span class="docs-pagination__meta">{pagination.next.groupLabel} · {navLabels.next} <ArrowRight size={14} aria-hidden="true" /></span>
+              <strong>{pagination.next.label}</strong>
+            </a>
+          ) : <div />}
+        </nav>
+      )}
     </main>
 
     <aside class="docs-toc" aria-label="本页目录">
       <div>
-        <p data-docs-toc-title>本页内容</p>
+        <p>{navLabels.tocTitle}</p>
         {pageHeadings.length > 0 && (
           <>
             <nav class="docs-toc__list" aria-label="章节阅读进度" data-docs-toc>
@@ -142,7 +179,12 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
             </div>
           </>
         )}
-        <a class="docs-toc__github" href="https://github.com/The-LoomStudio/LoomStudio" target="_blank" rel="noreferrer">在 GitHub 查看 <ArrowUpRight size={13} stroke-width={1.8} /></a>
+        <a class="docs-toc__link-item" href="/docs/ai/index.md" target="_blank" rel="noreferrer">
+          <FileText size={13} stroke-width={1.8} aria-hidden="true" /> {navLabels.aiIndex}
+        </a>
+        <a class="docs-toc__link-item" href="https://github.com/The-LoomStudio/LoomStudio" target="_blank" rel="noreferrer">
+          {navLabels.github} <ArrowUpRight size={13} stroke-width={1.8} aria-hidden="true" />
+        </a>
       </div>
     </aside>
   </div>
@@ -154,8 +196,6 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     <button class="docs-nav-close" type="button" data-docs-nav-close aria-label="关闭文档导航"><X size={18} aria-hidden="true" /></button>
   </dialog>
   <script>
-    type DocumentEntry = { href: string; label: string; group: string };
-
     const navContainer = document.querySelector<HTMLElement>('.docs-nav')!;
     const navContent = navContainer.querySelector<HTMLElement>('.docs-nav__inner')!;
     const navDialog = document.querySelector<HTMLDialogElement>('#docs-nav-dialog')!;
@@ -173,7 +213,7 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     });
     navDialog.addEventListener('close', () => navTrigger.setAttribute('aria-expanded', 'false'));
     navDialog.querySelector('[data-docs-nav-close]')!.addEventListener('click', () => navDialog.close());
-    navDialog.addEventListener('click', event => {
+    navDialog.addEventListener('click', (event) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest('a[href]');
       if (link && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) navDialog.close();
@@ -185,45 +225,12 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     mobileNav.addEventListener('change', syncNavLayout);
     syncNavLayout();
 
-
-    const reader = document.querySelector<HTMLElement>('[data-docs-reader]');
-    const streamStatus = document.querySelector<HTMLElement>('[data-docs-stream-status]');
-    const retryButton = document.querySelector<HTMLButtonElement>('[data-docs-stream-retry]');
-    const toc = document.querySelector<HTMLElement>('[data-docs-toc]');
-    const tocTitle = document.querySelector<HTMLElement>('[data-docs-toc-title]');
-    const progressLabel = document.querySelector<HTMLElement>('.docs-toc [data-reading-progress]');
-    const breadcrumb = document.querySelector<HTMLElement>('[data-doc-breadcrumb]');
-    const documents = JSON.parse(reader?.dataset.documents ?? '[]') as DocumentEntry[];
-    const normalizePath = (pathname: string) => pathname.replace(/\/$/, '') || '/';
-    const initialDocumentIndex = documents.findIndex((document) => normalizePath(document.href) === normalizePath(window.location.pathname));
-    let nextDocumentIndex = initialDocumentIndex + 1;
-    let activeArticle: HTMLElement | undefined;
-    let loadingNextDocument = false;
-    let readingFrame = 0;
-    let navigationGeneration = 0;
-    let navigating = false;
-    let restoringHistory = false;
-    let smoothNavigation = false;
-    const pendingArticles = new Map<string, Promise<HTMLElement>>();
-
-    const documentKey = (href: string) => href
-      .replace(/^\/docs\/?/, '')
-      .replace(/[^a-z0-9]+/gi, '-')
-      .replace(/^-|-$/g, '') || 'overview';
-
-    const enhanceArticle = (article: HTMLElement, document: DocumentEntry, appended = false) => {
-      article.dataset.docUrl = document.href;
-      article.dataset.docTitle = document.label;
-      if (appended) article.classList.add('docs-article--continued');
-
+    const article = document.querySelector<HTMLElement>('.docs-article');
+    if (article) {
       article.querySelectorAll<HTMLElement>('.markdown h2[id], .markdown h3[id]').forEach((heading) => {
-        const canonicalId = heading.dataset.canonicalId ?? heading.id;
-        heading.dataset.canonicalId = canonicalId;
-        if (appended) heading.id = `${documentKey(document.href)}--${canonicalId}`;
         if (heading.querySelector('.heading-anchor')) return;
-
         const label = heading.textContent?.trim() ?? '本章节';
-        const anchor = window.document.createElement('a');
+        const anchor = document.createElement('a');
         anchor.className = 'heading-anchor';
         anchor.href = `#${heading.id}`;
         anchor.setAttribute('aria-label', `复制“${label}”章节链接`);
@@ -232,100 +239,66 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
         anchor.addEventListener('click', (event) => {
           event.preventDefault();
           heading.scrollIntoView({ block: 'start' });
-          const canonicalUrl = new URL(`${document.href}#${canonicalId}`, window.location.origin).href;
-          history.replaceState(history.state, '', canonicalUrl);
-          navigator.clipboard?.writeText(canonicalUrl).then(() => {
+          const url = new URL(`#${heading.id}`, window.location.href).href;
+          history.replaceState(history.state, '', url);
+          navigator.clipboard?.writeText(url).then(() => {
             anchor.title = '链接已复制';
             window.setTimeout(() => { anchor.title = '复制章节链接'; }, 1200);
           }).catch(() => {});
         });
         heading.append(anchor);
       });
-    };
 
-    const renderToc = (article: HTMLElement) => {
-      if (!toc) return;
-      toc.replaceChildren();
-      const headings = Array.from(article.querySelectorAll<HTMLElement>('.markdown h2[id]'));
-      for (const heading of headings) {
-        const link = window.document.createElement('a');
-        link.href = `${article.dataset.docUrl}#${heading.dataset.canonicalId ?? heading.id}`;
-        link.addEventListener('click', (event) => {
-          if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          heading.scrollIntoView({ block: 'start' });
-          history.replaceState(history.state, '', link.href);
-        });
-        link.dataset.tocLink = heading.id;
-        link.textContent = heading.childNodes[0]?.textContent?.trim() || heading.textContent?.trim() || '章节';
-        toc.append(link);
-      }
-      toc.hidden = headings.length === 0;
-      if (tocTitle) tocTitle.textContent = `本页内容 · ${article.dataset.docTitle ?? ''}`;
-    };
-
-    const syncDocumentNavigation = (article: HTMLElement) => {
-      const documentUrl = article.dataset.docUrl;
-      if (!documentUrl) return;
-      document.querySelectorAll<HTMLAnchorElement>('[data-doc-link]').forEach((link) => {
-        const active = normalizePath(link.dataset.docLink ?? '') === normalizePath(documentUrl);
-        link.classList.toggle('active', active);
-        if (active) {
-          link.setAttribute('aria-current', 'page');
-          const group = link.closest<HTMLDetailsElement>('.docs-nav__group');
-          if (group) {
-            group.open = true;
-            group.classList.add('active');
-          }
-        } else {
-          link.removeAttribute('aria-current');
+      const lightRules: Array<{ prefix: string; tone: string }> = [
+        { prefix: '蓝灯', tone: 'blue' },
+        { prefix: '绿灯', tone: 'green' },
+        { prefix: '白灯', tone: 'white' },
+      ];
+      article.querySelectorAll<HTMLTableElement>('.markdown table').forEach((table) => {
+        if (!table.parentElement?.classList.contains('markdown-table-wrap')) {
+          const wrap = document.createElement('div');
+          wrap.className = 'markdown-table-wrap';
+          table.parentNode?.insertBefore(wrap, table);
+          wrap.append(table);
         }
+        table.querySelectorAll<HTMLTableCellElement>('tbody td:first-child').forEach((cell) => {
+          const text = cell.textContent?.trim() ?? '';
+          const match = lightRules.find((r) => text.startsWith(r.prefix));
+          if (!match) return;
+          const rest = text.slice(match.prefix.length).trim();
+          cell.innerHTML = '';
+          const pill = document.createElement('span');
+          pill.className = `doc-light-pill doc-light-pill--${match.tone}`;
+          pill.innerHTML = `<span class="doc-light-pill__dot" aria-hidden="true"></span><span>${match.prefix}</span>`;
+          cell.append(pill);
+          if (rest) {
+            const sub = document.createElement('span');
+            sub.className = 'doc-light-sub';
+            sub.textContent = rest;
+            cell.append(sub);
+          }
+        });
       });
-      document.querySelectorAll<HTMLDetailsElement>('.docs-nav__group').forEach((group) => {
-        group.classList.toggle('active', Boolean(group.querySelector('a.active')));
-      });
-      if (breadcrumb) breadcrumb.textContent = article.dataset.docTitle ?? '';
-      document.title = `${article.dataset.docTitle ?? '文档'} · Loom Studio`;
-      if (normalizePath(window.location.pathname) !== normalizePath(documentUrl)) {
-        history.replaceState(history.state, '', documentUrl);
-      }
-    };
+    }
 
-    const ensureActiveNavigationGroup = (article: HTMLElement) => {
-      const documentUrl = article.dataset.docUrl;
-      if (!documentUrl) return;
-      const activeLink = document.querySelector<HTMLAnchorElement>(`[data-doc-link="${CSS.escape(documentUrl)}"]`);
-      const group = activeLink?.closest<HTMLDetailsElement>('.docs-nav__group');
-      if (group && !group.open) group.open = true;
-    };
+    const toc = document.querySelector<HTMLElement>('[data-docs-toc]');
+    const progressLabel = document.querySelector<HTMLElement>('.docs-toc [data-reading-progress]');
+    let readingFrame = 0;
 
     const updateReadingProgress = () => {
       readingFrame = 0;
-      if (restoringHistory) return;
-      const articles = Array.from(document.querySelectorAll<HTMLElement>('.docs-article'));
-      if (articles.length === 0) return;
+      if (!article) return;
       const headerOffset = 104;
-      let currentArticle = articles[0];
-      for (const article of articles) {
-        if (article.getBoundingClientRect().top <= headerOffset + 80) currentArticle = article;
-      }
-      ensureActiveNavigationGroup(currentArticle);
-      if (currentArticle !== activeArticle) {
-        activeArticle = currentArticle;
-        renderToc(currentArticle);
-        syncDocumentNavigation(currentArticle);
-      }
-
-      const articleTop = currentArticle.getBoundingClientRect().top + window.scrollY;
-      const readableDistance = Math.max(1, currentArticle.offsetHeight - window.innerHeight * 0.55);
+      const articleTop = article.getBoundingClientRect().top + window.scrollY;
+      const readableDistance = Math.max(1, article.offsetHeight - window.innerHeight * 0.55);
       const progress = Math.min(1, Math.max(0, (window.scrollY + headerOffset - articleTop) / readableDistance));
       toc?.style.setProperty('--reading-progress', String(progress));
       if (progressLabel) progressLabel.textContent = `${Math.round(progress * 100)}%`;
 
-      const sectionHeadings = Array.from(currentArticle.querySelectorAll<HTMLElement>('.markdown h2[id]'));
+      const sectionHeadings = Array.from(article.querySelectorAll<HTMLElement>('.markdown h2[id]'));
       let activeHeading = sectionHeadings[0]?.id;
       for (const heading of sectionHeadings) {
-        if (heading.getBoundingClientRect().top <= headerOffset) activeHeading = heading.id;
+        if (heading.getBoundingClientRect().top <= headerOffset + 12) activeHeading = heading.id;
       }
       toc?.querySelectorAll<HTMLAnchorElement>('[data-toc-link]').forEach((link) => {
         const active = link.dataset.tocLink === activeHeading;
@@ -335,189 +308,12 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
       });
     };
 
-    const setStreamState = (state: 'idle' | 'loading' | 'error' | 'end', label: string) => {
-      if (!streamStatus) return;
-      streamStatus.dataset.state = state;
-      const text = streamStatus.querySelector('span');
-      if (text) text.textContent = label;
-      if (retryButton) retryButton.hidden = state !== 'error';
-    };
-
-    const fetchDocumentArticle = async (entry: DocumentEntry) => {
-      const response = await fetch(entry.href, { headers: { Accept: 'text/html' } });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
-      const article = parsed.querySelector<HTMLElement>('.docs-article');
-      if (!article) throw new Error('Document article not found');
-
-      // ponytail: 连续阅读会采用目标页面的样式，但不会执行目标页面私有脚本；交互示例应放入共享文档组件。
-      parsed.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]').forEach((stylesheet) => {
-        const href = new URL(stylesheet.href, response.url).href;
-        if (document.head.querySelector(`link[rel="stylesheet"][href="${href}"]`)) return;
-        const link = window.document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = href;
-        window.document.head.append(link);
-      });
-
-      article.querySelector('.docs-pagination')?.remove();
-      enhanceArticle(article, entry, true);
-      return article;
-    };
-
-    const findLoadedArticle = (href: string) => Array.from(reader?.querySelectorAll<HTMLElement>('.docs-article') ?? [])
-      .find(article => normalizePath(article.dataset.docUrl ?? '') === normalizePath(href));
-
-    const getDocumentArticle = (entry: DocumentEntry) => {
-      const loaded = findLoadedArticle(entry.href);
-      if (loaded) return Promise.resolve(loaded);
-      const key = normalizePath(entry.href);
-      const pending = pendingArticles.get(key);
-      if (pending) return pending;
-      const request = fetchDocumentArticle(entry).finally(() => pendingArticles.delete(key));
-      pendingArticles.set(key, request);
-      return request;
-    };
-
-    const appendDocument = (article: HTMLElement, index: number) => {
-      const loaded = findLoadedArticle(documents[index].href);
-      if (!loaded) reader!.insertBefore(article, streamStatus);
-      nextDocumentIndex = Math.max(nextDocumentIndex, index + 1);
-      setStreamState(nextDocumentIndex < documents.length ? 'idle' : 'end', nextDocumentIndex < documents.length ? '继续向下阅读' : '已到达公开文档末尾');
-      requestReadingUpdate();
-      return loaded ?? article;
-    };
-
-    const loadNextDocument = async () => {
-      if (!reader || !streamStatus || loadingNextDocument || navigating || nextDocumentIndex < 0) return;
-      if (nextDocumentIndex >= documents.length) {
-        setStreamState('end', '已到达公开文档末尾');
-        return;
-      }
-
-      loadingNextDocument = true;
-      const generation = navigationGeneration;
-      const index = nextDocumentIndex;
-      const nextDocument = documents[index];
-      setStreamState('loading', `正在载入 ${nextDocument.label}`);
-      try {
-        const nextArticle = await getDocumentArticle(nextDocument);
-        if (generation !== navigationGeneration) return;
-        appendDocument(nextArticle, index);
-        requestNextDocument();
-      } catch {
-        if (generation === navigationGeneration) setStreamState('error', `${nextDocument.label} 载入失败`);
-      } finally {
-        loadingNextDocument = false;
-        if (generation !== navigationGeneration) requestNextDocument();
-      }
-    };
-
-    const requestNextDocument = () => window.requestAnimationFrame(() => {
-      if (streamStatus && nextDocumentIndex < documents.length && streamStatus.getBoundingClientRect().top < window.innerHeight + 600) {
-        loadNextDocument();
-      }
-    });
-
     const requestReadingUpdate = () => {
       if (!readingFrame) readingFrame = window.requestAnimationFrame(updateReadingProgress);
     };
-
-    const currentDocument = documents.find((document) => normalizePath(document.href) === normalizePath(window.location.pathname));
-    const initialArticle = document.querySelector<HTMLElement>('.docs-article');
-    if (initialArticle && currentDocument) enhanceArticle(initialArticle, currentDocument);
-
-    document.addEventListener('click', async (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest<HTMLAnchorElement>('[data-doc-link]');
-      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-      if (link.origin !== window.location.origin) return;
-
-      const targetPath = normalizePath(link.dataset.docLink ?? link.pathname);
-      const targetDocIndex = documents.findIndex(doc => normalizePath(doc.href) === targetPath);
-      if (targetDocIndex < 0 || !reader || !streamStatus) return;
-      event.preventDefault();
-      const generation = ++navigationGeneration;
-      restoringHistory = false;
-      navigating = true;
-      const targetDoc = documents[targetDocIndex];
-      try {
-        const loadedArticle = findLoadedArticle(targetDoc.href);
-        if (!loadedArticle) setStreamState('loading', `正在载入 ${targetDoc.label}`);
-        const article = loadedArticle ?? await getDocumentArticle(targetDoc);
-        if (generation !== navigationGeneration) return;
-        const newArticle = appendDocument(article, targetDocIndex);
-        const rect = newArticle.getBoundingClientRect();
-        const targetScroll = window.scrollY + rect.top - 84;
-        history.replaceState({ ...history.state, docsScrollY: window.scrollY }, '');
-        history.pushState({ docsScrollY: targetScroll }, '', link.href);
-        smoothNavigation = true;
-        window.scrollTo({ top: targetScroll, behavior: 'smooth' });
-        syncDocumentNavigation(newArticle);
-        requestNextDocument();
-      } catch {
-        if (generation === navigationGeneration) window.location.assign(link.href);
-      } finally {
-        if (generation === navigationGeneration) navigating = false;
-      }
-    });
-
-    window.addEventListener('scrollend', () => {
-      smoothNavigation = false;
-      if (!restoringHistory) history.replaceState({ ...history.state, docsScrollY: window.scrollY }, '');
-    });
-    window.addEventListener('popstate', (event) => {
-      const targetScroll = event.state?.docsScrollY;
-      const generation = ++navigationGeneration;
-      const targetArticle = findLoadedArticle(window.location.pathname);
-      navigating = false;
-      restoringHistory = true;
-      // Cancel the old smooth target before the browser restores this history entry.
-      if (smoothNavigation) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
-      smoothNavigation = false;
-      window.requestAnimationFrame(() => {
-        if (generation !== navigationGeneration) return;
-        // A very early Back can save the new entry before its smooth scroll has moved.
-        // Keep native restoration within the requested article, otherwise align it.
-        if (typeof targetScroll === 'number') {
-          window.scrollTo({ top: targetScroll, behavior: 'instant' });
-        } else if (targetArticle) {
-          const rect = targetArticle.getBoundingClientRect();
-          if (rect.top > 184 || rect.bottom <= 104) {
-            window.scrollTo({ top: window.scrollY + rect.top - 84, behavior: 'instant' });
-          }
-        }
-        restoringHistory = false;
-        activeArticle = undefined;
-        updateReadingProgress();
-        requestNextDocument();
-      });
-    });
-
-    const streamObserver = streamStatus && 'IntersectionObserver' in window
-      ? new IntersectionObserver((entries) => {
-          if (entries.some((entry) => entry.isIntersecting)) loadNextDocument();
-        }, { rootMargin: '0px 0px 600px 0px' })
-      : undefined;
-    const resumeReading = () => {
-      if (streamStatus && nextDocumentIndex >= 0 && nextDocumentIndex < documents.length) streamObserver?.observe(streamStatus);
-      window.addEventListener('scroll', requestReadingUpdate, { passive: true });
-      window.addEventListener('resize', requestReadingUpdate);
-      requestReadingUpdate();
-      requestNextDocument();
-    };
-    retryButton?.addEventListener('click', loadNextDocument);
-
-    window.addEventListener('pagehide', () => {
-      window.cancelAnimationFrame(readingFrame);
-      readingFrame = 0;
-      streamObserver?.disconnect();
-      window.removeEventListener('scroll', requestReadingUpdate);
-      window.removeEventListener('resize', requestReadingUpdate);
-    });
-    window.addEventListener('pageshow', resumeReading);
-    resumeReading();
+    window.addEventListener('scroll', requestReadingUpdate, { passive: true });
+    window.addEventListener('resize', requestReadingUpdate);
+    updateReadingProgress();
   </script>
 </BaseLayout>
 
@@ -525,10 +321,10 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
   .docs-shell {
     min-height: calc(100vh - var(--loom-site-header-height));
     display: grid;
-    grid-template-columns: minmax(200px, 250px) minmax(0, 780px) minmax(170px, 220px);
+    grid-template-columns: minmax(215px, 260px) minmax(0, 840px) minmax(175px, 220px);
     justify-content: center;
     padding-top: var(--loom-site-header-height);
-    padding-left: 76px; /* Reserve the fixed Menu navigation rail, including on narrow screens. */
+    padding-left: 76px;
     background: var(--loom-site-bg);
   }
   .docs-nav-trigger {
@@ -564,17 +360,21 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     max-height: calc(100vh - var(--loom-site-header-height));
     overflow-y: auto;
     scrollbar-width: none;
-    padding: 34px 26px;
+    padding: 34px 24px;
   }
   .docs-nav__title {
-    margin: 0 0 30px;
+    margin: 0 0 18px;
     color: var(--loom-site-text-subtle);
     font: 10px var(--loom-site-font-mono);
     letter-spacing: 0.16em;
   }
+  .docs-nav__overview {
+    margin-bottom: 14px;
+    font-weight: 560;
+  }
   .docs-nav__groups {
     display: grid;
-    gap: 12px;
+    gap: 10px;
     margin-bottom: 28px;
   }
   .docs-nav__group summary {
@@ -603,8 +403,10 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     min-height: 34px;
     display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     border-radius: 8px;
-    padding: 6px 14px;
+    padding: 6px 12px;
     color: var(--loom-site-text-muted);
     font-size: 12px;
     transition: color 160ms ease, background 160ms ease;
@@ -614,35 +416,42 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     color: var(--loom-site-text);
     background: var(--loom-site-surface-raised);
   }
+  .docs-nav__link--draft {
+    color: var(--loom-site-text-subtle);
+  }
+  .docs-nav__draft-dot {
+    flex: none;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--loom-site-surface);
+    color: var(--loom-site-text-subtle);
+    font: 10px/1.4 var(--loom-site-font-mono);
+  }
   .docs-nav__companion { display: flex; align-items: center; gap: 10px; margin-top: 18px; color: var(--loom-site-text-muted); font-size: 11px; line-height: 1.8; }
   .docs-main { min-width: 0; padding: 34px 54px 100px; }
   .docs-breadcrumb {
     display: flex;
     align-items: center;
     gap: 9px;
-    margin-bottom: 54px;
+    margin-bottom: 42px;
     color: var(--loom-site-text-subtle);
     font: 11px var(--loom-site-font-mono);
   }
   .docs-breadcrumb a:hover { color: var(--loom-site-text); }
   .docs-breadcrumb b { color: var(--loom-site-text-muted); font-weight: 500; }
-  .docs-article { max-width: 680px; scroll-margin-top: calc(var(--loom-site-header-height) + 26px); }
-  .docs-article--continued {
-    margin-top: 116px;
-    padding-top: 84px;
-  }
+  .docs-article { max-width: 740px; scroll-margin-top: calc(var(--loom-site-header-height) + 26px); }
   .docs-article > header {
-    margin-bottom: 40px;
-    padding-bottom: 18px;
+    margin-bottom: 36px;
+    padding-bottom: 14px;
   }
   .docs-article h1 {
     margin: 0;
-    font: 650 clamp(34px, 5vw, 50px)/1.12 var(--loom-site-font-display);
+    font: 650 clamp(34px, 5vw, 48px)/1.14 var(--loom-site-font-display);
     letter-spacing: -0.03em;
   }
   .docs-lead {
     max-width: 620px;
-    margin: 20px 0 0;
+    margin: 18px 0 0;
     color: var(--loom-site-text-muted);
     font-size: 16px;
     line-height: 1.8;
@@ -655,8 +464,8 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     font-family: var(--loom-site-font-display);
     letter-spacing: -0.015em;
   }
-  .markdown h2 { margin: 58px 0 18px; font-size: 27px; }
-  .markdown h3 { margin: 34px 0 12px; font-size: 20px; }
+  .markdown h2 { margin: 54px 0 18px; font-size: 26px; }
+  .markdown h3 { margin: 32px 0 12px; font-size: 19px; }
   .heading-anchor {
     position: absolute;
     top: 50%;
@@ -740,57 +549,138 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     font-size: 12px;
     line-height: 1.7;
   }
-  .markdown table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 6px;
+  .markdown-table-wrap {
     margin: 28px 0;
-    font-size: 13px;
-  }
-  .markdown th, .markdown td {
-    padding: 12px 14px;
-    text-align: left;
-    vertical-align: top;
+    border: 1px solid var(--loom-site-border-strong);
+    border-radius: 12px;
+    overflow-x: auto;
     background: var(--loom-site-surface);
   }
-  .markdown th { color: var(--loom-site-text); background: var(--loom-site-surface-raised); }
-  .markdown tr > :first-child { border-radius: 10px 0 0 10px; }
-  .markdown tr > :last-child { border-radius: 0 10px 10px 0; }
-  .markdown hr { height: 8px; border: 0; border-radius: 999px; margin: 50px 0; background: var(--loom-site-surface); }
-  .docs-stream-status {
-    min-height: 150px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    max-width: 680px;
-    color: var(--loom-site-text-subtle);
-    font: 9px var(--loom-site-font-mono);
-    letter-spacing: 0.12em;
+  .markdown table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
   }
-  .docs-stream-status i {
-    width: 18px;
-    height: 2px;
-    border-radius: 999px;
-    background: var(--loom-site-border-strong);
+  .markdown th,
+  .markdown td {
+    padding: 13px 16px;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--loom-site-border);
+    background: transparent;
   }
-  .docs-stream-status[data-state='loading'] i {
-    background: var(--loom-site-accent-strong);
-    animation: docs-stream-loading 720ms ease-in-out infinite alternate;
-  }
-  .docs-stream-status[data-state='end'] { opacity: 0.62; }
-  .docs-stream-status[data-state='error'] { color: var(--loom-site-danger); }
-  .docs-stream-status button {
-    border: 0;
-    border-radius: 7px;
-    padding: 6px 9px;
+  .markdown thead th {
     color: var(--loom-site-text);
     background: var(--loom-site-surface-raised);
-    cursor: pointer;
+    font-weight: 650;
+    font-size: 12.5px;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--loom-site-border-strong);
   }
-  @keyframes docs-stream-loading {
-    from { transform: scaleX(0.45); }
-    to { transform: scaleX(1.15); }
+  .markdown tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  .markdown tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .markdown tbody td:first-child {
+    color: var(--loom-site-text);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .doc-light-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .doc-light-pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .doc-light-pill--blue {
+    background: rgba(96, 165, 250, 0.16);
+    color: #93c5fd;
+    border: 1px solid rgba(96, 165, 250, 0.42);
+  }
+  .doc-light-pill--blue .doc-light-pill__dot {
+    background: #60a5fa;
+    box-shadow: 0 0 6px rgba(96, 165, 250, 0.85);
+  }
+  .doc-light-pill--green {
+    background: rgba(74, 222, 128, 0.16);
+    color: #86efac;
+    border: 1px solid rgba(74, 222, 128, 0.42);
+  }
+  .doc-light-pill--green .doc-light-pill__dot {
+    background: #4ade80;
+    box-shadow: 0 0 6px rgba(74, 222, 128, 0.85);
+  }
+  .doc-light-pill--white {
+    background: rgba(241, 245, 249, 0.14);
+    color: #f8fafc;
+    border: 1px solid rgba(241, 245, 249, 0.36);
+  }
+  .doc-light-pill--white .doc-light-pill__dot {
+    background: #ffffff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+  }
+  .doc-light-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--loom-site-text-subtle);
+  }
+  .markdown hr { height: 8px; border: 0; border-radius: 999px; margin: 50px 0; background: var(--loom-site-surface); }
+  .docs-pagination {
+    max-width: 740px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--loom-site-border);
+  }
+  .docs-pagination__card {
+    display: grid;
+    gap: 8px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    border: 1px solid var(--loom-site-border);
+    background: var(--loom-site-surface);
+    text-decoration: none;
+    transition: background 150ms ease, border-color 150ms ease;
+  }
+  .docs-pagination__card:hover {
+    background: var(--loom-site-surface-raised);
+    border-color: var(--loom-site-border-strong);
+  }
+  .docs-pagination__card--next {
+    text-align: right;
+  }
+  .docs-pagination__meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--loom-site-text-subtle);
+    font: 11px var(--loom-site-font-mono);
+  }
+  .docs-pagination__card--next .docs-pagination__meta {
+    justify-content: flex-end;
+  }
+  .docs-pagination__card strong {
+    color: var(--loom-site-text);
+    font-size: 14px;
+    font-weight: 600;
   }
   .docs-toc { background: var(--loom-site-bg); }
   .docs-toc > div {
@@ -842,20 +732,24 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 0 0 4px 17px;
+    margin: 0 0 10px 17px;
     color: var(--loom-site-text-subtle);
     font: 8px var(--loom-site-font-mono);
     letter-spacing: 0.12em;
   }
   .docs-toc__progress b { color: var(--loom-site-text-muted); font-weight: 600; }
-  .docs-toc .docs-toc__github {
+  .docs-toc .docs-toc__link-item {
     display: flex;
     align-items: center;
     gap: 6px;
     border: 0;
-    margin-top: 22px;
-    padding-left: 0;
+    padding: 6px 0;
     color: var(--loom-site-text-muted);
+    font-size: 12px;
+  }
+  .docs-toc .docs-toc__link-item:hover {
+    background: transparent;
+    color: var(--loom-site-text);
   }
   @media (max-width: 1040px) {
     .docs-shell { grid-template-columns: 220px minmax(0, 760px); }
@@ -874,8 +768,10 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
     .docs-nav__groups { margin-bottom: 0; }
     .docs-nav__companion { display: none; }
     .docs-main { padding: 30px 20px 76px; }
-    .docs-breadcrumb { margin-bottom: 38px; }
+    .docs-breadcrumb { margin-bottom: 32px; }
     .heading-anchor { position: static; display: inline-grid; margin-left: 7px; opacity: 0.56; transform: none; vertical-align: middle; }
-    .docs-article--continued { margin-top: 82px; padding-top: 56px; }
+    .docs-pagination { grid-template-columns: 1fr; }
+    .docs-pagination__card--next { text-align: left; }
+    .docs-pagination__card--next .docs-pagination__meta { justify-content: flex-start; }
   }
 </style>

@@ -1,0 +1,139 @@
+---
+import { Check, Copy, FileText } from '@lucide/astro';
+
+interface Props {
+  mdHref: string;
+  rawMarkdown: string;
+  aiReady?: boolean;
+  status?: 'ready' | 'draft';
+  updatedAt?: string;
+}
+
+const { mdHref, rawMarkdown, aiReady = false, status = 'ready', updatedAt } = Astro.props;
+---
+
+<div class="doc-action-bar" data-pagefind-ignore>
+  <div class="doc-action-bar__meta">
+    {aiReady && <span class="doc-badge doc-badge--ai">AI 可直读</span>}
+    {status === 'draft' && <span class="doc-badge doc-badge--draft">骨架完善中</span>}
+    {updatedAt && <span class="doc-action-bar__date">更新于 {updatedAt}</span>}
+  </div>
+  <div class="doc-action-bar__actions">
+    <button
+      type="button"
+      class="doc-action-btn"
+      data-copy-markdown
+      data-markdown={rawMarkdown}
+    >
+      <Copy class="doc-action-btn__copy" size={14} stroke-width={1.8} aria-hidden="true" />
+      <Check class="doc-action-btn__check" size={14} stroke-width={2} aria-hidden="true" />
+      <span data-copy-label>复制 Markdown</span>
+    </button>
+    <a class="doc-action-btn" href={mdHref} target="_blank" rel="noreferrer">
+      <FileText size={14} stroke-width={1.8} aria-hidden="true" />
+      <span>查看 .md</span>
+    </a>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-markdown]').forEach((button) => {
+    if (button.dataset.bound === 'true') return;
+    button.dataset.bound = 'true';
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const content = button.dataset.markdown ?? '';
+      const label = button.querySelector<HTMLElement>('[data-copy-label]');
+      try {
+        await navigator.clipboard.writeText(content);
+        button.dataset.copied = 'true';
+        if (label) label.textContent = '已复制（可贴给 AI）';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          delete button.dataset.copied;
+          if (label) label.textContent = '复制 Markdown';
+        }, 1800);
+      } catch {
+        if (label) label.textContent = '复制失败，请点右侧查看 .md';
+      }
+    });
+  });
+</script>
+
+<style>
+  .doc-action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--loom-site-border);
+  }
+  .doc-action-bar__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .doc-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font: 600 11px/1.4 var(--loom-site-font-mono);
+  }
+  .doc-badge--ai {
+    color: var(--loom-site-accent-strong);
+    background: var(--loom-site-accent-soft);
+  }
+  .doc-badge--draft {
+    color: var(--loom-site-text-muted);
+    background: var(--loom-site-surface-raised);
+  }
+  .doc-action-bar__date {
+    color: var(--loom-site-text-subtle);
+    font: 11px var(--loom-site-font-mono);
+  }
+  .doc-action-bar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .doc-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 1px solid var(--loom-site-border);
+    border-radius: 8px;
+    background: var(--loom-site-surface);
+    color: var(--loom-site-text-muted);
+    font: 500 12px/1 var(--loom-site-font-sans);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease, border-color 150ms ease;
+  }
+  .doc-action-btn:hover {
+    color: var(--loom-site-text);
+    background: var(--loom-site-surface-raised);
+    border-color: var(--loom-site-border-strong);
+  }
+  .doc-action-btn__check {
+    display: none;
+    color: var(--loom-site-success);
+  }
+  .doc-action-btn[data-copied='true'] .doc-action-btn__copy {
+    display: none;
+  }
+  .doc-action-btn[data-copied='true'] .doc-action-btn__check {
+    display: inline-block;
+  }
+  .doc-action-btn[data-copied='true'] {
+    color: var(--loom-site-text);
+    border-color: var(--loom-site-success);
+  }
+</style>

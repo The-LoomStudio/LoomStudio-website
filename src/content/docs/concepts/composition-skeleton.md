@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: 设定层与装配骨架
 description: 将设定文件的目录组织与提示词装配顺序分离，按锚点与激活条件动态组织模型上下文
+group: architecture
+order: 40
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 存储结构与装配链路

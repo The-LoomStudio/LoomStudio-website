@@ -2,3 +2,9 @@
 # HTML and fixed-name public files keep Cloudflare Pages' default revalidation.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
+
+/docs/*.md
+  Content-Type: text/markdown; charset=utf-8
+
+/docs/**/*.md
+  Content-Type: text/markdown; charset=utf-8

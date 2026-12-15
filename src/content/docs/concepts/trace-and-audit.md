@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: 可解释性与 Trace
 description: 查看 PromptBuild 构建观察、模型用量统计、运行记录与结构化数据变更
+group: architecture
+order: 60
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 用已有观察定位问题

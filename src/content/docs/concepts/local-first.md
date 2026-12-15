@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: 本地数据边界
 description: 说明本地权威数据、网站预览与外部模型 Provider 的数据边界
+group: architecture
+order: 70
+audience: [player, contributor]
+aiReady: false
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 桌面工作区边界

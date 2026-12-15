@@ -1,95 +1,196 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
-import { ArrowRight } from '@lucide/astro';
+import DocsFlowMap from '../../components/docs/DocsFlowMap';
+import { ArrowUpRight, FileText, Sparkles } from '@lucide/astro';
+import { getDocsNavGroups } from '../../lib/docs-catalog';
 
-const cards = [
-  { href: '/docs/architecture', title: '开发者架构地图', copy: '查看文件导入、剧情创建、模型与工具如何连接本地数据，梳理各模块的职责划分' },
-  { href: '/docs/getting-started', title: '快速开始', copy: '安装并启动 Loom Studio，配置模型并开始第一段故事' },
-  { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: '用节点和分支组织故事正文与世界线；工作讨论单独留在会话记录，不混入剧情' },
-  { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: '说明故事根会话与独立工作会话的分工，以及工具调用和对话记录如何进入上下文' },
-  { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: '将预设、世界设定、故事正文和当前输入按顺序编译为发往模型的提示词' },
-  { href: '/docs/concepts/composition-skeleton', title: '设定层与装配骨架', copy: '将设定文件的目录分类与发送给模型的排列顺序分开管理，按锚点和触发条件动态装配' },
-  { href: '/docs/concepts/extension-system', title: '插件与扩展体系', copy: '介绍扩展包、模块与运行实例的三层结构，以及声明式权限和单文件 Loom Script' },
-  { href: '/docs/concepts/trace-and-audit', title: '可解释性与 Trace', copy: '查看每次请求的提示词组装来源、模型调用记录、用量统计与结构化数据变更' },
-  { href: '/docs/concepts/local-first', title: '本地数据边界', copy: '故事、设定与凭据保存在本机；连接外部模型时，组装好的上下文会发送至所选服务商' },
-];
+const groups = await getDocsNavGroups('zh-CN');
+
 const overviewHeadings = [
-  { depth: 2, slug: '从故事开始', text: '从故事开始' },
-  { depth: 2, slug: '最小概念图', text: '最小概念图' },
+  { depth: 2, slug: 'journey', text: '按路径进入' },
+  ...groups.map((group) => ({ depth: 2, slug: `group-${group.id}`, text: group.label })),
 ];
 ---
 
 <DocsLayout
-  frontmatter={{ title: '文档概览', description: '从 Narrative、Agent Session 与 Prompt Build 三条主线，理解 Loom Studio 如何支撑长篇角色扮演与深度叙事' }}
+  frontmatter={{
+    title: '文档',
+    description: '给人看的交互式图解与排错工具，以及给 AI 直读的纯净 Markdown 规格。',
+  }}
   headings={overviewHeadings}
 >
-  <section class="docs-intro" data-motion-reveal>
-    <h2 id="从故事开始">从故事开始</h2>
-    <p>Loom Studio 是面向长篇角色扮演与互动叙事的桌面创作工具。故事正文、Agent 工作推演与提示词组装各自独立管理，并保留构建观察记录供随时查阅。</p>
+  <section class="docs-journey-section">
+    <h2 id="journey">按路径进入</h2>
+    <DocsFlowMap client:load />
   </section>
 
-  <section class="docs-card-grid" data-motion-group>
-    {cards.map((card) => (
-      <a href={card.href} data-motion-reveal data-motion-feedback>
-        <h3>{card.title}</h3>
-        <p>{card.copy}</p>
-        <ArrowRight class="card-arrow" size={17} stroke-width={1.8} />
-      </a>
-    ))}
-  </section>
+  {groups.map((group, groupIndex) => (
+    <section class="docs-index-section">
+      <div class="docs-index-head">
+        <span class="docs-index-num">{String(groupIndex + 1).padStart(2, '0')}</span>
+        <div>
+          <h2 id={`group-${group.id}`}>{group.label}</h2>
+          <p class="docs-index-desc">{group.description}</p>
+        </div>
+      </div>
 
-  <h2 id="最小概念图">最小概念图</h2>
-  <pre><code>Narrative Timeline
-  正文节点与分支；输入先提交
-        ↕ Timeline 根 Session（同 ID）承接输入
-Agent Session / Transcript
-  记录消息、工具、观察与工作历史
-        ↓ Narrative / Session History 投影
-Prompt Build
-  来源组合 → 可选正文处理 → Activation / DFS 编排
-        ├─ messages + Native tools → 外部 Provider
-        └─ build / provider / run 观察与数据变更</code></pre>
-
+      <div class="docs-index-list">
+        {group.links.map((link) => (
+          <div class="docs-index-row">
+            <a class="docs-index-row__main" href={link.href}>
+              <div class="docs-index-row__title-wrap">
+                <h3>{link.label}</h3>
+                {link.interactive && (
+                  <span class="docs-index-pill">
+                    <Sparkles size={11} stroke-width={1.9} aria-hidden="true" /> 含交互图解
+                  </span>
+                )}
+              </div>
+              <p>{link.description}</p>
+            </a>
+            <div class="docs-index-row__actions">
+              {link.mdHref && (
+                <a
+                  class="docs-index-row__md"
+                  href={link.mdHref}
+                  target="_blank"
+                  rel="noreferrer"
+                  title="查看供 AI 读取的纯 Markdown 原文"
+                >
+                  <FileText size={13} stroke-width={1.8} aria-hidden="true" /> .md
+                </a>
+              )}
+              <a class="docs-index-row__go" href={link.href} aria-label={`阅读 ${link.label}`}>
+                <ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
 </DocsLayout>
 
 <style>
-  .docs-card-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 36px 0 58px;
+  .docs-journey-section h2 {
+    margin-top: 8px;
   }
-  .docs-card-grid a {
-    position: relative;
-    min-height: 190px;
-    display: grid;
-    align-content: start;
-    border-radius: 18px;
-    padding: 24px;
-    background: var(--loom-site-surface);
-    transition: background 160ms ease;
+  .docs-index-section {
+    margin-top: 52px;
   }
-  .docs-card-grid a:hover {
-    background: var(--loom-site-surface-raised);
+  .docs-index-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--loom-site-border-strong);
   }
-  .docs-card-grid h3 {
-    margin: 0 0 10px;
-    color: var(--loom-site-text);
-    font: 580 20px var(--loom-site-font-display);
-  }
-  .docs-card-grid p {
-    margin: 0;
-    color: var(--loom-site-text-muted);
-    font-size: 12px;
-    line-height: 1.7;
-  }
-  .docs-card-grid :global(.card-arrow) {
-    position: absolute;
-    right: 20px;
-    bottom: 16px;
+  .docs-index-num {
     color: var(--loom-site-text-subtle);
+    font: 600 12px var(--loom-site-font-mono);
+    letter-spacing: 0.1em;
   }
-  @media (max-width: 620px) {
-    .docs-card-grid { grid-template-columns: 1fr; }
+  .docs-index-head h2 {
+    margin: 0 !important;
+    font-size: 22px !important;
+  }
+  .docs-index-desc {
+    margin: 5px 0 0 !important;
+    color: var(--loom-site-text-muted);
+    font-size: 13px;
+  }
+  .docs-index-list {
+    display: grid;
+  }
+  .docs-index-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 12px;
+    border-bottom: 1px solid var(--loom-site-border);
+    border-radius: 12px;
+    transition: background 140ms ease;
+  }
+  .docs-index-row:hover {
+    background: var(--loom-site-surface);
+  }
+  .docs-index-row__main {
+    text-decoration: none;
+    min-width: 0;
+  }
+  .docs-index-row__title-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-bottom: 4px;
+  }
+  .docs-index-row h3 {
+    margin: 0 !important;
+    color: var(--loom-site-text);
+    font: 590 16px/1.35 var(--loom-site-font-display) !important;
+  }
+  .docs-index-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--loom-site-accent-soft);
+    border: 1px solid var(--loom-site-border-strong);
+    color: var(--loom-site-accent-strong);
+    font: 600 10px/1.4 var(--loom-site-font-mono);
+  }
+  .docs-index-row p {
+    margin: 0 !important;
+    color: var(--loom-site-text-muted);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .docs-index-row__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .docs-index-row__md {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--loom-site-border);
+    background: var(--loom-site-bg-soft);
+    color: var(--loom-site-text-subtle);
+    font: 11px var(--loom-site-font-mono);
+    text-decoration: none !important;
+    transition: all 140ms ease;
+  }
+  .docs-index-row__md:hover {
+    color: var(--loom-site-accent-strong);
+    border-color: var(--loom-site-border-strong);
+  }
+  .docs-index-row__go {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    color: var(--loom-site-text-muted);
+    transition: background 140ms ease, color 140ms ease;
+  }
+  .docs-index-row:hover .docs-index-row__go {
+    background: var(--loom-site-surface-raised);
+    color: var(--loom-site-text);
+  }
+  @media (max-width: 640px) {
+    .docs-index-row {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .docs-index-row__actions {
+      justify-content: flex-start;
+    }
   }
 </style>

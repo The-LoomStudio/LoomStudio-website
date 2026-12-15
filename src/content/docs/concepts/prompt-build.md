@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: Prompt Build
 description: 将分散的故事正文、设定与运行时状态编译为清晰可查的模型输入
+group: architecture
+order: 30
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 四个核心概念

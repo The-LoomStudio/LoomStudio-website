@@ -1,7 +1,9 @@
 ---
 import DocsLayout from '../../../layouts/DocsLayout.astro';
-import { ArrowRight } from '@lucide/astro';
-import { type SiteLocale, pageMeta, getLocalizedPath } from '../../../lib/i18n';
+import DocsFlowMap from '../../../components/docs/DocsFlowMap';
+import { ArrowUpRight, FileText, Sparkles } from '@lucide/astro';
+import { type SiteLocale, pageMeta } from '../../../lib/i18n';
+import { getDocsNavGroups } from '../../../lib/docs-catalog';
 
 export function getStaticPaths() {
   return [
@@ -14,114 +16,29 @@ export function getStaticPaths() {
 const { lang } = Astro.params;
 const currentLocale = lang as SiteLocale;
 const meta = pageMeta.docs[currentLocale] ?? pageMeta.docs['en'];
+const groups = await getDocsNavGroups(currentLocale);
 
-interface CardItem {
-  href: string;
-  title: string;
-  copy: string;
-}
-
-const cardsData: Record<string, CardItem[]> = {
-  'en': [
-    { href: '/docs/architecture', title: 'Architecture Map', copy: 'Trace how file imports, narrative timelines, models, and tools connect to local data.' },
-    { href: '/docs/getting-started', title: 'Quick Start', copy: 'Install and start Loom Studio, connect a model, and begin a first story.' },
-    { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: 'Organize story prose and worldline branches with nodes; work discussions stay in session history instead of mixing into the narrative.' },
-    { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: 'Explain the roles of the Timeline root Session and standalone work Sessions, and how tool calls and transcripts enter context.' },
-    { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: 'Compile presets, world lore, story prose, and current input into ordered model messages with activation rules.' },
-    { href: '/docs/concepts/composition-skeleton', title: 'Setting Layer & Skeleton', copy: 'Separate lore folder organization from prompt assembly order using anchors and dynamic activation rules.' },
-    { href: '/docs/concepts/extension-system', title: 'Extension System', copy: 'Cover Package, Module, and Instance lifecycles, manifest capability declarations, and single-file Loom Scripts.' },
-    { href: '/docs/concepts/trace-and-audit', title: 'Explainability & Trace', copy: 'Inspect prompt assembly sources, model call records, usage statistics, and structured data changes.' },
-    { href: '/docs/concepts/local-first', title: 'Local Data Boundary', copy: 'Stories, settings, and credentials stay on the local machine; assembled context is sent to the configured model provider.' },
-  ],
-  'ja': [
-    { href: '/docs/architecture', title: 'アーキテクチャマップ', copy: 'ファイル取り込み、物語タイムライン、モデルやツールがローカルデータと連携する構成を俯瞰します。' },
-    { href: '/docs/getting-started', title: 'クイックスタート', copy: 'Loom Studio を起動し、モデルを設定して最初の物語を始めます。' },
-    { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: 'ノードと分岐で物語の本文と世界線を管理します。作業中の議論はセッション履歴に残り、本編には混ざりません。' },
-    { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: 'Timeline ルート Session と独立した作業 Session の役割分担、およびツール呼び出しや履歴の扱いを説明します。' },
-    { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: 'プリセット、世界観設定、本文、入力をアクティブ条件と順序に沿ってモデル向けプロンプトへコンパイルします。' },
-    { href: '/docs/concepts/composition-skeleton', title: '設定層とアセンブリ骨格', copy: '設定ファイルのフォルダ整理とプロンプトの配置順序を分離し、アンカーと起動条件で動的に組み立てます。' },
-    { href: '/docs/concepts/extension-system', title: '拡張エコシステム', copy: 'Package、Module、Instance の3層ライフサイクル、マニフェストによる権限定義、単一ファイルの Loom Script を解説します。' },
-    { href: '/docs/concepts/trace-and-audit', title: '説明可能性と Trace', copy: 'プロンプト構築の参照元、モデル呼び出し記録、使用量統計、構造化データの変更履歴を確認できます。' },
-    { href: '/docs/concepts/local-first', title: 'ローカルファーストの境界', copy: '物語や設定、認証情報はローカル端末に保存されます。モデル呼び出し時には設定した外部 Provider へ組み立てた文脈が送信されます。' },
-  ],
-  'ko': [
-    { href: '/docs/architecture', title: '아키텍처 맵', copy: '파일 가져오기, 서사 타임라인, 모델과 도구가 로컬 데이터에 연결되는 구조를 살펴봅니다.' },
-    { href: '/docs/getting-started', title: '빠른 시작', copy: 'Loom Studio를 설치·실행하고 모델을 연결해 첫 이야기를 시작하는 방법을 안내합니다.' },
-    { href: '/docs/concepts/narrative-timeline', title: 'Narrative Timeline', copy: '노드와 분기로 이야기 본문과 세계선을 관리합니다. 작업 논의는 세션 기록에 별도 보관되어 본문에 섞이지 않습니다.' },
-    { href: '/docs/concepts/agent-sessions', title: 'Agent Session', copy: 'Timeline 루트 Session과 독립 작업 Session의 역할 구분, 도구 호출과 대화 기록이 컨텍스트에 반영되는 방식을 설명합니다.' },
-    { href: '/docs/concepts/prompt-build', title: 'Prompt Build', copy: '프리셋, 세계관 설정, 본문과 현재 입력을 활성화 조건과 순서에 따라 모델 프롬프트로 컴파일합니다.' },
-    { href: '/docs/concepts/composition-skeleton', title: '설정 계층 및 조립 골격', copy: '설정 파일의 폴더 정리와 프롬프트 배치 순서를 분리하고, 앵커와 활성화 조건으로 동적 조립합니다.' },
-    { href: '/docs/concepts/extension-system', title: '확장 시스템', copy: 'Package, Module, Instance의 3계층 수명 주기, 매니페스트 권한 선언, 단일 파일 Loom Script를 설명합니다.' },
-    { href: '/docs/concepts/trace-and-audit', title: '설명 가능성과 Trace', copy: '프롬프트 조립 출처, 모델 호출 기록, 사용량 통계, 구조화 데이터 변경 내역을 확인합니다.' },
-    { href: '/docs/concepts/local-first', title: '로컬 데이터 경계', copy: '이야기, 설정, 인증 정보는 로컬 기기에 저장됩니다. 모델 호출 시에는 설정된 외부 Provider로 조립된 컨텍스트가 전송됩니다.' },
-  ],
-};
-
-const cards = (cardsData[currentLocale] ?? cardsData['en']).map((c: CardItem) => ({
-  ...c,
-  href: getLocalizedPath(c.href, currentLocale),
-}));
-
-interface SectionText {
-  introHeading: string;
-  introDesc: string;
-  diagramHeading: string;
-  diagram: string;
-}
-
-const sectionTextsData: Record<string, SectionText> = {
-  'en': {
-    introHeading: 'Starting with Story',
-    introDesc: 'Loom Studio is a desktop workspace built for long-form roleplay and interactive fiction. Story prose, agent reasoning, and prompt assembly are managed separately, with build observations preserved for inspection.',
-    diagramHeading: 'Minimal Mental Map',
-    diagram: `Narrative Timeline
-  Story nodes and branches; input is committed first
-        ↕ Timeline root Session (same ID) receives input
-Agent Session / Transcript
-  Holds messages, tools, observations & work history
-        ↓ Narrative / Session History projection
-Prompt Build
-  Combine sources → optional text processing → Activation / DFS
-        ├─ messages + Native tools → external Provider
-        └─ build / provider / run observations and data changes`,
+const uiCopy = {
+  en: {
+    choose: 'Interactive Path',
+    interactive: 'Interactive',
+    note: 'Detailed documentation pages are currently maintained in Chinese, with clean .md endpoints ready for any AI assistant to read and translate on demand.',
   },
-  'ja': {
-    introHeading: '物語から始まる',
-    introDesc: 'Loom Studio は、長編ロールプレイとインタラクティブ叙事のためのデスクトップ創作環境です。物語の本文、エージェントの推論作業、プロンプトの組み立てを分離して管理し、構築過程の観察記録を後から確認できます。',
-    diagramHeading: '最小限の概念マップ',
-    diagram: `Narrative Timeline
-  本文ノードと分岐を保持。入力を先にコミット
-        ↕ Timeline ルート Session（同 ID）が入力を受信
-Agent Session / Transcript
-  メッセージ、ツール、観察、作業履歴を保持
-        ↓ Narrative / Session History 投影
-Prompt Build
-  Source 統合 → 任意のテキスト加工 → Activation / DFS
-        ├─ messages + Native tools → 外部 Provider
-        └─ build / provider / run 観察とデータ変更`,
+  ja: {
+    choose: 'インタラクティブ導線',
+    interactive: '図解あり',
+    note: '詳細ドキュメントは現在中国語で先行整備されています。すべてのページが .md に対応しているため、AI にそのまま渡して翻訳・参照できます。',
   },
-  'ko': {
-    introHeading: '이야기에서 시작하다',
-    introDesc: 'Loom Studio는 장편 롤플레잉과 인터랙티브 서사를 위한 데스크톱 창작 도구입니다. 이야기 본문, 에이전트 추론 작업, 프롬프트 조립을 분리해 관리하며, 매 실행의 빌드 관찰 기록을 확인할 수 있습니다.',
-    diagramHeading: '최소 개념도',
-    diagram: `Narrative Timeline
-  본문 노드와 분기를 보존하고 입력을 먼저 커밋
-        ↕ Timeline 루트 Session(동일 ID)이 입력 수신
-Agent Session / Transcript
-  메시지, 도구, 관찰 및 작업 기록 보존
-        ↓ Narrative / Session History 투영
-Prompt Build
-  Source 조합 → 선택적 텍스트 처리 → Activation / DFS
-        ├─ messages + Native tools → 외부 Provider
-        └─ build / provider / run 관찰 및 데이터 변경`,
+  ko: {
+    choose: '인터랙티브 경로',
+    interactive: '도식 포함',
+    note: '상세 문서는 현재 중국어 기준으로 먼저 관리되고 있으며, 모든 페이지가 .md 원문을 제공해 AI에 바로 전달하고 활용할 수 있습니다.',
   },
-};
-
-const sectionTexts = sectionTextsData[currentLocale] ?? sectionTextsData['en'];
+}[currentLocale === 'zh-CN' ? 'en' : currentLocale];
 
 const overviewHeadings = [
-  { depth: 2, slug: 'intro', text: sectionTexts.introHeading },
-  { depth: 2, slug: 'concept-map', text: sectionTexts.diagramHeading },
+  { depth: 2, slug: 'journey', text: uiCopy.choose },
+  ...groups.map((group) => ({ depth: 2, slug: `group-${group.id}`, text: group.label })),
 ];
 ---
 
@@ -130,64 +47,92 @@ const overviewHeadings = [
   frontmatter={{ title: meta.title, description: meta.description }}
   headings={overviewHeadings}
 >
-  <section class="docs-intro" data-motion-reveal>
-    <h2 id="intro">{sectionTexts.introHeading}</h2>
-    <p>{sectionTexts.introDesc}</p>
+  <blockquote data-callout="note"><p>{uiCopy.note}</p></blockquote>
+
+  <section class="docs-journey-section">
+    <h2 id="journey">{uiCopy.choose}</h2>
+    <DocsFlowMap client:load />
   </section>
 
-  <section class="docs-card-grid" data-motion-group>
-    {cards.map((card) => (
-      <a href={card.href} data-motion-reveal data-motion-feedback>
-        <h3>{card.title}</h3>
-        <p>{card.copy}</p>
-        <ArrowRight class="card-arrow" size={17} stroke-width={1.8} />
-      </a>
-    ))}
-  </section>
+  {groups.map((group, groupIndex) => (
+    <section class="docs-index-section">
+      <div class="docs-index-head">
+        <span class="docs-index-num">{String(groupIndex + 1).padStart(2, '0')}</span>
+        <div>
+          <h2 id={`group-${group.id}`}>{group.label}</h2>
+          <p class="docs-index-desc">{group.description}</p>
+        </div>
+      </div>
 
-  <h2 id="concept-map">{sectionTexts.diagramHeading}</h2>
-  <pre><code>{sectionTexts.diagram}</code></pre>
-
+      <div class="docs-index-list">
+        {group.links.map((link) => (
+          <div class="docs-index-row">
+            <a class="docs-index-row__main" href={link.href}>
+              <div class="docs-index-row__title-wrap">
+                <h3>{link.label}</h3>
+                {link.interactive && (
+                  <span class="docs-index-pill">
+                    <Sparkles size={11} stroke-width={1.9} aria-hidden="true" /> {uiCopy.interactive}
+                  </span>
+                )}
+              </div>
+              <p>{link.description}</p>
+            </a>
+            <div class="docs-index-row__actions">
+              {link.mdHref && (
+                <a class="docs-index-row__md" href={link.mdHref} target="_blank" rel="noreferrer">
+                  <FileText size={13} stroke-width={1.8} aria-hidden="true" /> .md
+                </a>
+              )}
+              <a class="docs-index-row__go" href={link.href} aria-label={link.label}>
+                <ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
 </DocsLayout>
 
 <style>
-  .docs-card-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 36px 0 58px;
+  .docs-journey-section h2 { margin-top: 8px; }
+  .docs-index-section { margin-top: 52px; }
+  .docs-index-head {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--loom-site-border-strong);
   }
-  .docs-card-grid a {
-    position: relative;
-    min-height: 190px;
-    display: grid;
-    align-content: start;
-    border-radius: 18px;
-    padding: 24px;
-    background: var(--loom-site-surface);
-    transition: background 160ms ease;
+  .docs-index-num { color: var(--loom-site-text-subtle); font: 600 12px var(--loom-site-font-mono); letter-spacing: 0.1em; }
+  .docs-index-head h2 { margin: 0 !important; font-size: 22px !important; }
+  .docs-index-desc { margin: 5px 0 0 !important; color: var(--loom-site-text-muted); font-size: 13px; }
+  .docs-index-list { display: grid; }
+  .docs-index-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: center;
+    padding: 16px 12px; border-bottom: 1px solid var(--loom-site-border); border-radius: 12px;
+    transition: background 140ms ease;
   }
-  .docs-card-grid a:hover {
-    background: var(--loom-site-surface-raised);
+  .docs-index-row:hover { background: var(--loom-site-surface); }
+  .docs-index-row__main { text-decoration: none; min-width: 0; }
+  .docs-index-row__title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-bottom: 4px; }
+  .docs-index-row h3 { margin: 0 !important; color: var(--loom-site-text); font: 590 16px/1.35 var(--loom-site-font-display) !important; }
+  .docs-index-pill {
+    display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px;
+    background: var(--loom-site-accent-soft); border: 1px solid var(--loom-site-border-strong);
+    color: var(--loom-site-accent-strong); font: 600 10px/1.4 var(--loom-site-font-mono);
   }
-  .docs-card-grid h3 {
-    margin: 0 0 10px;
-    color: var(--loom-site-text);
-    font: 580 20px var(--loom-site-font-display);
+  .docs-index-row p { margin: 0 !important; color: var(--loom-site-text-muted); font-size: 13px; line-height: 1.6; }
+  .docs-index-row__actions { display: inline-flex; align-items: center; gap: 8px; }
+  .docs-index-row__md {
+    display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--loom-site-border); background: var(--loom-site-bg-soft);
+    color: var(--loom-site-text-subtle); font: 11px var(--loom-site-font-mono); text-decoration: none !important;
   }
-  .docs-card-grid p {
-    margin: 0;
-    color: var(--loom-site-text-muted);
-    font-size: 12px;
-    line-height: 1.7;
-  }
-  .docs-card-grid :global(.card-arrow) {
-    position: absolute;
-    right: 20px;
-    bottom: 16px;
-    color: var(--loom-site-text-subtle);
-  }
-  @media (max-width: 620px) {
-    .docs-card-grid { grid-template-columns: 1fr; }
+  .docs-index-row__md:hover { color: var(--loom-site-accent-strong); border-color: var(--loom-site-border-strong); }
+  .docs-index-row__go { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--loom-site-text-muted); }
+  .docs-index-row:hover .docs-index-row__go { background: var(--loom-site-surface-raised); color: var(--loom-site-text); }
+  @media (max-width: 640px) {
+    .docs-index-row { grid-template-columns: 1fr; gap: 10px; }
+    .docs-index-row__actions { justify-content: flex-start; }
   }
 </style>

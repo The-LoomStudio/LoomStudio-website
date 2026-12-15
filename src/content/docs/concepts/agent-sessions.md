@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: Agent Session
 description: 智能体的工作会话空间，保存交互历史、工具调用与中间推演过程
+group: architecture
+order: 20
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 独立的推演空间

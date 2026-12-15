@@ -1,0 +1,113 @@
+---
+import { Check, Copy } from '@lucide/astro';
+
+interface Props {
+  title: string;
+  scenario?: string;
+  prompt: string;
+}
+
+const { title, scenario, prompt } = Astro.props;
+---
+
+<section class="prompt-copy-card" data-pagefind-ignore>
+  <header class="prompt-copy-card__head">
+    <div>
+      <h3>{title}</h3>
+      {scenario && <p>{scenario}</p>}
+    </div>
+    <button type="button" class="prompt-copy-card__btn" data-copy-prompt data-prompt={prompt}>
+      <Copy class="prompt-copy-card__copy" size={14} stroke-width={1.8} aria-hidden="true" />
+      <Check class="prompt-copy-card__check" size={14} stroke-width={2} aria-hidden="true" />
+      <span data-prompt-label>复制给 AI</span>
+    </button>
+  </header>
+  <pre><code>{prompt}</code></pre>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-prompt]').forEach((button) => {
+    if (button.dataset.bound === 'true') return;
+    button.dataset.bound = 'true';
+    let timer = 0;
+    button.addEventListener('click', async () => {
+      const prompt = button.dataset.prompt ?? '';
+      const label = button.querySelector<HTMLElement>('[data-prompt-label]');
+      try {
+        await navigator.clipboard.writeText(prompt);
+        button.dataset.copied = 'true';
+        if (label) label.textContent = '已复制';
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          delete button.dataset.copied;
+          if (label) label.textContent = '复制给 AI';
+        }, 1600);
+      } catch {
+        if (label) label.textContent = '复制失败';
+      }
+    });
+  });
+</script>
+
+<style>
+  .prompt-copy-card {
+    margin: 24px 0;
+    border: 1px solid var(--loom-site-border);
+    border-radius: 14px;
+    background: var(--loom-site-surface);
+    overflow: hidden;
+  }
+  .prompt-copy-card__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--loom-site-border);
+  }
+  .prompt-copy-card__head h3 {
+    margin: 0;
+    font-size: 15px;
+    color: var(--loom-site-text);
+  }
+  .prompt-copy-card__head p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--loom-site-text-muted);
+  }
+  .prompt-copy-card__btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 5px 11px;
+    border: 1px solid var(--loom-site-border-strong);
+    border-radius: 8px;
+    background: var(--loom-site-bg);
+    color: var(--loom-site-text);
+    font: 500 12px/1 var(--loom-site-font-sans);
+    cursor: pointer;
+  }
+  .prompt-copy-card__btn:hover {
+    background: var(--loom-site-surface-raised);
+  }
+  .prompt-copy-card__check {
+    display: none;
+    color: var(--loom-site-success);
+  }
+  .prompt-copy-card__btn[data-copied='true'] .prompt-copy-card__copy {
+    display: none;
+  }
+  .prompt-copy-card__btn[data-copied='true'] .prompt-copy-card__check {
+    display: inline-block;
+  }
+  .prompt-copy-card pre {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 0;
+    background: transparent;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+</style>

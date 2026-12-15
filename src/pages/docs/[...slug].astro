@@ -1,0 +1,59 @@
+---
+import { render } from 'astro:content';
+import DocsLayout from '../../layouts/DocsLayout.astro';
+import MentalModelVisualizer from '../../components/docs/MentalModelVisualizer';
+import TroubleshootingTriage from '../../components/docs/TroubleshootingTriage';
+import {
+  CardCraftSheet,
+  PluginDeciderSheet,
+  PresetTuningSheet,
+} from '../../components/docs/CreatorWidgets';
+import {
+  formatRawMarkdown,
+  getDocMdHref,
+  getDocPagination,
+  getSortedDocs,
+  normalizeDocId,
+  type DocEntry,
+} from '../../lib/docs-catalog';
+
+export async function getStaticPaths() {
+  const entries = await getSortedDocs();
+  return entries.map((entry) => ({
+    params: { slug: normalizeDocId(entry.id) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: DocEntry;
+}
+
+const { entry } = Astro.props;
+const slug = normalizeDocId(entry.id);
+const { Content, headings } = await render(entry);
+const pagination = await getDocPagination(slug, 'zh-CN');
+const rawMarkdown = formatRawMarkdown(entry, Astro.site?.origin);
+const mdHref = getDocMdHref(slug);
+---
+
+<DocsLayout
+  frontmatter={{
+    title: entry.data.title,
+    description: entry.data.description,
+    status: entry.data.status,
+    aiReady: entry.data.aiReady,
+    updatedAt: entry.data.updatedAt,
+  }}
+  headings={headings}
+  mdHref={mdHref}
+  rawMarkdown={rawMarkdown}
+  pagination={pagination}
+>
+  {slug === 'creator/mental-model' && <MentalModelVisualizer client:load />}
+  {slug === 'creator/cards' && <CardCraftSheet client:load />}
+  {slug === 'creator/presets' && <PresetTuningSheet client:load />}
+  {slug === 'creator/plugins' && <PluginDeciderSheet client:load />}
+  {slug === 'troubleshooting' && <TroubleshootingTriage client:load />}
+  <Content />
+</DocsLayout>

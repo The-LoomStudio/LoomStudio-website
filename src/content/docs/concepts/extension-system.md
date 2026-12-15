@@ -1,7 +1,12 @@
 ---
-layout: ../../../layouts/DocsLayout.astro
 title: 插件与扩展体系
 description: Package、Module 与 Instance 的三层生命周期、权限声明机制与单文件 Loom Script
+group: architecture
+order: 50
+audience: [contributor, ai]
+aiReady: true
+status: ready
+updatedAt: "2026-12-15"
 ---
 
 ## 三层生命周期与便携脚本
