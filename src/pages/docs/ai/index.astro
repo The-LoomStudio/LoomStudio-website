@@ -1,0 +1,193 @@
+---
+import { getDocHref, getDocMdHref, getSortedDocs, normalizeDocId, type DocGroupId } from '../../../lib/docs-catalog';
+
+const entries = await getSortedDocs();
+const aiEntries = entries.filter((entry) => entry.data.aiReady);
+const base = (Astro.site?.origin ?? 'https://loomstudio.pages.dev').replace(/\/$/, '');
+
+const groupOrder: DocGroupId[] = ['ai', 'creator', 'guide', 'architecture'];
+const groupLabels: Record<DocGroupId, string> = {
+  ai: '核心 AI 硬规格与反模式表（优先阅读）',
+  creator: '创作者心智与方法论',
+  guide: '玩家上手与排错参考',
+  architecture: '底层运行时与架构参考',
+};
+
+const routes = [
+  {
+    task: '写角色卡 / 拆蓝绿白世界书 / 做多开场白',
+    primary: 'creator/cards',
+    secondary: 'ai/card-preset-schema',
+  },
+  {
+    task: '写预设 / 适配 Agent 主动检索与工具边界',
+    primary: 'creator/presets',
+    secondary: 'ai/card-preset-schema',
+  },
+  {
+    task: '写单文件正则规则（.md）或沙箱渲染脚本（.loom.js）',
+    primary: 'ai/loom-script',
+    secondary: 'ai/st-pitfalls',
+  },
+  {
+    task: '开发双端扩展包 / Renderer / Agent 工具',
+    primary: 'ai/extension-package',
+    secondary: 'creator/plugins',
+  },
+  {
+    task: '迁移 SillyTavern 旧卡、旧预设或旧脚本',
+    primary: 'ai/st-pitfalls',
+    secondary: 'creator/mental-model',
+  },
+  {
+    task: '排查报错、代理超时、CSS 玩崩或世界书不触发',
+    primary: 'troubleshooting',
+    secondary: 'concepts/trace-and-audit',
+  },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Loom Studio AI 文档总索引</title>
+    <meta
+      name="description"
+      content="供网页 AI 与本地编程助手按需检索 Loom Studio 核心机制、数据结构、脚本与扩展规格的极简总索引。"
+    />
+    <style>
+      body {
+        margin: 0;
+        padding: 32px 20px 64px;
+        background: #14191e;
+        color: #eef3f7;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.7;
+      }
+      main {
+        max-width: 920px;
+        margin: 0 auto;
+      }
+      a {
+        color: #f4d06f;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      h1, h2 {
+        color: #ffffff;
+        line-height: 1.3;
+      }
+      h2 {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      blockquote {
+        margin: 16px 0;
+        padding: 12px 16px;
+        border-left: 3px solid #f4d06f;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 6px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 14px;
+      }
+      th, td {
+        padding: 10px 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        background: rgba(255, 255, 255, 0.06);
+      }
+      code {
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 0.9em;
+      }
+      li {
+        margin: 8px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Loom Studio AI 文档总索引</h1>
+      <blockquote>
+        用途：供网页 AI（ChatGPT / Claude / Gemini）与本地编程助手（Cursor / Claude Code / Codex）按需检索 Loom Studio 的核心机制、数据结构、脚本与扩展规格。<br />
+        纯文本版：<a href={`${base}/docs/ai/index.md`}>{`${base}/docs/ai/index.md`}</a> · 网页总索引：<a href={`${base}/docs/ai`}>{`${base}/docs/ai`}</a><br />
+        提示：优先按下方任务路由表抓取 1–2 篇目标文档；所有页面同时提供网页版与 <code>.md</code> 纯文本版。
+      </blockquote>
+
+      <h2>执行前必守的 5 条红线</h2>
+      <ol>
+        <li><strong>以 Agent 化思维理解 Loom Studio</strong>：AI 具备通过 <code>read_context</code> 主动检索白灯世界书的能力，也能调用扩展挂载的原生工具，不要套用「把所有设定硬塞进常驻」的旧思路。</li>
+        <li><strong>严禁套用 SillyTavern 旧写法</strong>：不要使用全局数字深度、正文手写伪状态栏、<code>SillyTavern.getContext()</code>、<code>eventSource</code> 或 jQuery 直接改宿主 DOM。</li>
+        <li><strong>角色卡分工明确</strong>：「角色简介」写给玩家看，绝大部分设定进「绑定世界书」，剧情「首楼开场白」只留画面与钩子（也可把默认开场做成纯介绍页、其余备选开场放剧情）。</li>
+        <li><strong>严禁编造接口与权限</strong>：写 <code>.md</code> 正则规则、<code>.loom.js</code> 脚本或 <code>manifestVersion: 2</code> 扩展包前，必须先读取对应的规格文档，严格使用源码存在的 <code>runtime</code>、<code>capabilities</code>、<code>surface</code> 与锚点名。</li>
+        <li><strong>用 Trace 做最小增量调优</strong>：排查设定未生效或预设机制异常时，以 Trace 实际装配顺序和工具记录为唯一依据，不要擅自大改用户原有文风。</li>
+      </ol>
+
+      <h2>按任务精准路由（推荐先读 1–2 篇）</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>用户任务</th>
+            <th>必读文档（网页 / .md）</th>
+            <th>补充参考（网页 / .md）</th>
+          </tr>
+        </thead>
+        <tbody>
+          {routes.map((row) => (
+            <tr>
+              <td>{row.task}</td>
+              <td>
+                <a href={`${base}${getDocHref(row.primary)}`}>{`${base}${getDocHref(row.primary)}`}</a>
+                {' · '}
+                <a href={`${base}${getDocMdHref(row.primary)}`}>.md</a>
+              </td>
+              <td>
+                <a href={`${base}${getDocHref(row.secondary)}`}>{`${base}${getDocHref(row.secondary)}`}</a>
+                {' · '}
+                <a href={`${base}${getDocMdHref(row.secondary)}`}>.md</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {groupOrder.map((groupId) => {
+        const items = aiEntries.filter((entry) => entry.data.group === groupId);
+        if (items.length === 0) return null;
+        return (
+          <section>
+            <h2>{groupLabels[groupId]}</h2>
+            <ul>
+              {items.map((entry) => {
+                const slug = normalizeDocId(entry.id);
+                return (
+                  <li>
+                    <a href={`${base}${getDocHref(slug)}`}>{entry.data.title}</a>
+                    {' ('}
+                    <a href={`${base}${getDocMdHref(slug)}`}>.md</a>
+                    {') — '}
+                    {entry.data.description}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
+    </main>
+  </body>
+</html>
