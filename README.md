@@ -24,10 +24,6 @@ corepack pnpm dev
 
 ## 检查
 
-已归档：[Website CDP 内存调研（2026-11-04）](docs/archive/cdp-2026-11-04/website-cdp-memory-investigation-2026-11-04.md)。
-
-修复与验收归档：[Website CDP 网络与性能调研（2026-11-04）](docs/archive/cdp-2026-11-04/website-cdp-network-performance-investigation-2026-11-04.md)。
-
 ~~~bash
 corepack pnpm check
 corepack pnpm build
@@ -95,7 +91,7 @@ Nom 是 Loom Studio 的看板娘。网站、项目 README 和社区内容共用�
 
 扩展页面复用 `ExtensionLayout.astro` 与网站主题；功能示例均为网页样例，不连接 Studio Server 或执行导入。说明依据产品仓库的 `extensions/st-data-compat`、`extensions/the-world` 当前实现核准，安装来源链接取自官方扩展配置；页面不承诺远端构建包已可安装。
 
-模拟天空只在 The World 详情页显式挂载。它响应演示时间与暂停按钮，不修改网站主题；系统减少动态效果、后台标签页和离开展示区时停止动态。恢复记录见 [天空效果归档与恢复](docs/archive/home-atmosphere.md)。
+模拟天空只在 The World 详情页显式挂载。它响应演示时间与暂停按钮，不修改网站主题；系统减少动态效果、后台标签页和离开展示区时停止动态。
 
 ## 局部动画
 
