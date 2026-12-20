@@ -25,7 +25,7 @@ const repository = 'https://github.com/The-LoomStudio/LS_STBridge';
     </div>
     <div class="extension-features" data-motion-group>
       <article data-motion-reveal><h3>带上角色的来处</h3><p>识别 PNG 与 JSON 角色卡，支持 V2 / V3 格式。角色描述、性格、场景、默认与替代开场，以及内嵌世界书，按对应字段转换。</p></article>
-      <article data-motion-reveal><h3>保留世界的设定</h3><p>世界书转为 Lore，保留正文、顺序、启停和支持的触发规则。预设转为原生提示词编排，随附正则转换为可支持的文本规则。</p></article>
+      <article data-motion-reveal><h3>保留世界的设定</h3><p>世界书会直接转为原生世界书，保留正文、顺序、启停与触发规则；预设转为原生提示词编排，随附正则转为文本规则。</p></article>
       <article data-motion-reveal><h3>接上已经发生的故事</h3><p>整体迁移时，将能够匹配到本批角色的 JSONL 聊天记录转为故事时间线。已有对话进入新工作台，成为继续创作的上下文。</p></article>
     </div>
   </section>
@@ -69,8 +69,8 @@ const repository = 'https://github.com/The-LoomStudio/LS_STBridge';
     <div class="extension-faq">
       <AnimatedDetails data-motion-reveal><span slot="summary">所有 SillyTavern 卡片都能原样运行吗？</span><p>不能保证。ST Data Bridge 负责资源转换和部分 EJS / MVU 兼容，并未复刻完整的 SillyTavern 运行环境。依赖作者脚本、事件回调、状态栏 UI、文件 include 或特殊激活语义的卡片，需要逐项检查与适配。</p></AnimatedDetails>
       <AnimatedDetails data-motion-reveal><span slot="summary">聊天记录中的候选回复和历史变量会保留吗？</span><p>当前迁移读取每条消息选中的正文。历史候选回复（swipes）、历史变量快照与完整的历史状态恢复不在范围内；聊天记录还需要匹配到本批次导入的角色。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">多张角色卡共用的世界书会重复吗？</span><p>同一次整体迁移会按内容复用世界书，让角色关联到共享 Lore。同批次之外，重复导入仍可能创建新资源，不能当作持续同步或增量备份使用。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">导入预设后，需要重新配置什么？</span><p>请检查提示词顺序、触发方式、文本规则，以及模型和账户绑定。并非所有 SillyTavern 参数都有等价转换；例如正则的 trimStrings 没有等价转换，runOnEdit 不会沿用。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">多张角色卡共用的世界书会重复吗？</span><p>同一次整体迁移会自动复用相同的世界书并建立共享关联；分批重复导入则会生成新副本。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">导入预设后，需要重新配置什么？</span><p>导入后建议检查提示词顺序、触发条件、文本规则，并重新绑定模型与服务商账号。部分 SillyTavern 专属参数（如正则的 trimStrings、runOnEdit）需要按需手动调整。</p></AnimatedDetails>
     </div>
   </section>
 </ExtensionLayout>

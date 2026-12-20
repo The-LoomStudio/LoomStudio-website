@@ -7,7 +7,7 @@ const examples = [
     input: `name: 林舟\ndescription: 在雾港守着旧灯塔的领航员。\nfirst_mes: 雾港的灯亮了，要上来看看吗？\nalternate_greetings:\n  - 你也在等那艘迟到的船？`,
     title: '林舟', description: '在雾港守着旧灯塔的领航员。',
     rows: [['默认开场', '雾港的灯亮了，要上来看看吗？'], ['替代开场', '你也在等那艘迟到的船？']],
-    note: '角色设定和开场分别落入原生字段；内嵌世界书转换为可关联的 Lore。',
+    note: '角色设定和开场分别落入原生字段；内嵌世界书转换为可关联的原生世界书。',
   },
   {
     id: 'lore', label: '世界书', source: 'WORLD INFO / JSON', target: 'LORE / 世界设定',
@@ -21,7 +21,7 @@ const examples = [
     input: `prompts:\n  - name: 叙事约定\n    role: system\n    content: 保持人物视角，让行动推动故事。\nprompt_order: 按原预设顺序`,
     title: '叙事约定', description: '保持人物视角，让行动推动故事。',
     rows: [['消息角色', 'System'], ['编排方式', '转换提示词顺序与支持的锚点']],
-    note: '导入后在 Loom Studio 配置模型与账户；不同应用的参数并非全部等价。',
+    note: '导入后在 Loom Studio 绑定模型与服务商账号即可使用，个别参数可按需微调。',
   },
   {
     id: 'chat', label: '聊天记录', source: 'CHAT / JSONL', target: 'NARRATIVE / 故事时间线',

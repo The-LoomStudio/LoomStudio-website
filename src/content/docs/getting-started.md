@@ -27,11 +27,11 @@ npm start
 
 ## 开始第一段故事
 
-1. 在设置中添加模型 Provider、API 地址与密钥，选择可用模型。
+1. 在设置中添加模型服务商、API 地址与密钥，选择可用模型。
 2. 为使用的 Agent 预设配置模型，导入或创建角色及故事设定。
 3. 进入角色的故事工作台，输入第一句话。
 
-提交后，应用会将本轮组装的上下文发送给所选模型 Provider。预设、设定与历史记录的编译机制见 [Prompt Build](/docs/concepts/prompt-build)。
+提交后，应用会将本轮组装的上下文发送给所选模型服务商。预设、设定与历史记录的编译机制见 [Prompt Build](/docs/concepts/prompt-build)。
 
 ## 下次打开
 

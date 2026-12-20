@@ -45,7 +45,7 @@ const introCopy: Record<SiteLocale, {
   'zh-CN': {
     eyebrow: '本地优先 · Agent 驱动的互动叙事工作台',
     titleLines: ['故事往前走', '世界自己跟着长'],
-    lead: '不只是把对话发给模型。在 Loom Studio 里，AI 会主动翻查世界书、用原生工具读写世界状态、在幕后替你维护伏笔与记忆；你只管沉浸在正文里。',
+    lead: '在 Loom Studio 里，AI 会主动翻查世界书、用原生工具读写世界状态、在幕后替你维护伏笔与记忆；你只管沉浸在正文里。',
     primaryCta: '下载与启动',
     secondaryCta: '30 秒看懂有何不同',
     pillars: ['兼容 ST 角色卡与记录', '原生 Agent 记伏笔', '每轮 Trace 可查', '完全本地运行'],
@@ -53,7 +53,7 @@ const introCopy: Record<SiteLocale, {
   en: {
     eyebrow: 'Local-first · Agent-driven interactive narrative workbench',
     titleLines: ['Move the story forward', 'The world grows with it'],
-    lead: 'More than forwarding chat logs to a model. In Loom Studio, the AI actively searches lorebooks, updates world state through native tools, and tracks foreshadowing off-stage so your prose stays clean.',
+    lead: 'In Loom Studio, the AI actively searches lorebooks, updates world state with native tools, and tracks foreshadowing off-stage so your prose stays clean.',
     primaryCta: 'Download & Start',
     secondaryCta: 'See what makes it different',
     pillars: ['ST cards & chat logs compatible', 'Native Agent plot tracking', 'Inspectable turn Trace', 'Local-first'],
@@ -61,7 +61,7 @@ const introCopy: Record<SiteLocale, {
   ja: {
     eyebrow: 'ローカル優先 · Agent 駆動のインタラクティブ物語スタジオ',
     titleLines: ['物語が進むたび', '世界も一緒に育つ'],
-    lead: 'ただ会話をモデルに送るだけではありません。Loom Studio では AI が自ら世界設定を検索し、ネイティブツールで状態や伏線を裏方で更新。あなたは本文に没頭できます。',
+    lead: 'Loom Studio では AI が自ら世界設定を検索し、ネイティブツールで状態や伏線を裏方で更新。あなたは本文に没頭できます。',
     primaryCta: 'ダウンロードと起動',
     secondaryCta: '違いを30秒で見る',
     pillars: ['ST カード・履歴に対応', 'Agent が伏線を管理', '毎ターン Trace で確認', '完全ローカル動作'],
@@ -69,7 +69,7 @@ const introCopy: Record<SiteLocale, {
   ko: {
     eyebrow: '로컬 우선 · Agent 기반 인터랙티브 서사 작업대',
     titleLines: ['이야기가 나아가면', '세계도 함께 자란다'],
-    lead: '대화를 모델에 넘기는 데서 끝나지 않습니다. Loom Studio에서는 AI가 직접 세계관을 검색하고 네이티브 도구로 상태와 복선을 무대 뒤에서 관리해 본문에만 몰입할 수 있습니다.',
+    lead: 'Loom Studio에서는 AI가 직접 세계관을 검색하고 네이티브 도구로 상태와 복선을 무대 뒤에서 관리해 본문에만 몰입할 수 있습니다.',
     primaryCta: '다운로드 및 시작',
     secondaryCta: '30초 만에 차이점 보기',
     pillars: ['ST 카드·대화 기록 호환', '네이티브 Agent 복선 관리', '매 턴 Trace 확인', '완전 로컬 실행'],

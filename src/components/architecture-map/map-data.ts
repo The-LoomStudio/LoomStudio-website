@@ -237,11 +237,11 @@ export const items: MapItem[] = [
     source: { path: 'apps/studio-server/src/server.ts', line: 123 },
   },
   {
-    id: 'directory', region: 'storage', title: '角色目录投影', kind: 'FILES',
-    summary: '导入成功后保存可编辑的角色文件。',
-    detail: '新 Card 导入后调用 saveImportedCard。目录提供文件化编辑与分发入口；SQLite 仍是运行权威状态。',
-    boundary: '角色目录作为面向本地文件系统的可编辑投影，在数据库事务提交后写入；若目录写入报错，可根据提示的 Card ID 进行修复而无需重复导入。',
-    source: { path: 'apps/studio-server/src/server.ts', line: 395 },
+    id: 'directory', region: 'storage', title: '导出包与离线快照', kind: 'FILES',
+    summary: '按需导出为统一扩展包或离线分享文件。',
+    detail: '支持将角色卡、世界书、预设与资源导出为标准扩展包文件用于分享或离线备份；SQLite 仍是唯一运行权威状态。',
+    boundary: '导出文件仅用于离线迁移、版本归档与社区分享，运行时的读取、编辑与回放始终以本地 SQLite 数据库为准。',
+    source: { path: 'packages/application-runtime/src/cards/card-bundle.ts', line: 265 },
   },
 ];
 
@@ -251,7 +251,7 @@ export const connections: Connection[] = [
   { id: 'codec-blobs', source: 'codec', target: 'blobs', label: '先保存媒体', kind: 'write' },
   { id: 'blobs-import', source: 'blobs', target: 'card-import', label: 'assetId + artifact', kind: 'return' },
   { id: 'import-resources', source: 'card-import', target: 'resources', label: '领域事务', kind: 'write' },
-  { id: 'resources-directory', source: 'resources', target: 'directory', label: '提交后保存目录', kind: 'write' },
+  { id: 'resources-directory', source: 'resources', target: 'directory', label: '按需导出 / 备份', kind: 'write' },
   { id: 'http-blobs', source: 'http', target: 'blobs', label: 'POST /assets', kind: 'write' },
   { id: 'play-api', source: 'play', target: 'api', label: '领域请求', kind: 'call' },
   { id: 'api-router', source: 'api', target: 'router', label: '/trpc · 应用会话', kind: 'call' },
@@ -313,14 +313,13 @@ export const journeys: Journey[] = [
   },
   {
     id: 'import', title: '导入角色', summary: '从一个角色文件到本地 Card 与资源。',
-    boundary: '导入按“媒体落盘 → 数据库领域提交 → 角色目录投影”三段依次执行，完成后仅就绪静态资源，进入游玩后才会启动 Agent。',
+    boundary: '导入按“媒体落盘 → 数据库领域提交”两段依次执行，完成后仅就绪静态资源，进入游玩后才会启动 Agent。',
     steps: [
       { edge: 'file-http', title: '接收文件', detail: '通过原始 HTTP body 接收 ZIP 或 PNG 角色包。' },
       { edge: 'http-codec', title: '识别与校验', detail: '先解析容器和校验引用、路径、CRC 与大小预算。' },
       { edge: 'codec-blobs', title: '保存媒体', detail: '头像和背景先创建本地 Media Asset，得到 assetId。' },
       { edge: 'blobs-import', title: '交给领域导入', detail: '将媒体引用填入已解码 artifact，再调用 importCardBundle。' },
       { edge: 'import-resources', title: '提交 Card 与资源', detail: '创建新 Card、Prompt Resources、绑定和关联声明。' },
-      { edge: 'resources-directory', title: '保存目录', detail: '新 Card 提交后保存目录；失败时已导入的 Card 不消失。' },
     ],
   },
   {

@@ -44,11 +44,11 @@ const repository = 'https://github.com/The-LoomStudio/LS_The_World';
   </section>
 
   <section class="extension-section container" id="get-started">
-    <div class="extension-section__heading" data-motion-reveal><div><h2>让 The World<br />融入正在展开的故事</h2></div><p>安装扩展后，还需要让具体故事采用它。可为角色设置默认采用，也可以在已有故事的 Timeline 中加入。</p></div>
+    <div class="extension-section__heading" data-motion-reveal><div><h2>让 The World<br />融入正在展开的故事</h2></div><p>安装扩展后，可为角色设置默认采用，或在已有故事的时间线中随时加入。</p></div>
     <ol class="extension-steps" data-motion-group>
-      <li data-motion-reveal><h3>启用模块与权限</h3><p>安装可用的 The World 扩展包，启用 Server 模块并授权 State 读写；启用 Client 模块，使用世界仪表盘和天气表现。</p></li>
-      <li data-motion-reveal><h3>让故事采用世界状态</h3><p>通过角色的默认配置，或已有 Timeline 的扩展采用面板加入 The World。初始状态是空世界，需要按自己的故事建立内容。</p></li>
-      <li data-motion-reveal><h3>为 Agent 配好维护能力</h3><p>在实际使用的预设中采用世界维护 Lore 与读取、更新工具。建立世界、地点和当前场景后，面板就能呈现相应状态。</p></li>
+      <li data-motion-reveal><h3>启用模块与权限</h3><p>安装 The World 扩展包，启用 Server 模块并授权 State 读写；启用 Client 模块以开启世界仪表盘和天气表现。</p></li>
+      <li data-motion-reveal><h3>让故事采用世界状态</h3><p>通过角色默认配置，或在已有时间线的扩展面板中加入 The World。初始为空白世界，可按你的故事自由搭建。</p></li>
+      <li data-motion-reveal><h3>为 Agent 配好维护能力</h3><p>在当前使用的预设中挂载世界维护世界书与读写工具。建立世界、地点与场景后，面板就会同步呈现状态。</p></li>
     </ol>
     <div class="extension-source"><p>官方源码：<code>The-LoomStudio / LS_The_World</code><br />可用安装包、模块要求和作者说明，以扩展仓库为准。</p><a class="button" href={repository} target="_blank" rel="noreferrer">前往扩展仓库 <ArrowUpRight size={16} aria-hidden="true" /></a></div>
   </section>
@@ -56,11 +56,11 @@ const repository = 'https://github.com/The-LoomStudio/LS_The_World';
   <section class="extension-section container" id="questions">
     <div class="extension-section__heading" data-motion-reveal><div><h2>随故事生长的世界</h2></div><p>从状态组织开始，按故事的需要逐步搭建。了解现有面板的范围，也能更好地规划自己的界面。</p></div>
     <div class="extension-faq">
-      <AnimatedDetails data-motion-reveal><span slot="summary">安装后，每个故事都会自动拥有 The World 吗？</span><p>不会。安装让能力可用，Timeline 采用才让它参与具体故事。角色默认采用可以影响新建故事；已有故事可自行加入。采用时只创建空世界，不会自动导入示例设定。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">地图页是一套可视化地图编辑器吗？</span><p>当前地图页按父地点与直接子地点展示卡片和描述，不提供坐标地图编辑、路线连线或点击旅行。地点数据支持更丰富的结构，作者可以据此编写适合自己故事的 Renderer。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">它能直接提供游戏 HUD、手机界面或状态栏吗？</span><p>官方面板主要用于查看和调试世界状态。面向具体故事的地图、HUD 或手机界面需要作者制作；环境音与背景资源引用也不等于已经接通完整的播放与展示界面。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">可以使用架空历法吗？</span><p>状态模型支持自定义月份、月长、星期与纪元，并提供相应的日期格式化能力。当前世界仪表盘显示日期与时间，没有独立的日历应用。</p></AnimatedDetails>
-      <AnimatedDetails data-motion-reveal><span slot="summary">天气效果在什么情况下生效？</span><p>需要启用客户端模块，并让当前世界包含有效时间和可识别的天气。场景天气可以覆盖世界默认值；无法识别的数据不会被猜成某种天气。工作台天色表现目前使用实验性的宿主接口。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">安装后，每个故事都会自动拥有 The World 吗？</span><p>需要按故事启用：你可以为角色设为默认开启，也可以在已有时间线里手动加入。加入后会为你创建一个空白世界，方便从零搭建。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">地图页是一套可视化地图编辑器吗？</span><p>当前地图页以父子地点卡片的形式展示结构与描述。底层地点数据支持更丰富的字段，作者可据此编写适合自己故事的自定义渲染器。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">它能直接提供游戏 HUD、手机界面或状态栏吗？</span><p>官方面板聚焦于查看与管理世界状态；贴合具体题材的地图、HUD、手机界面或音画演出可由作者基于这套状态数据自由定制。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">可以使用架空历法吗？</span><p>支持自定义月份、月长、星期与纪元，并提供对应的日期格式化能力；世界仪表盘会直接展示当前日期与时间。</p></AnimatedDetails>
+      <AnimatedDetails data-motion-reveal><span slot="summary">天气效果在什么情况下生效？</span><p>启用客户端模块，且当前世界具备有效时间与可识别的天气时即可生效；场景天气可覆盖世界默认值。</p></AnimatedDetails>
     </div>
   </section>
 
