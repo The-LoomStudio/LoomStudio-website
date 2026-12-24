@@ -79,7 +79,7 @@ const groups = await getDocsNavGroups(currentLocale);
 const pageHeadings = headings.filter((heading) => heading.depth === 2);
 ---
 
-<BaseLayout locale={currentLocale} title={frontmatter.title} description={frontmatter.description ?? 'Loom Studio'}>
+<BaseLayout locale={currentLocale} title={frontmatter.title} description={frontmatter.description ?? 'Loom Studio'} docMdHref={mdHref}>
   <SiteHeader locale={currentLocale} />
   <div class="docs-shell">
     <aside class="docs-nav" aria-label="文档导航">

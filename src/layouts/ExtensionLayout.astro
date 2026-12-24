@@ -20,7 +20,11 @@ interface Props {
 const { name, description, headline, intro, tags, repository, related, sky = false } = Astro.props;
 ---
 
-<BaseLayout title={`${name} · 官方扩展`} description={description}>
+<BaseLayout
+  title={`${name} · 官方扩展`}
+  description={description}
+  extensionMeta={{ name, headline, tags, repository, sky }}
+>
   <slot name="background" />
   <SiteHeader />
   <main class:list={['extension-page', { 'extension-page--sky': sky }]} id="main-content">

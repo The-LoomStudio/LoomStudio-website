@@ -1,9 +1,31 @@
 ---
+import { getImage } from 'astro:assets';
+import socialBanner from '../../../../public/images/nom/banners/og-banner.png';
+import docsPortraitIllustration from '../../../../public/images/nom/illustrations/nom-illustration-007.png';
+import { buildDiscordEmbed } from '../../../lib/discord-embed';
 import { getDocHref, getDocMdHref, getSortedDocs, normalizeDocId, type DocGroupId } from '../../../lib/docs-catalog';
 
 const entries = await getSortedDocs();
 const aiEntries = entries.filter((entry) => entry.data.aiReady);
-const base = (Astro.site?.origin ?? 'https://loomstudio.pages.dev').replace(/\/$/, '');
+const base = (Astro.site ?? new URL(import.meta.env.CF_PAGES_URL ?? 'https://loomstudio.pages.dev')).toString().replace(/\/+$/, '');
+const canonicalUrl = `${base}/docs/ai`;
+const pageTitle = 'Loom Studio AI 文档总索引';
+const pageDescription = '供网页 AI 与本地编程助手按需检索 Loom Studio 核心机制、数据结构、脚本与扩展规格的极简总索引。';
+const ogBanner = await getImage({ src: socialBanner, width: 1200, format: 'jpg', quality: 88 });
+const ogImageUrl = new URL(ogBanner.src, `${base}/`).href;
+const docsPortrait = await getImage({ src: docsPortraitIllustration, width: 640, format: 'jpg', quality: 86 });
+const docsPortraitUrl = new URL(docsPortrait.src, `${base}/`).href;
+const discordEmbed = buildDiscordEmbed({
+  siteOrigin: base,
+  canonicalUrl,
+  unlocalizedPath: '/docs/ai',
+  locale: 'zh-CN',
+  title: pageTitle,
+  pageTitle,
+  description: pageDescription,
+  bannerUrl: ogImageUrl,
+  docsPortraitUrl,
+});
 
 const groupOrder: DocGroupId[] = ['ai', 'creator', 'guide', 'architecture'];
 const groupLabels: Record<DocGroupId, string> = {
@@ -52,11 +74,21 @@ const routes = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Loom Studio AI 文档总索引</title>
-    <meta
-      name="description"
-      content="供网页 AI 与本地编程助手按需检索 Loom Studio 核心机制、数据结构、脚本与扩展规格的极简总索引。"
-    />
+    <title>{pageTitle}</title>
+    <meta name="theme-color" content={discordEmbed.accentHex} />
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:site_name" content="Loom Studio" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={pageDescription} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <script is:inline id="discord:component-embed" type="application/json" set:html={discordEmbed.json} />
     <style>
       body {
         margin: 0;

@@ -6,10 +6,20 @@ import PageMotif from '../components/PageMotif.astro';
 import AnalyticsConsent from '../components/AnalyticsConsent.astro';
 import { getImage } from 'astro:assets';
 import websiteIcon from '../../public/brand/website_logo.png';
+import theWorldIcon from '../../public/brand/the-world-icon.png';
 import socialBanner from '../../public/images/nom/banners/og-banner.png';
-import docsBanner from '../../public/images/nom/banners/nom-banner-004.png';
-import downloadBanner from '../../public/images/nom/banners/nom-banner-019.png';
+import warmDeskBanner from '../../public/images/nom/banners/nom-banner-004.png';
 import marketplaceBanner from '../../public/images/nom/banners/nom-banner-003.png';
+import docsPortraitIllustration from '../../public/images/nom/illustrations/nom-illustration-007.png';
+import stickerProud from '../../public/images/nom/stickers/bust/proud.png';
+import stickerThinking from '../../public/images/nom/stickers/bust/thinking.png';
+import stickerLove from '../../public/images/nom/stickers/bust/love.png';
+import stickerThumbsUp from '../../public/images/nom/stickers/bust/thumbs-up.png';
+import {
+  buildDiscordEmbed,
+  resolveDiscordAccentHex,
+  type ExtensionEmbedMeta,
+} from '../lib/discord-embed';
 import {
   type SiteLocale,
   getLocaleFromPath,
@@ -27,6 +37,8 @@ interface Props {
   image?: string;
   locale?: SiteLocale;
   noindex?: boolean;
+  docMdHref?: string;
+  extensionMeta?: Omit<ExtensionEmbedMeta, 'iconUrl'>;
 }
 
 const {
@@ -35,6 +47,8 @@ const {
   image,
   locale: propLocale,
   noindex = false,
+  docMdHref,
+  extensionMeta,
 } = Astro.props;
 const currentLocale = propLocale ?? getLocaleFromPath(Astro.url.pathname);
 const unlocalizedPath = stripLocalePrefix(Astro.url.pathname);
@@ -51,9 +65,9 @@ const alternateLinks = hasLocalizedRoute(unlocalizedPath)
       { hreflang: 'x-default', href: `${siteOrigin}${unlocalizedPath}` },
     ]
   : [];
-const sectionBanners = { docs: docsBanner, download: downloadBanner, marketplace: marketplaceBanner };
-const section = unlocalizedPath.split('/')[1] as keyof typeof sectionBanners;
-const sectionBanner = sectionBanners[section];
+const sectionBanners = { download: warmDeskBanner, marketplace: marketplaceBanner };
+const section = unlocalizedPath.split('/')[1];
+const sectionBanner = sectionBanners[section as keyof typeof sectionBanners];
 const defaultImage = image ? undefined : await getImage({
   src: sectionBanner ?? socialBanner,
   width: 1200,
@@ -67,6 +81,41 @@ const touchIcon = await getImage({ src: websiteIcon, width: 180, height: 180, fo
 const pageTitle = title === 'Loom Studio'
   ? `Loom Studio ${t(currentLocale, 'portal.homeSuffix')}`
   : `${title} ${t(currentLocale, 'portal.suffix')}`;
+
+const docsPortraitUrl = !noindex && section === 'docs'
+  ? new URL((await getImage({ src: docsPortraitIllustration, width: 640, format: 'jpg', quality: 86 })).src, `${siteOrigin}/`).href
+  : undefined;
+const extensionIconUrl = !noindex && extensionMeta?.sky
+  ? new URL((await getImage({ src: theWorldIcon, width: 128, height: 128, format: 'png' })).src, `${siteOrigin}/`).href
+  : undefined;
+const stickerItems = !noindex && unlocalizedPath === '/stickers'
+  ? await Promise.all([
+      { src: stickerProud, alt: 'Nom · Proud' },
+      { src: stickerThinking, alt: 'Nom · Thinking' },
+      { src: stickerLove, alt: 'Nom · Love' },
+      { src: stickerThumbsUp, alt: 'Nom · Ready' },
+    ].map(async (item) => ({
+      url: new URL((await getImage({ src: item.src, width: 384, height: 384, format: 'png' })).src, `${siteOrigin}/`).href,
+      alt: item.alt,
+    })))
+  : undefined;
+const discordEmbed = noindex
+  ? null
+  : buildDiscordEmbed({
+      siteOrigin,
+      canonicalUrl,
+      unlocalizedPath,
+      locale: currentLocale,
+      title,
+      pageTitle,
+      description,
+      bannerUrl: imageUrl,
+      docsPortraitUrl,
+      docMdHref,
+      extensionMeta: extensionMeta ? { ...extensionMeta, iconUrl: extensionIconUrl } : undefined,
+      stickerItems,
+    });
+const crawlerThemeColor = discordEmbed?.accentHex ?? resolveDiscordAccentHex(unlocalizedPath, extensionMeta);
 
 const structuredData = noindex
   ? null
@@ -110,7 +159,7 @@ const structuredData = noindex
     <style is:inline>
       @view-transition { navigation: auto; }
     </style>
-    <meta name="theme-color" content={Astro.url.pathname === '/' ? '#252b31' : '#82919b'} data-theme-color />
+    <meta name="theme-color" content={crawlerThemeColor} data-theme-color />
     <script is:inline>
       try {
         const pendingTransition = sessionStorage.getItem('loom-site-route-transition');
@@ -130,8 +179,9 @@ const structuredData = noindex
         if (savedTheme === 'light' || savedTheme === 'dark') {
           document.documentElement.dataset.theme = savedTheme;
           document.documentElement.style.colorScheme = savedTheme;
-          document.querySelector('[data-theme-color]')?.setAttribute('content', savedTheme === 'dark' ? '#252b31' : '#82919b');
         }
+        const activeTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        document.querySelector('[data-theme-color]')?.setAttribute('content', activeTheme === 'dark' ? '#252b31' : '#82919b');
       } catch {}
     </script>
     <meta name="description" content={description} />
@@ -159,6 +209,9 @@ const structuredData = noindex
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={imageUrl} />
+    {discordEmbed && (
+      <script is:inline id="discord:component-embed" type="application/json" set:html={discordEmbed.json} />
+    )}
     <link rel="icon" type="image/png" sizes="48x48" href={favicon.src} />
     <link rel="apple-touch-icon" sizes="180x180" href={touchIcon.src} />
     <title>{pageTitle}</title>
