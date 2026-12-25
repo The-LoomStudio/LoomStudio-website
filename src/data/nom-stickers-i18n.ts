@@ -61,7 +61,7 @@ export const stickersI18n: Record<string, Record<Exclude<SiteLocale, 'zh-CN'>, S
     ko: { title: '작은 힌트', sampleText: '여기에 작은 팁이 있어요.', usage: ['튜토리얼 팁', '주의 사항', '도움말 말풍선'] },
   },
   'bust-thinking': {
-    en: { title: 'Pondering', sampleText: 'Let me think about it...', usage: ['Search hints', 'FAQ', 'Recommendations'] },
+    en: { title: 'Pondering', sampleText: 'Let me think about it…', usage: ['Search hints', 'FAQ', 'Recommendations'] },
     ja: { title: '頬杖をついて思案', sampleText: '少し考えさせてください……', usage: ['検索のヒント', 'よくある質問', '選択の提案'] },
     ko: { title: '턱을 괴고 고민', sampleText: '잠깐 생각해 볼게요……', usage: ['검색 힌트', '자주 묻는 질문', '선택 제안'] },
   },
@@ -121,7 +121,7 @@ export const stickersI18n: Record<string, Record<Exclude<SiteLocale, 'zh-CN'>, S
     ko: { title: '야무진 다짐', sampleText: '저한테 맡겨주세요.', usage: ['진행 중', '목표와 진척', '응원'] },
   },
   'bust-sleepy': {
-    en: { title: 'Drowsy Doze', sampleText: 'Just resting my eyes for a sec...', usage: ['Idle wait', 'Night time', 'Short rests'] },
+    en: { title: 'Drowsy Doze', sampleText: 'Just resting my eyes for a sec…', usage: ['Idle wait', 'Night time', 'Short rests'] },
     ja: { title: 'うとうと居眠り', sampleText: '少しだけ目を閉じさせて……', usage: ['待機', '夜間モード', '休憩'] },
     ko: { title: '꾸벅꾸벅 졸음', sampleText: '잠깐만 눈 좀 붙일게요……', usage: ['대기', '야간', '휴식'] },
   },
@@ -141,7 +141,7 @@ export const stickersI18n: Record<string, Record<Exclude<SiteLocale, 'zh-CN'>, S
     ko: { title: '새침한 츤데레', sampleText: '딱히 너를 위해서 도와준 건 아니니까!', usage: ['커뮤니티 소통', '대사 조합'] },
   },
   'bust-sleeping': {
-    en: { title: 'Pillow Sleep', sampleText: 'Let me sleep just five more minutes...', usage: ['Community banter', 'Dialogue mix'] },
+    en: { title: 'Pillow Sleep', sampleText: 'Let me sleep just five more minutes…', usage: ['Community banter', 'Dialogue mix'] },
     ja: { title: 'クッションで熟睡', sampleText: 'もう少しだけ眠らせて……', usage: ['コミュニティ交流', '対話の組み合わせ'] },
     ko: { title: '베개 끌어안고 잠', sampleText: '조금만 더 잘게요……', usage: ['커뮤니티 소통', '대사 조합'] },
   },
@@ -151,12 +151,12 @@ export const stickersI18n: Record<string, Record<Exclude<SiteLocale, 'zh-CN'>, S
     ko: { title: '볼 부푼 뾰로통', sampleText: '흥!', usage: ['커뮤니티 소통', '대사 조합'] },
   },
   'bust-crying': {
-    en: { title: 'Wailing Tears', sampleText: 'Waaaah...', usage: ['Community banter', 'Dialogue mix'] },
+    en: { title: 'Wailing Tears', sampleText: 'Waaaah…', usage: ['Community banter', 'Dialogue mix'] },
     ja: { title: '大泣き', sampleText: 'うわあああ……', usage: ['コミュニティ交流', '対話の組み合わせ'] },
     ko: { title: '엉엉 울음', sampleText: '으앙……', usage: ['커뮤니티 소통', '대사 조합'] },
   },
   'bust-hopeful': {
-    en: { title: 'Sparkling Hope', sampleText: 'May I... please?', usage: ['Community banter', 'Dialogue mix'] },
+    en: { title: 'Sparkling Hope', sampleText: 'May I… please?', usage: ['Community banter', 'Dialogue mix'] },
     ja: { title: 'きらきら期待顔', sampleText: 'いいですか……？', usage: ['コミュニティ交流', '対話の組み合わせ'] },
     ko: { title: '초롱초롱 기대', sampleText: '정말 그래도 돼요……?', usage: ['커뮤니티 소통', '대사 조합'] },
   },

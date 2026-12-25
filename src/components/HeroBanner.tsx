@@ -111,7 +111,7 @@ export default function HeroBanner({ className = '', downloadHref = '/download',
         <m.button
           initial={false}
           animate={{ width: index === active ? 26 : 7 }}
-          transition={{ duration: reducedMotion ? 0 : 0.18, ease: 'easeOut' }}
+          transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 42 }}
           type="button"
           className={index === active ? 'is-active' : ''}
           key={slide.src}

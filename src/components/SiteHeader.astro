@@ -373,6 +373,16 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     });
   }
 
+  const controlsHeader = document.querySelector<HTMLElement>('.site-controls');
+  if (controlsHeader) {
+    const syncHeaderScroll = () => {
+      if (window.scrollY > 24) controlsHeader.setAttribute('data-scrolled', 'true');
+      else controlsHeader.removeAttribute('data-scrolled');
+    };
+    window.addEventListener('scroll', syncHeaderScroll, { passive: true });
+    syncHeaderScroll();
+  }
+
   reduceMotion.addEventListener('change', () => {
     if (reduceMotion.matches && menu.hasAttribute('data-closing')) menu.close();
     else requestUpdate();
@@ -386,8 +396,30 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     right: 10px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
+    padding: 2px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
     pointer-events: auto;
+    transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+  .site-controls[data-scrolled='true'] .site-controls__right,
+  .site-controls[data-scrolled='true'] .menu-trigger {
+    background: color-mix(in srgb, var(--loom-site-surface) 74%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border-color: var(--loom-site-border);
+    box-shadow: 0 4px 18px rgb(8 14 20 / 0.14);
+  }
+  html[data-theme='dark'] .site-controls[data-scrolled='true'] .site-controls__right,
+  html[data-theme='dark'] .site-controls[data-scrolled='true'] .menu-trigger {
+    background: color-mix(in srgb, var(--loom-site-surface) 80%, #ffffff 6%);
+    border-color: rgba(255, 255, 255, 0.11);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 6px 22px rgba(0, 0, 0, 0.34);
+  }
+  .site-controls[data-scrolled='true'] .menu-trigger {
+    border-radius: 999px;
   }
   .locale-dropdown {
     position: relative;
@@ -401,23 +433,25 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     position: absolute;
     top: 100%;
     right: 0;
-    margin-top: 6px;
+    margin-top: 8px;
     padding: 6px;
-    border-radius: 8px;
-    background: var(--loom-site-bg-surface, #ffffff);
-    border: 1px solid var(--loom-site-border, rgba(0,0,0,0.1));
-    box-shadow: 0 4px 16px rgba(0,0,0,0.14);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--loom-site-surface) 84%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--loom-site-border-strong);
+    box-shadow: 0 8px 24px rgb(8 14 20 / 0.2);
     display: flex;
     flex-direction: column;
     gap: 2px;
-    min-width: 100px;
+    min-width: 108px;
     z-index: 450;
   }
   .locale-menu[hidden] { display: none; }
   html[data-theme='dark'] .locale-menu {
-    background: #1a1e22;
-    border-color: rgba(255,255,255,0.12);
-    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    background: color-mix(in srgb, var(--loom-site-surface) 84%, #ffffff 6%);
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 10px 28px rgb(0 0 0 / 0.48);
   }
   .locale-menu__item {
     display: block;
@@ -425,7 +459,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     font-size: 13px;
     color: var(--loom-site-text);
     text-decoration: none;
-    border-radius: 4px;
+    border-radius: 6px;
     white-space: nowrap;
     text-align: left;
     transition: background 150ms ease;
@@ -485,7 +519,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   }
   .site-icon:hover { color: var(--loom-site-accent-strong); background: var(--loom-site-accent-soft); }
   .site-icon:disabled { opacity: .25; cursor: default; background: transparent; }
-  .menu-trigger { position: absolute; top: 10px; left: 10px; color: var(--loom-site-text); }
+  .menu-trigger { position: absolute; top: 10px; left: 10px; border: 1px solid transparent; color: var(--loom-site-text); transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, border-radius 220ms ease; }
   .theme-toggle { position: relative; color: var(--loom-site-text); }
   .menu-trigger:hover, .menu-close:hover { background: transparent; }
   .menu-trigger__line {
@@ -716,7 +750,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     gap: 24px;
     pointer-events: none;
   }
-  .route-menu__position { font: 12px var(--loom-site-font-mono); color: var(--loom-site-text-subtle); }
+  .route-menu__position { font: 12px var(--loom-site-font-mono); font-variant-numeric: tabular-nums; color: var(--loom-site-text-subtle); }
   .route-menu__position b { color: var(--loom-site-text); font-size: 20px; font-weight: 400; }
   .route-menu__steps { display: flex; align-items: center; justify-content: center; gap: 18px; }
   .route-menu__github { display: inline-flex; align-items: center; gap: 6px; justify-self: end; font-size: 12px; pointer-events: auto; }

@@ -15,7 +15,8 @@
 .nom-scene[data-side='left'] .nom-scene__bubble { border-radius: 24px 24px 6px 24px; }
 .nom-scene[data-side='left'] .nom-scene__bubble::before { left: auto; right: -7px; }
 .nom-controls { display: flex; flex-wrap: wrap; gap: 4px; }
-.nom-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 13px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; }
+.nom-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 9px 13px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.nom-controls button:active { transform: scale(0.97); }
 .nom-controls button[aria-pressed='true'] { border-color: var(--loom-site-border-strong); background: var(--loom-site-accent-soft); }
 .nom-controls button:hover { background: var(--loom-site-accent-soft); }
 .nom-preview__background { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); flex-wrap: nowrap; padding: 4px; border-radius: 999px; background: var(--loom-site-bg); color: var(--loom-site-text); white-space: nowrap; box-shadow: 0 3px 14px rgb(10 20 30 / .12); }
@@ -37,9 +38,10 @@
 .nom-filters button[aria-pressed='true'] { background: transparent; border-color: transparent; }
 .nom-filters button b { font-weight: inherit; }
 .nom-filter-highlight { position: absolute; z-index: -1; inset: 0; border: 1px solid var(--loom-site-border-strong); border-radius: 999px; background: var(--loom-site-accent-soft); pointer-events: none; }
-.nom-filters button span { color: var(--loom-site-text-muted); font: 10px var(--loom-site-font-mono); }
+.nom-filters button span { color: var(--loom-site-text-muted); font: 10px var(--loom-site-font-mono); font-variant-numeric: tabular-nums; }
 .nom-grid { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
-.nom-card { overflow: hidden; border: 1px solid var(--loom-site-border); border-radius: 18px; background: var(--loom-site-bg-soft); }
+.nom-card { overflow: hidden; border: 1px solid var(--loom-site-border); border-radius: 18px; background: var(--loom-site-bg-soft); transition: border-color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.nom-card:active { transform: scale(0.985); }
 .nom-card[data-selected='true'] { border-color: var(--loom-site-accent-strong); }
 .nom-card__choose { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .nom-card__choose:focus-visible { outline-offset: -4px; }

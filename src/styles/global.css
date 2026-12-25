@@ -101,9 +101,30 @@ html {
   background: var(--loom-site-bg);
   color: var(--loom-site-text);
   font-family: var(--loom-site-font-sans);
-  font-feature-settings: "palt" 1;
+  font-optical-sizing: auto;
+  text-autospace: normal;
+  text-spacing-trim: trim-start;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--loom-site-header-height) + 24px);
   scrollbar-width: none;
+}
+
+h1, h2, h3, h4 {
+  font-feature-settings: "palt" 1;
+  text-wrap: balance;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  letter-spacing: -0.015em;
+}
+
+pre, code, kbd, samp, input, textarea {
+  text-autospace: no-autospace;
+  text-spacing-trim: space-all;
 }
 
 html::-webkit-scrollbar,
@@ -197,13 +218,21 @@ img, svg { display: block; max-width: 100%; }
   background: var(--loom-site-surface-raised);
   font-size: 14px;
   font-weight: 620;
-  transition: 160ms ease;
-  transition-property: background, color, transform;
+  transition: background 180ms ease, color 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.button svg {
+  flex-shrink: 0;
+  transform: translateY(-0.5px);
 }
 
 .button:hover {
   background: var(--loom-site-surface-solid);
   transform: translateY(-1px);
+}
+
+.button:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .button--primary {
@@ -280,4 +309,55 @@ html[data-theme-transition]::view-transition-new(root) { z-index: 2; }
   }
   ::view-transition-old(root),
   ::view-transition-new(root) { animation: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .site-search::backdrop,
+  .am-sidebar,
+  .am-color-legend,
+  .am-brand,
+  .am-view-switch,
+  .am-journeys,
+  .am-search,
+  .am-sidebar-toggle,
+  .am-controls,
+  .am-status > span,
+  .story-header-leading > span,
+  .story-native-character,
+  .story-header-agent,
+  .story-flow__body,
+  .story-flow__composer,
+  .world-demo__glass,
+  .banner-cta--secondary,
+  .locale-menu,
+  .site-controls[data-scrolled='true'] .site-controls__right,
+  .site-controls[data-scrolled='true'] .menu-trigger {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .am-sidebar,
+  .am-color-legend,
+  .am-brand,
+  .am-view-switch,
+  .am-journeys,
+  .am-search,
+  .am-sidebar-toggle,
+  .am-controls,
+  .am-status > span,
+  .story-header-leading > span,
+  .story-native-character,
+  .story-header-agent,
+  .story-flow__body,
+  .story-flow__composer,
+  .locale-menu,
+  .site-controls[data-scrolled='true'] .site-controls__right,
+  .site-controls[data-scrolled='true'] .menu-trigger {
+    background: var(--loom-site-surface-solid) !important;
+  }
+  .world-demo__glass {
+    background: rgb(18 24 30 / 0.96) !important;
+  }
+  .banner-cta--secondary {
+    background: rgb(24 30 36 / 0.94) !important;
+  }
 }

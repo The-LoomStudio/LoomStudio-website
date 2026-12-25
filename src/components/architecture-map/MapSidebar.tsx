@@ -7,7 +7,7 @@ export function MapSidebar({ open, children }: { open: boolean; children: ReactN
   return <m.aside className="am-sidebar" id="architecture-sidebar" aria-label="架构说明" aria-hidden={!open} inert={!open}
     initial={false} animate={{ x: open ? 0 : 'calc(100% + 24px)', opacity: open ? 1 : 0, visibility: 'visible',
       transitionEnd: { visibility: open ? 'visible' : 'hidden' } }}
-    transition={{ duration: reducedMotion ? 0 : 0.24, ease: 'easeOut' }}>
+    transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 360, damping: 36, mass: 0.9 }}>
     {children}
   </m.aside>;
 }
