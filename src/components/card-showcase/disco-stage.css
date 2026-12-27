@@ -1,0 +1,691 @@
+/* ==========================================================================
+   DISCO ELYSIUM FLOATING BOOKMARK STAGE
+   - Full-bleed world + live WeatherBackdrop + top-hung floating bookmark
+   - Supports live reading themes (night / paper / tide) & inline custom card render
+   ========================================================================== */
+
+.disco-stage {
+  --bm-bg: rgba(17, 23, 27, 0.91);
+  --bm-text: #f2f4f5;
+  --bm-muted: #b8c4cc;
+  --bm-subtle: #7c8b96;
+  --bm-player: #e4cfa3;
+  --bm-agent: #9ec2df;
+  --bm-agent-skill: #c8dff2;
+  --bm-choice: #e48269;
+  --bm-choice-hover: #ffa58e;
+  --bm-card-bg: rgba(255, 255, 255, 0.055);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #12181c;
+  color: #f2f4f5;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.disco-stage[data-reading-theme='paper'] {
+  --bm-bg: rgba(244, 239, 230, 0.95);
+  --bm-text: #1c2227;
+  --bm-muted: #46525c;
+  --bm-subtle: #7a858e;
+  --bm-player: #8a5a18;
+  --bm-agent: #2c5b7c;
+  --bm-agent-skill: #1f4866;
+  --bm-choice: #b6482f;
+  --bm-choice-hover: #8f301b;
+  --bm-card-bg: rgba(28, 34, 39, 0.06);
+}
+
+.disco-stage[data-reading-theme='tide'] {
+  --bm-bg: rgba(14, 29, 36, 0.93);
+  --bm-text: #eaf4f6;
+  --bm-muted: #a6c4cc;
+  --bm-subtle: #6f949e;
+  --bm-player: #e6d5a8;
+  --bm-agent: #86d3d0;
+  --bm-agent-skill: #b2ebe8;
+  --bm-choice: #f09574;
+  --bm-choice-hover: #ffb499;
+  --bm-card-bg: rgba(134, 211, 208, 0.08);
+}
+
+.disco-stage__world {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.disco-stage__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 36% 42%;
+  filter: brightness(0.86) contrast(1.04);
+  border-radius: 0;
+  opacity: 1;
+  transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disco-stage[data-sky-active='true'] .disco-stage__bg,
+.disco-stage[data-sky-active='true'] .disco-stage__wipe {
+  opacity: 0;
+}
+
+.disco-stage__wipe {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 420ms ease;
+}
+
+.disco-stage__wipe-strip {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: 36% 42%;
+  filter: brightness(0.86) contrast(1.04);
+  clip-path: inset(0% var(--strip-r) 100% var(--strip-l));
+  transition: clip-path 380ms cubic-bezier(0.55, 0, 0.1, 1);
+  will-change: clip-path;
+}
+
+.disco-stage__wipe.is-active .disco-stage__wipe-strip {
+  clip-path: inset(0% var(--strip-r) 0% var(--strip-l));
+}
+
+/* Authentic The World procedural 3D sky + drifting clouds + rain (replaces illustration completely) */
+.disco-stage .story-weather {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.disco-stage .story-weather__tone,
+.disco-stage .story-weather__clouds,
+.disco-stage .story-weather__rain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.disco-stage .story-weather__clouds {
+  perspective: 400px;
+}
+
+.disco-stage .story-weather__tone {
+  transition: background 700ms ease;
+  background: transparent;
+}
+
+.disco-stage .story-weather[data-weather='clear'] .story-weather__tone {
+  background: linear-gradient(#537592, #91a9bb 55%, #cdd3d6);
+}
+
+.disco-stage .story-weather[data-weather='sunset'] .story-weather__tone {
+  background: linear-gradient(#2d3850, #7c5b5c 55%, #ca8975);
+}
+
+.disco-stage .story-weather[data-weather='rain'] .story-weather__tone {
+  background: linear-gradient(#202f42, #526579 60%, #859298);
+}
+
+.disco-stage .story-weather .sky-cloud-world {
+  position: absolute;
+  top: 38%;
+  left: 44%;
+  width: 512px;
+  height: 512px;
+  margin: -256px;
+  transform-style: preserve-3d;
+}
+
+.disco-stage .story-weather .sky-cloud-base {
+  position: absolute;
+  top: 256px;
+  left: 256px;
+  width: 20px;
+  height: 20px;
+  margin: -10px;
+  transform-style: preserve-3d;
+}
+
+.disco-stage .story-weather .sky-cloud-layer {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 256px;
+  height: 256px;
+  margin: -128px;
+  background: url('/images/cloud.png') center / contain no-repeat;
+}
+
+.disco-stage .story-weather__rain i {
+  position: absolute;
+  top: -10%;
+  width: 1px;
+  height: 7%;
+  background: linear-gradient(transparent, rgba(220, 234, 255, 0.62));
+  animation: discoRainFall linear infinite;
+}
+
+.disco-stage .story-weather[data-paused='true'] .story-weather__rain i {
+  animation-play-state: paused;
+}
+
+@keyframes discoRainFall {
+  to { transform: translate(-70px, 112vh); }
+}
+
+.disco-stage__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(14, 19, 23, 0.36) 0%, rgba(14, 19, 23, 0.04) 48%, rgba(14, 19, 23, 0.22) 100%),
+    linear-gradient(180deg, rgba(14, 19, 23, 0.48) 0%, transparent 22%, transparent 76%, rgba(14, 19, 23, 0.56) 100%);
+  transition: opacity 420ms ease;
+}
+
+.disco-stage[data-sky-active='true'] .disco-stage__scrim {
+  background:
+    linear-gradient(180deg, rgba(14, 19, 23, 0.34) 0%, transparent 22%, transparent 82%, rgba(14, 19, 23, 0.24) 100%);
+}
+
+.disco-stage__hud {
+  position: absolute;
+  top: 24px;
+  left: clamp(20px, 3.2vw, 44px);
+  z-index: 14;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+  max-width: calc(100% - clamp(420px, 38vw, 540px));
+  font-size: 12px;
+}
+
+.disco-stage__scene-title {
+  color: #ffffff;
+  font-weight: 500;
+  margin-right: 4px;
+}
+
+.disco-stage__hud-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.disco-stage__hud-btn {
+  background: none;
+  border: 0;
+  padding: 4px 0;
+  color: rgba(242, 244, 245, 0.66);
+  font: 450 12px/1.2 var(--loom-site-font-sans);
+  cursor: pointer;
+  transition: color 180ms ease;
+}
+
+.disco-stage__hud-btn:hover,
+.disco-stage__hud-btn.is-active {
+  color: #ffffff;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.disco-stage__trace {
+  position: absolute;
+  left: clamp(20px, 3.2vw, 44px);
+  bottom: 36px;
+  z-index: 14;
+  width: 280px;
+  padding: 18px 20px;
+  background: rgba(17, 23, 27, 0.88);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(0, 10px, 0);
+  transition: opacity 240ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disco-stage__trace.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+}
+
+.disco-stage__trace-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: rgba(242, 244, 245, 0.84);
+}
+
+.disco-stage__trace-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--loom-site-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.disco-stage__trace-bar {
+  height: 2px;
+  background: rgba(242, 244, 245, 0.16);
+}
+
+.disco-stage__trace-bar > i {
+  display: block;
+  height: 100%;
+  background: #f2f4f5;
+  transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Desktop Floating Bookmark: top-hung, space open below & to the right.
+   Keep transform: none so [data-journey-avatar] always reports its exact final on-screen rect! */
+.disco-bookmark {
+  position: absolute;
+  top: 0;
+  bottom: clamp(78px, 11vh, 128px);
+  right: clamp(28px, 4.8vw, 72px);
+  width: clamp(340px, 31vw, 430px);
+  z-index: 20;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+}
+
+.disco-bookmark::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bm-bg);
+  backdrop-filter: blur(14px);
+  box-shadow: -20px 24px 64px rgba(0, 0, 0, 0.45);
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 620ms cubic-bezier(0.22, 1, 0.36, 1) 80ms,
+    background-color 280ms ease;
+  will-change: clip-path;
+}
+
+.character-journey__scene[data-entered='true'] .disco-bookmark::before,
+.disco-stage[data-landed='true'] .disco-bookmark::before {
+  clip-path: inset(0 0 0% 0);
+}
+
+.disco-bookmark__tape,
+.disco-bookmark__controls {
+  opacity: 0;
+  transition: opacity 380ms ease 260ms;
+}
+
+.character-journey__scene[data-entered='true'] .disco-bookmark__tape,
+.character-journey__scene[data-entered='true'] .disco-bookmark__controls,
+.disco-stage[data-landed='true'] .disco-bookmark__tape,
+.disco-stage[data-landed='true'] .disco-bookmark__controls {
+  opacity: 1;
+}
+
+/* Frameless bare portrait overlapping the left edge of the bookmark */
+.disco-bookmark__portrait {
+  position: absolute;
+  top: 15%;
+  left: -84px;
+  width: 110px;
+  height: 142px;
+  object-fit: cover;
+  object-position: 50% 18%;
+  border-radius: 0;
+  z-index: 24;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.52);
+}
+
+.disco-bookmark__mobile-head {
+  display: none;
+}
+
+.disco-bookmark__tape {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 28px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 100%);
+  scrollbar-width: none;
+}
+
+.disco-bookmark__tape::-webkit-scrollbar {
+  display: none;
+}
+
+.disco-entry {
+  font-size: 14px;
+  line-height: 1.85;
+  color: var(--bm-muted);
+  animation: discoEntryIn 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes discoEntryIn {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.disco-entry.is-past {
+  opacity: 0.44;
+}
+
+.disco-entry--dialogue {
+  color: var(--bm-text);
+}
+
+.disco-entry--player {
+  color: var(--bm-player);
+}
+
+.disco-entry--agent {
+  font-size: 13px;
+  color: var(--bm-agent);
+}
+
+.disco-entry--card {
+  padding: 14px 16px;
+  background: var(--bm-card-bg);
+}
+
+.disco-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  color: var(--bm-text);
+}
+
+.disco-card__head span {
+  font-family: var(--loom-site-font-mono);
+  font-size: 11px;
+  color: var(--bm-subtle);
+}
+
+.disco-card__loc {
+  margin: 0 0 8px;
+  font-family: var(--loom-site-font-mono);
+  font-size: 11px;
+  color: var(--bm-subtle);
+}
+
+.disco-card__body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.72;
+  color: var(--bm-muted);
+}
+
+.disco-entry__speaker {
+  color: var(--bm-text);
+  font-weight: 600;
+  margin-right: 6px;
+}
+
+.disco-entry__skill {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--bm-agent-skill);
+}
+
+.disco-bookmark__controls {
+  padding: 14px 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.disco-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  pointer-events: none;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disco-choices.is-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.disco-choice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  background: none;
+  border: 0;
+  padding: 5px 0;
+  text-align: left;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--bm-choice);
+  cursor: pointer;
+  transition: color 160ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.disco-choice:hover {
+  color: var(--bm-choice-hover);
+  transform: translate3d(4px, 0, 0);
+}
+
+.disco-choice.is-chosen {
+  color: var(--bm-text);
+}
+
+.disco-choice__num {
+  font-family: var(--loom-site-font-mono);
+  font-size: 11.5px;
+  color: var(--bm-subtle);
+  flex-shrink: 0;
+}
+
+.disco-bookmark__foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  color: var(--bm-subtle);
+  padding-top: 2px;
+}
+
+.disco-bookmark__rewind {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  color: var(--bm-player);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.disco-bookmark__rewind:hover {
+  color: var(--bm-text);
+}
+
+/* ==========================================================================
+   MOBILE LAYOUT (<= 900px)
+   - Viewport-contained fixed game stage: dialogue scrolls internally, choices
+     stay pinned at the bottom, and the bare 0px portrait straddles the seam
+     between the upper scene and the dark narrative panel (echoing PC).
+   ========================================================================== */
+@media (max-width: 900px) {
+  .disco-stage {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .character-journey[data-reduced='true'] .disco-stage {
+    height: min(84svh, 740px);
+    min-height: 560px;
+  }
+
+  .disco-stage__world {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    flex: 0 0 38%;
+    min-height: 210px;
+    max-height: 280px;
+  }
+
+  .disco-stage__hud {
+    top: 0;
+    left: 0;
+    right: 0;
+    max-width: none;
+    padding: 12px 14px 16px;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 14px;
+    font-size: 11.5px;
+    background: linear-gradient(180deg, rgba(14, 19, 23, 0.72) 0%, transparent 100%);
+  }
+
+  .disco-stage__hud::-webkit-scrollbar {
+    display: none;
+  }
+
+  .disco-stage__scene-title,
+  .disco-stage__hud-group,
+  .disco-stage__hud-btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .disco-stage__trace {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    padding: 12px 14px;
+    gap: 9px;
+  }
+
+  .disco-bookmark {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    right: auto;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--bm-bg);
+    overflow: visible;
+  }
+
+  .disco-bookmark::before {
+    display: none;
+  }
+
+  .disco-bookmark__tape,
+  .disco-bookmark__controls {
+    opacity: 1 !important;
+  }
+
+  /* Bare 0px portrait straddling the seam between the scene and narrative panel */
+  .disco-bookmark__portrait {
+    display: block;
+    position: absolute;
+    top: -64px;
+    right: 18px;
+    left: auto;
+    width: 82px;
+    height: 110px;
+    z-index: 24;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.54);
+  }
+
+  .disco-bookmark__mobile-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 112px 6px 18px;
+    flex-shrink: 0;
+  }
+
+  .disco-bookmark__mobile-head > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .disco-bookmark__mobile-head strong {
+    font-size: 15px;
+    color: var(--bm-text);
+  }
+
+  .disco-bookmark__mobile-head span {
+    font-size: 11.5px;
+    color: var(--bm-subtle);
+  }
+
+  .disco-bookmark__tape {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 10px 18px 12px;
+    mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 8%, #000 100%);
+    gap: 13px;
+  }
+
+  .disco-entry {
+    font-size: 13.5px;
+    line-height: 1.78;
+  }
+
+  .disco-bookmark__controls {
+    flex-shrink: 0;
+    padding: 8px 18px 16px;
+    gap: 8px;
+  }
+
+  .disco-choices {
+    gap: 4px;
+  }
+
+  .disco-choice {
+    padding: 6px 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+  }
+
+  .disco-bookmark__foot {
+    display: none;
+  }
+}

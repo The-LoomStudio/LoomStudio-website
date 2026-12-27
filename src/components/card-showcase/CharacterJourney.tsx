@@ -1,95 +1,171 @@
-import type { DiaryImages } from '../story-demo/SummerPostcard'
 import type { SiteLocale } from '../../lib/i18n'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import type { DisplayImage } from '../../lib/site-images'
 import CardMasonry, { selectedCard } from './CardMasonry'
-import DeviceShowcase from '../DeviceShowcase'
+import DiscoStage from './DiscoStage'
 import './character-journey.css'
-import WeatherBackdrop, { type Weather } from '../story-demo/WeatherBackdrop'
 
-const range = (value: number, start: number, end: number) => Math.max(0, Math.min(1, (value - start) / (end - start)))
-
-export default function CharacterJourney({ images, diaryImages, background, locale = 'zh-CN' }: { images: Record<string, DisplayImage>; diaryImages: DiaryImages; background: DisplayImage; locale?: SiteLocale }) {
+export default function CharacterJourney({ images, locale = 'zh-CN' }: { images: Record<string, DisplayImage>; locale?: SiteLocale }) {
   const root = useRef<HTMLDivElement>(null)
   const track = useRef<HTMLDivElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const traveller = useRef<HTMLImageElement>(null)
-  const [weather, setWeather] = useState<Weather>('illustration')
-  const [backgroundReady, setBackgroundReady] = useState(false)
-  const [progress, setProgress] = useState(0)
+  const animRef = useRef<Animation | null>(null)
+
+  const [entered, setEntered] = useState(false)
+  const [flying, setFlying] = useState(false)
+  const [landed, setLanded] = useState(false)
   const reducedMotion = useReducedMotion()
   const avatar = images[selectedCard.src]
 
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return
-      setBackgroundReady(true)
-      observer.disconnect()
-    }, { rootMargin: '400px' })
-    observer.observe(stage.current!)
-    return () => observer.disconnect()
-  }, [])
+  const simpleMode = Boolean(reducedMotion)
 
+  // Threshold + hysteresis trigger: smooth deterministic transition instead of choppy scroll-scrubbing
   useEffect(() => {
-    if (reducedMotion) return
-    const element = root.current!
-    const sticky = stage.current!
+    if (simpleMode) {
+      setEntered(true)
+      setFlying(false)
+      setLanded(true)
+      return
+    }
+
     let frame = 0
-    const update = () => {
+    const check = () => {
       frame = 0
-      const bounds = track.current!.getBoundingClientRect()
-      const p = range(-bounds.top, 0, track.current!.offsetHeight - sticky.offsetHeight)
-      setProgress(p)
-      if (p <= 0 || p >= .14) return
-      const source = element.querySelector('[data-journey-source] .zoom-image__trigger')!
-      const target = element.querySelector('[data-journey-avatar]')!
-      const from = source.getBoundingClientRect()
-      const to = target.getBoundingClientRect()
-      const origin = sticky.getBoundingClientRect()
-      const t = range(p, 0, .14)
-      const ease = t * t * (3 - 2 * t)
-      Object.assign(traveller.current!.style, {
-        left: `${from.left - origin.left + (to.left - from.left) * ease}px`,
-        top: `${from.top - origin.top + (to.top - from.top) * ease}px`,
-        width: `${from.width + (to.width - from.width) * ease}px`,
-        height: `${from.height + (to.height - from.height) * ease}px`,
-        borderRadius: `${14 + 200 * ease}px`,
+      const el = track.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      // Trigger entrance once the track nears the top; only reset if scrolled cleanly back up
+      setEntered((prev) => {
+        if (!prev && rect.top <= vh * 0.14) return true
+        if (prev && rect.top > vh * 0.42) return false
+        return prev
       })
     }
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(update) }
-    const observer = new ResizeObserver(schedule)
-    observer.observe(sticky)
-    observer.observe(element.querySelector('.card-masonry')!)
-    observer.observe(element.querySelector('[data-journey-avatar]')!)
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(check)
+    }
+
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
-    update()
+    check()
     return () => {
-      observer.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
     }
-  }, [reducedMotion])
+  }, [simpleMode])
 
-  const demoProgress = reducedMotion ? 1 : range(progress, .16, .95)
-  const landed = progress >= .14 || Boolean(reducedMotion)
-  return <div ref={root} className="character-journey" data-reduced={reducedMotion || undefined}>
-    <div className="character-journey__gallery" inert={!reducedMotion && progress > 0} aria-hidden={!reducedMotion && progress > 0}
-        style={{ opacity: reducedMotion ? 1 : 1 - range(progress, 0, .12) }}>
-        <CardMasonry locale={locale} images={images} />
+  // Run a crisp, one-shot 680ms WAAPI flight from the gallery card straight onto [data-journey-avatar]
+  useEffect(() => {
+    if (simpleMode) return
+    animRef.current?.cancel()
+    animRef.current = null
+
+    if (!entered) {
+      setFlying(false)
+      setLanded(false)
+      return
+    }
+
+    const element = root.current
+    const sticky = stage.current
+    const flyer = traveller.current
+    const source = element?.querySelector('[data-journey-source] .zoom-image__trigger')
+    const target = element?.querySelector('[data-journey-avatar]')
+
+    if (!sticky || !flyer || !source || !target) {
+      setFlying(false)
+      setLanded(true)
+      return
+    }
+
+    const from = source.getBoundingClientRect()
+    const to = target.getBoundingClientRect()
+    const origin = sticky.getBoundingClientRect()
+
+    // If source is already scrolled far off-screen, snap cleanly without awkward jump
+    if (from.bottom < -120 || from.top > window.innerHeight + 120) {
+      setFlying(false)
+      setLanded(true)
+      return
+    }
+
+    setFlying(true)
+    setLanded(false)
+
+    const anim = flyer.animate(
+      [
+        {
+          left: `${from.left - origin.left}px`,
+          top: `${from.top - origin.top}px`,
+          width: `${from.width}px`,
+          height: `${from.height}px`,
+          opacity: 1,
+        },
+        {
+          left: `${to.left - origin.left}px`,
+          top: `${to.top - origin.top}px`,
+          width: `${to.width}px`,
+          height: `${to.height}px`,
+          opacity: 1,
+        },
+      ],
+      {
+        duration: 680,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'forwards',
+      }
+    )
+
+    animRef.current = anim
+    anim.onfinish = () => {
+      setFlying(false)
+      setLanded(true)
+    }
+
+    return () => {
+      anim.cancel()
+    }
+  }, [entered, simpleMode])
+
+  const effectiveLanded = simpleMode || landed
+
+  return (
+    <div ref={root} className="character-journey" data-reduced={simpleMode || undefined} data-entered={entered ? 'true' : 'false'}>
+      <div
+        className="character-journey__gallery"
+        inert={!simpleMode && entered}
+        aria-hidden={!simpleMode && entered}
+      >
+        <CardMasonry locale={locale} images={images} traveling={!simpleMode && (flying || landed)} />
       </div>
-    <div ref={track} className="character-journey__track">
-    <div ref={stage} className="character-journey__stage">
-      <div className="character-journey__scene" aria-hidden={!landed} inert={!landed} data-landed={landed}
-        style={{ opacity: reducedMotion ? 1 : range(progress, .025, .14), '--journey-background': backgroundReady ? `url("${background.src}")` : undefined } as CSSProperties}>
-        <WeatherBackdrop weather={weather} />
-        <DeviceShowcase diaryImages={diaryImages} locale={locale} progress={demoProgress} avatar={avatar} weather={weather} onWeatherChange={setWeather} />
+
+      <div ref={track} className="character-journey__track">
+        <div ref={stage} className="character-journey__stage">
+          <div
+            className="character-journey__scene"
+            aria-hidden={!effectiveLanded}
+            inert={!effectiveLanded}
+            data-entered={entered ? 'true' : 'false'}
+            data-landed={effectiveLanded ? 'true' : 'false'}
+          >
+            <DiscoStage locale={locale} avatar={avatar} landed={effectiveLanded} reducedMotion={Boolean(reducedMotion)} />
+          </div>
+
+          <img
+            ref={traveller}
+            className="character-journey__traveller"
+            src={avatar.src}
+            alt=""
+            aria-hidden="true"
+            style={{ visibility: !simpleMode && flying ? 'visible' : 'hidden' }}
+          />
+        </div>
       </div>
-      <img ref={traveller} className="character-journey__traveller" src={avatar.src} alt="" aria-hidden="true"
-        style={{ visibility: !reducedMotion && progress > 0 && progress < .14 ? 'visible' : 'hidden' }} />
     </div>
-    </div>
-  </div>
+  )
 }

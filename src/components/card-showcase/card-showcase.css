@@ -1,18 +1,188 @@
+/* ==========================================================================
+   DE-GRIDIFIED SPATIAL CHARACTER GALLERY ("有整有散" + Front/Back Parallax)
+   - Desktop: 5 curated asymmetric clusters floating across oversized ghost
+     spatial typography with independent front / mid / back scroll parallax.
+   - Zero overlap collisions, zero hover zoom, 0px hard-cropped prints.
+   - Mobile / Touch: Clean 2-column editorial rhythm with zero parallax jitter.
+   ========================================================================== */
 .card-masonry {
-  --masonry-columns: 4;
-  --masonry-gap: clamp(10px, 1.2vw, 20px);
-  display: grid;
-  grid-template-columns: repeat(var(--masonry-columns), minmax(0, 1fr));
-  gap: var(--masonry-gap);
-  align-items: start;
-  width: min(1440px, 96%);
-  margin: auto;
-  padding: 36px 0 80px;
+  width: min(1400px, calc(100% - 72px));
+  margin: 0 auto;
+  padding: 56px 0 112px;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(88px, 12vh, 156px);
 }
-.card-masonry__column { display: flex; flex-direction: column; gap: var(--masonry-gap); min-width: 0; }
-.card-masonry__card { display: block; width: 100%; margin: 0; overflow: hidden; border-radius: 14px; }
-.card-masonry__card .zoom-image__trigger img { display: block; width: 100%; height: auto; }
-@media (max-width: 680px) {
-  .card-masonry { --masonry-columns: 3; width: 100%; padding-top: 24px; }
-  .card-masonry__card { border-radius: 8px; }
+
+.card-cluster {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(14px, 1.5vw, 22px);
+  align-items: start;
+}
+
+/* Giant bleeding background spatial mark so prints float in front of space */
+.card-cluster__backdrop {
+  position: absolute;
+  top: 50%;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--loom-site-font-display);
+  font-size: clamp(96px, 14vw, 210px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--loom-site-text) 5%, transparent);
+  transform: translate3d(0, calc(-50% + var(--card-parallax-y, 0px)), 0);
+  will-change: transform;
+}
+
+.card-cluster__backdrop--left {
+  left: -4vw;
+}
+
+.card-cluster__backdrop--right {
+  right: -4vw;
+}
+
+.card-masonry__item {
+  position: relative;
+  min-width: 0;
+  transform: translate3d(0, var(--card-parallax-y, 0px), 0);
+  transition: opacity 280ms ease;
+  will-change: transform;
+}
+
+.card-plane--back {
+  z-index: 1;
+}
+
+.card-plane--mid {
+  z-index: 2;
+}
+
+.card-plane--front {
+  z-index: 3;
+}
+
+.card-masonry__item[data-traveling='true'] {
+  opacity: 0;
+}
+
+.card-masonry__card {
+  display: block;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.card-plane--front .card-masonry__card {
+  box-shadow: 0 28px 64px rgba(0, 0, 0, 0.42);
+}
+
+.card-plane--mid .card-masonry__card {
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28);
+}
+
+.card-plane--back .card-masonry__card {
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+}
+
+.card-masonry__card .zoom-image__trigger,
+.card-masonry__card .zoom-image__trigger img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+}
+
+/* Cluster 1: Dense left-anchored editorial block ("整") */
+.card-cluster--dense-left .card-slot--a { grid-column: 1 / 5; grid-row: 1 / 3; }
+.card-cluster--dense-left .card-slot--b { grid-column: 5 / 10; grid-row: 1; }
+.card-cluster--dense-left .card-slot--c { grid-column: 5 / 8; grid-row: 2; }
+.card-cluster--dense-left .card-slot--d { grid-column: 8 / 10; grid-row: 2; }
+.card-cluster--dense-left .card-slot--e { grid-column: 10 / 13; grid-row: 1 / 3; margin-top: 32px; }
+
+/* Cluster 2: Airy right-leaning scatter ("散") */
+.card-cluster--scatter-right .card-slot--a { grid-column: 2 / 5; margin-top: 44px; }
+.card-cluster--scatter-right .card-slot--b { grid-column: 6 / 12; }
+.card-cluster--scatter-right .card-slot--c { grid-column: 1 / 4; margin-top: 16px; }
+.card-cluster--scatter-right .card-slot--d { grid-column: 8 / 11; margin-top: 12px; }
+
+/* Cluster 3: Compact editorial band ("整") */
+.card-cluster--editorial-band .card-slot--a { grid-column: 1 / 3; margin-top: 24px; }
+.card-cluster--editorial-band .card-slot--b { grid-column: 3 / 6; }
+.card-cluster--editorial-band .card-slot--c { grid-column: 6 / 11; margin-top: 28px; }
+.card-cluster--editorial-band .card-slot--d { grid-column: 11 / 13; margin-top: 8px; }
+.card-cluster--editorial-band .card-slot--e { grid-column: 2 / 5; margin-top: 12px; }
+.card-cluster--editorial-band .card-slot--f { grid-column: 6 / 11; margin-top: 12px; }
+
+/* Cluster 4: Left-leaning airy scatter ("散") */
+.card-cluster--scatter-left .card-slot--a { grid-column: 1 / 4; }
+.card-cluster--scatter-left .card-slot--b { grid-column: 4 / 6; margin-top: 48px; }
+.card-cluster--scatter-left .card-slot--c { grid-column: 7 / 12; margin-top: 16px; }
+.card-cluster--scatter-left .card-slot--d { grid-column: 3 / 6; margin-top: 16px; }
+.card-cluster--scatter-left .card-slot--e { grid-column: 9 / 12; margin-top: 12px; }
+
+/* Cluster 5: Quiet focus leading into Nom (selectedCard) at the morph exit */
+.card-cluster--exit-focus .card-slot--a { grid-column: 1 / 3; margin-top: 28px; }
+.card-cluster--exit-focus .card-slot--b { grid-column: 3 / 8; }
+.card-cluster--exit-focus .card-slot--c { grid-column: 10 / 13; margin-top: 40px; }
+.card-cluster--exit-focus .card-slot--d { grid-column: 2 / 5; margin-top: 16px; }
+.card-cluster--exit-focus .card-slot--nom {
+  grid-column: 6 / 10;
+  margin-top: 16px;
+  z-index: 4;
+}
+
+@media (max-width: 900px) {
+  .card-masonry {
+    width: calc(100% - 32px);
+    padding: 24px 0 40px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
+    gap: 10px;
+    align-items: start;
+  }
+
+  .card-cluster {
+    display: contents;
+  }
+
+  .card-cluster__backdrop {
+    display: none;
+  }
+
+  .card-cluster .card-masonry__item {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    margin-top: 0 !important;
+  }
+
+  .card-cluster--dense-left .card-slot--b,
+  .card-cluster--scatter-right .card-slot--b,
+  .card-cluster--editorial-band .card-slot--c,
+  .card-cluster--editorial-band .card-slot--f,
+  .card-cluster--scatter-left .card-slot--c,
+  .card-cluster--exit-focus .card-slot--b {
+    grid-column: 1 / -1 !important;
+  }
+
+  .card-cluster--exit-focus .card-slot--nom {
+    grid-column: 1 / -1 !important;
+    width: 68%;
+    margin: 16px auto 0 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-masonry__item,
+  .card-cluster__backdrop {
+    transform: none !important;
+  }
 }

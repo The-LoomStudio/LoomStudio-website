@@ -3,6 +3,22 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import siteSearch from './src/integrations/site-search.ts';
 
+const astroCmd = process.argv.find((arg) => arg === 'build' || arg === 'check' || arg === 'preview') ?? 'dev';
+
+const astroStyleHmrSync = {
+  name: 'astro-style-hmr-sync',
+  apply: 'serve',
+  handleHotUpdate({ file, server }) {
+    if (!file.endsWith('.astro')) return;
+    const prefix = `${file}?astro&type=style`;
+    for (const [id, mod] of server.moduleGraph.idToModuleMap) {
+      if (id.startsWith(prefix)) {
+        server.moduleGraph.invalidateModule(mod);
+      }
+    }
+  },
+};
+
 export default defineConfig({
   site: 'https://loomstudio.pages.dev',
   output: 'static',
@@ -21,7 +37,8 @@ export default defineConfig({
     siteSearch(),
   ],
   vite: {
-    // Check/build use production JSX; keep their optimizer cache away from the live dev server.
-    cacheDir: `node_modules/.vite-${process.env.NODE_ENV === 'production' ? 'production' : 'development'}`,
+    // Keep dev / check / build / preview Vite caches isolated so concurrent runs never corrupt dev HMR.
+    cacheDir: `node_modules/.vite-${astroCmd}`,
+    plugins: [astroStyleHmrSync],
   },
 });

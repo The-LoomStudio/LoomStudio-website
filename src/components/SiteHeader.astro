@@ -375,12 +375,81 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
 
   const controlsHeader = document.querySelector<HTMLElement>('.site-controls');
   if (controlsHeader) {
-    const syncHeaderScroll = () => {
-      if (window.scrollY > 24) controlsHeader.setAttribute('data-scrolled', 'true');
-      else controlsHeader.removeAttribute('data-scrolled');
+    let lastY = window.scrollY;
+    let ticking = false;
+    let hoverRevealed = false;
+    let hideTimer = 0;
+
+    const isLocaleOpen = () => (localeMenu ? !localeMenu.hidden : false);
+    const isFocusInside = () => controlsHeader.contains(document.activeElement);
+
+    const showHeader = () => {
+      window.clearTimeout(hideTimer);
+      controlsHeader.removeAttribute('data-hidden');
     };
-    window.addEventListener('scroll', syncHeaderScroll, { passive: true });
-    syncHeaderScroll();
+
+    const scheduleHideIfScrolled = () => {
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => {
+        if (!hoverRevealed && window.scrollY > 56 && !isLocaleOpen() && !isFocusInside()) {
+          controlsHeader.setAttribute('data-hidden', 'true');
+        }
+      }, 280);
+    };
+
+    const updateHeader = () => {
+      ticking = false;
+      const y = window.scrollY;
+
+      if (y > 24) controlsHeader.setAttribute('data-scrolled', 'true');
+      else controlsHeader.removeAttribute('data-scrolled');
+
+      if (y <= 56 || isLocaleOpen() || hoverRevealed || isFocusInside()) {
+        showHeader();
+      } else if (y > lastY + 8) {
+        controlsHeader.setAttribute('data-hidden', 'true');
+      } else if (y < lastY - 8) {
+        showHeader();
+      }
+
+      lastY = y;
+    };
+
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(updateHeader);
+      }
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      const inTopCorners =
+        event.clientY <= 84 &&
+        (event.clientX <= 220 || event.clientX >= window.innerWidth - 260);
+      const inNavHover =
+        hoverRevealed &&
+        event.clientY <= 240 &&
+        (event.clientX <= 220 || event.clientX >= window.innerWidth - 280);
+
+      if (inTopCorners || inNavHover) {
+        if (!hoverRevealed) {
+          hoverRevealed = true;
+          showHeader();
+        }
+      } else if (hoverRevealed) {
+        hoverRevealed = false;
+        scheduleHideIfScrolled();
+      }
+    };
+
+    controlsHeader.addEventListener('focusin', showHeader);
+    controlsHeader.addEventListener('focusout', () => {
+      if (!isFocusInside() && !hoverRevealed) scheduleHideIfScrolled();
+    });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    updateHeader();
   }
 
   reduceMotion.addEventListener('change', () => {
@@ -390,36 +459,43 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
 </script>
 
 <style is:global>
+  .site-controls::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: 112px;
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--loom-site-bg) 92%, transparent) 0%,
+      color-mix(in srgb, var(--loom-site-bg) 62%, transparent) 44%,
+      transparent 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-controls[data-scrolled='true']::before {
+    opacity: 1;
+  }
+  .site-controls[data-hidden='true'] {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  .site-controls[data-hidden='true'] * {
+    pointer-events: none !important;
+  }
   .site-controls__right {
     position: absolute;
     top: 10px;
-    right: 10px;
+    right: 12px;
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 2px;
-    border: 1px solid transparent;
-    border-radius: 999px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
     background: transparent;
     pointer-events: auto;
-    transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
-  }
-  .site-controls[data-scrolled='true'] .site-controls__right,
-  .site-controls[data-scrolled='true'] .menu-trigger {
-    background: color-mix(in srgb, var(--loom-site-surface) 74%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-    border-color: var(--loom-site-border);
-    box-shadow: 0 4px 18px rgb(8 14 20 / 0.14);
-  }
-  html[data-theme='dark'] .site-controls[data-scrolled='true'] .site-controls__right,
-  html[data-theme='dark'] .site-controls[data-scrolled='true'] .menu-trigger {
-    background: color-mix(in srgb, var(--loom-site-surface) 80%, #ffffff 6%);
-    border-color: rgba(255, 255, 255, 0.11);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 6px 22px rgba(0, 0, 0, 0.34);
-  }
-  .site-controls[data-scrolled='true'] .menu-trigger {
-    border-radius: 999px;
   }
   .locale-dropdown {
     position: relative;
@@ -435,12 +511,11 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     right: 0;
     margin-top: 8px;
     padding: 6px;
-    border-radius: 12px;
-    background: color-mix(in srgb, var(--loom-site-surface) 84%, transparent);
+    border-radius: 0;
+    background: color-mix(in srgb, var(--loom-site-surface) 94%, transparent);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
-    border: 1px solid var(--loom-site-border-strong);
-    box-shadow: 0 8px 24px rgb(8 14 20 / 0.2);
+    box-shadow: 0 14px 36px rgb(0 0 0 / 0.36);
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -449,9 +524,8 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   }
   .locale-menu[hidden] { display: none; }
   html[data-theme='dark'] .locale-menu {
-    background: color-mix(in srgb, var(--loom-site-surface) 84%, #ffffff 6%);
-    border-color: rgba(255, 255, 255, 0.12);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 10px 28px rgb(0 0 0 / 0.48);
+    background: color-mix(in srgb, var(--loom-site-surface) 92%, #ffffff 4%);
+    box-shadow: 0 14px 38px rgb(0 0 0 / 0.52);
   }
   .locale-menu__item {
     display: block;
@@ -459,7 +533,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     font-size: 13px;
     color: var(--loom-site-text);
     text-decoration: none;
-    border-radius: 6px;
+    border-radius: 0;
     white-space: nowrap;
     text-align: left;
     transition: background 150ms ease;
@@ -502,6 +576,10 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     inset: 0 0 auto;
     height: var(--loom-site-header-height);
     pointer-events: none;
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+    will-change: transform, opacity;
   }
   .site-icon {
     display: grid;
@@ -510,7 +588,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     width: 44px;
     height: 44px;
     border: 0;
-    border-radius: 4px;
+    border-radius: 0;
     padding: 0;
     color: inherit;
     background: transparent;
@@ -519,7 +597,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   }
   .site-icon:hover { color: var(--loom-site-accent-strong); background: var(--loom-site-accent-soft); }
   .site-icon:disabled { opacity: .25; cursor: default; background: transparent; }
-  .menu-trigger { position: absolute; top: 10px; left: 10px; border: 1px solid transparent; color: var(--loom-site-text); transition: background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease, border-radius 220ms ease; }
+  .menu-trigger { position: absolute; top: 10px; left: 10px; border: 0; color: var(--loom-site-text); }
   .theme-toggle { position: relative; color: var(--loom-site-text); }
   .menu-trigger:hover, .menu-close:hover { background: transparent; }
   .menu-trigger__line {

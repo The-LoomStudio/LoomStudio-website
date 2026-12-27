@@ -1,72 +1,68 @@
 import { useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import type { SiteLocale } from '../../lib/i18n'
-import type { DisplayImage } from '../../lib/site-images'
-import type { NomExpression } from '../nom-guide/NomGuide'
-import StoryWorkspace from '../story-workspace/StoryWorkspace'
-import PromptComposition from '../prompt-composition/PromptComposition'
+import BackstageAgentStage from './BackstageAgentStage'
+import PromptBuilderStage from './PromptBuilderStage'
 import './studio-stage-journey.css'
 
 const stageCopy: Record<SiteLocale, {
   regionLabel: string
   navLabel: string
-  scene1Num: string
+  scene1Kicker: string
   scene1Label: string
-  scene2Num: string
+  scene2Kicker: string
   scene2Label: string
-  prevLabel: string
-  nextLabel: string
+  pullLeft: string
+  pullRight: string
 }> = {
   'zh-CN': {
     regionLabel: 'Loom Studio 核心工作台横移展厅',
     navLabel: '切换展示模块',
-    scene1Num: '01',
+    scene1Kicker: '01 / BACKSTAGE AGENTS',
     scene1Label: '幕后 Agent 工作区',
-    scene2Num: '02',
+    scene2Kicker: '02 / PROMPT BUILDER',
     scene2Label: '提示词装配与 Trace',
-    prevLabel: '切换到上一屏：幕后 Agent 工作区',
-    nextLabel: '切换到下一屏：提示词装配与 Trace',
+    pullLeft: '← 拉开',
+    pullRight: '拉开 →',
   },
   en: {
     regionLabel: 'Loom Studio Core Workbench Showcase',
     navLabel: 'Switch showcase panel',
-    scene1Num: '01',
+    scene1Kicker: '01 / BACKSTAGE AGENTS',
     scene1Label: 'Off-Stage Agent Workspace',
-    scene2Num: '02',
+    scene2Kicker: '02 / PROMPT BUILDER',
     scene2Label: 'Prompt Assembly & Trace',
-    prevLabel: 'Previous: Off-Stage Agent Workspace',
-    nextLabel: 'Next: Prompt Assembly & Trace',
+    pullLeft: '← Pull',
+    pullRight: 'Pull →',
   },
   ja: {
     regionLabel: 'Loom Studio コアワークベンチ展示',
     navLabel: '展示パネル切り替え',
-    scene1Num: '01',
+    scene1Kicker: '01 / BACKSTAGE AGENTS',
     scene1Label: '裏方 Agent ワークスペース',
-    scene2Num: '02',
+    scene2Kicker: '02 / PROMPT BUILDER',
     scene2Label: 'プロンプト構築と Trace',
-    prevLabel: '前へ：裏方 Agent ワークスペース',
-    nextLabel: '次へ：プロンプト構築と Trace',
+    pullLeft: '← 開く',
+    pullRight: '開く →',
   },
   ko: {
     regionLabel: 'Loom Studio 핵심 워크벤치 쇼케이스',
     navLabel: '쇼케이스 패널 전환',
-    scene1Num: '01',
+    scene1Kicker: '01 / BACKSTAGE AGENTS',
     scene1Label: '무대 뒤 Agent 워크스페이스',
-    scene2Num: '02',
+    scene2Kicker: '02 / PROMPT BUILDER',
     scene2Label: '프롬프트 조립과 Trace',
-    prevLabel: '이전: 무대 뒤 Agent 워크스페이스',
-    nextLabel: '다음: 프롬프트 조립과 Trace',
+    pullLeft: '← 열기',
+    pullRight: '열기 →',
   },
 }
 
 interface Props {
-  expressions: Record<NomExpression, DisplayImage>
   portrait: string
   locale?: SiteLocale
 }
 
-export default function StudioStageJourney({ expressions, portrait, locale = 'zh-CN' }: Props) {
+export default function StudioStageJourney({ portrait, locale = 'zh-CN' }: Props) {
   const copy = stageCopy[locale]
   const rootRef = useRef<HTMLElement>(null)
   const wheelLockRef = useRef(0)
@@ -80,20 +76,18 @@ export default function StudioStageJourney({ expressions, portrait, locale = 'zh
     if (!node) return
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.15 },
+      { threshold: 0.18 },
     )
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
 
   const handleWheel = (event: React.WheelEvent<HTMLDivElement>) => {
-    // Only respond to intentional horizontal trackpad/wheel gestures; never hijack vertical scrolling.
     if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.25 || Math.abs(event.deltaX) < 18) return
     const now = Date.now()
     if (now - wheelLockRef.current < 420) return
     wheelLockRef.current = now
-    if (event.deltaX > 0) setActiveIndex(1)
-    else setActiveIndex(0)
+    setActiveIndex(event.deltaX > 0 ? 1 : 0)
   }
 
   const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
@@ -116,54 +110,46 @@ export default function StudioStageJourney({ expressions, portrait, locale = 'zh
   return (
     <section
       ref={rootRef}
+      id="studio-stage"
       className="studio-stage"
+      data-stage={activeIndex}
       data-reduced={reduced ? 'true' : undefined}
       aria-label={copy.regionLabel}
     >
-      <div className="studio-stage__bar">
-        <nav className="studio-stage__tabs" aria-label={copy.navLabel}>
-          <button
-            type="button"
-            className="studio-stage__tab"
-            aria-pressed={activeIndex === 0}
-            onClick={() => setActiveIndex(0)}
-          >
-            <span className="studio-stage__num">{copy.scene1Num}</span>
-            <span>{copy.scene1Label}</span>
-          </button>
+      {/* Push-Pull Accordion Header */}
+      <nav className="studio-pushpull" role="tablist" aria-label={copy.navLabel}>
+        <button
+          type="button"
+          role="tab"
+          className="studio-pushpull__tab"
+          data-index="0"
+          aria-selected={activeIndex === 0}
+          onClick={() => setActiveIndex(0)}
+        >
+          <span className="studio-pushpull__kicker">{copy.scene1Kicker}</span>
+          <span className="studio-pushpull__row">
+            <span className="studio-pushpull__title">{copy.scene1Label}</span>
+            <span className="studio-pushpull__pull" aria-hidden="true">{copy.pullLeft}</span>
+          </span>
+          <span className="studio-pushpull__rail" aria-hidden="true" />
+        </button>
 
-          <button
-            type="button"
-            className="studio-stage__tab"
-            aria-pressed={activeIndex === 1}
-            onClick={() => setActiveIndex(1)}
-          >
-            <span className="studio-stage__num">{copy.scene2Num}</span>
-            <span>{copy.scene2Label}</span>
-          </button>
-        </nav>
-
-        <div className="studio-stage__arrows">
-          <button
-            type="button"
-            className="studio-stage__arrow"
-            aria-label={copy.prevLabel}
-            disabled={activeIndex === 0}
-            onClick={() => setActiveIndex(0)}
-          >
-            <ChevronLeft size={16} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="studio-stage__arrow"
-            aria-label={copy.nextLabel}
-            disabled={activeIndex === 1}
-            onClick={() => setActiveIndex(1)}
-          >
-            <ChevronRight size={16} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+        <button
+          type="button"
+          role="tab"
+          className="studio-pushpull__tab"
+          data-index="1"
+          aria-selected={activeIndex === 1}
+          onClick={() => setActiveIndex(1)}
+        >
+          <span className="studio-pushpull__kicker">{copy.scene2Kicker}</span>
+          <span className="studio-pushpull__row">
+            <span className="studio-pushpull__title">{copy.scene2Label}</span>
+            <span className="studio-pushpull__pull" aria-hidden="true">{copy.pullRight}</span>
+          </span>
+          <span className="studio-pushpull__rail" aria-hidden="true" />
+        </button>
+      </nav>
 
       <div
         className="studio-stage__viewport"
@@ -173,21 +159,11 @@ export default function StudioStageJourney({ expressions, portrait, locale = 'zh
       >
         <div className="studio-stage__rail" data-index={activeIndex}>
           <div className="studio-stage__panel" aria-hidden={activeIndex !== 0}>
-            <StoryWorkspace
-              locale={locale}
-              expressions={expressions}
-              embedded
-              active={inView && activeIndex === 0}
-            />
+            <BackstageAgentStage locale={locale} active={inView && activeIndex === 0} />
           </div>
 
           <div className="studio-stage__panel" aria-hidden={activeIndex !== 1}>
-            <PromptComposition
-              locale={locale}
-              portrait={portrait}
-              embedded
-              active={inView && activeIndex === 1}
-            />
+            <PromptBuilderStage portrait={portrait} locale={locale} active={inView && activeIndex === 1} />
           </div>
         </div>
       </div>

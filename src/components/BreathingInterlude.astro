@@ -1,0 +1,139 @@
+---
+import type { DisplayImage } from '../lib/site-images';
+
+interface Props {
+  label: string;
+  num: string;
+  image: DisplayImage;
+  align?: 'center' | 'left' | 'right';
+  alt?: string;
+}
+
+const { label, num, image, align = 'center', alt = '' } = Astro.props;
+---
+
+<section class="breath-interlude" data-align={align} data-breath-interlude aria-label={label}>
+  <figure class="breath-interlude__frame">
+    <div class="breath-interlude__plate">
+      <img
+        src={image.src}
+        srcset={image.srcSet}
+        sizes="(max-width: 640px) 72vw, 340px"
+        width={image.width}
+        height={image.height}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <figcaption class="breath-interlude__meta">
+      <span class="breath-interlude__label">{label}</span>
+      <span class="breath-interlude__num">{num}</span>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .breath-interlude {
+    --breath-open: 0.15;
+    --breath-shift: 0px;
+    position: relative;
+    min-height: clamp(540px, 82vh, 860px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(80px, 12vh, 140px) clamp(24px, 7vw, 120px);
+    background: var(--loom-site-bg);
+    overflow: clip;
+  }
+
+  .breath-interlude[data-align='left'] {
+    justify-content: flex-start;
+  }
+
+  .breath-interlude[data-align='right'] {
+    justify-content: flex-end;
+  }
+
+  .breath-interlude__frame {
+    margin: 0;
+    width: clamp(220px, 23vw, 330px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transform: translate3d(0, var(--breath-shift), 0);
+    will-change: transform;
+  }
+
+  .breath-interlude[data-align='left'] .breath-interlude__frame {
+    margin-left: clamp(0px, 9vw, 140px);
+  }
+
+  .breath-interlude[data-align='right'] .breath-interlude__frame {
+    margin-right: clamp(0px, 9vw, 140px);
+  }
+
+  .breath-interlude__plate {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--loom-site-bg-soft);
+    clip-path: inset(
+      calc((1 - var(--breath-open)) * 22%)
+      0
+      calc((1 - var(--breath-open)) * 22%)
+      0
+    );
+    will-change: clip-path;
+  }
+
+  .breath-interlude__plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+    transform: scale(calc(1.12 - var(--breath-open) * 0.10));
+    opacity: calc(0.35 + var(--breath-open) * 0.65);
+    will-change: transform, opacity;
+  }
+
+  .breath-interlude__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--loom-site-text-subtle);
+    opacity: calc(var(--breath-open) * 0.72);
+    transform: translate3d(0, calc((1 - var(--breath-open)) * 8px), 0);
+  }
+
+  @media (max-width: 760px) {
+    .breath-interlude,
+    .breath-interlude[data-align='left'],
+    .breath-interlude[data-align='right'] {
+      min-height: 54vh;
+      justify-content: center;
+      padding: 56px 20px;
+    }
+
+    .breath-interlude[data-align='left'] .breath-interlude__frame,
+    .breath-interlude[data-align='right'] .breath-interlude__frame {
+      margin: 0;
+    }
+
+    .breath-interlude__frame {
+      width: min(260px, 72vw);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .breath-interlude {
+      --breath-open: 1 !important;
+      --breath-shift: 0px !important;
+    }
+  }
+</style>

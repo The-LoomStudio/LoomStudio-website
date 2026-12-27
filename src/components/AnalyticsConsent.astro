@@ -52,20 +52,37 @@ const copy = {
   .analytics-consent { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: max(16px, env(safe-area-inset-right)); z-index: 300; display: flex; flex-direction: column; align-items: flex-end; max-width: calc(100vw - 32px); }
   .analytics-consent [hidden], .analytics-consent[hidden] { display: none; }
   /* Text-only presentation remains usable while the shared Nom island loads. */
-  .analytics-consent > .analytics-consent__panel { width: min(340px, calc(100vw - 32px)); margin-bottom: 10px; padding: 14px; border-radius: 22px; background: var(--loom-site-note-paper); color: var(--loom-site-note-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 32px rgb(8 12 16 / .18); }
-  :global(html[data-theme='dark']) .analytics-consent > .analytics-consent__panel { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 12px 36px rgba(0, 0, 0, 0.44); }
+  .analytics-consent > .analytics-consent__panel { width: min(340px, calc(100vw - 32px)); margin-bottom: 10px; padding: 18px; border-radius: 0; background: var(--loom-site-surface); color: var(--loom-site-text); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42); }
   .analytics-consent__panel[hidden] { display: none; }
   .analytics-consent__panel { max-height: calc(100dvh - 100px); overflow-y: auto; }
-  .analytics-consent__bubble { min-width: 0; font: 500 13px/1.7 var(--loom-site-note-body); }
-  h2 { margin: 0 0 10px; font: 600 17px/1.5 var(--loom-site-note-body); }
-  p { margin: 0 0 12px; }
-  a { color: inherit; text-underline-offset: 3px; }
+  .analytics-consent__bubble { min-width: 0; font: 400 13px/1.75 var(--loom-site-font-sans); }
+  h2 { margin: 0 0 10px; font: 560 16px/1.45 var(--loom-site-font-display); }
+  p { margin: 0 0 12px; color: var(--loom-site-text-muted); }
+  a { color: var(--loom-site-text); text-underline-offset: 3px; }
   button { cursor: pointer; font: inherit; }
   .analytics-consent__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .analytics-consent__actions button { flex: 1; padding: 9px 12px; border: 1px solid currentColor; border-radius: 8px; color: inherit; background: transparent; transition: background-color 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
-  .analytics-consent__actions button:hover { background: rgb(0 0 0 / .06); }
-  .analytics-consent__actions button:active { transform: scale(0.98); }
-  .analytics-consent__close { display: block; margin: 12px 0 0 auto; padding: 4px 8px; border: 0; background: transparent; color: inherit; text-decoration: underline; }
-  .analytics-consent__settings { padding: 8px 12px; border: 1px solid var(--loom-site-border-strong); border-radius: 999px; background: var(--loom-site-bg); color: var(--loom-site-text); font-size: 12px; }
+  .analytics-consent__actions button { flex: 1; padding: 9px 12px; border: 0; border-radius: 0; color: var(--loom-site-text); background: var(--loom-site-bg-soft); transition: background-color 160ms ease, opacity 160ms ease; }
+  .analytics-consent__actions button[data-consent-choice='granted'] { background: var(--loom-site-accent-strong); color: var(--loom-site-bg); font-weight: 600; }
+  .analytics-consent__actions button:hover { opacity: 0.88; }
+  .analytics-consent__close { display: block; margin: 12px 0 0 auto; padding: 4px 0; border: 0; background: transparent; color: var(--loom-site-text-subtle); font-size: 12px; text-decoration: underline; text-underline-offset: 4px; }
+  .analytics-consent__settings {
+    padding: 6px 2px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--loom-site-text-subtle);
+    font-family: var(--loom-site-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    opacity: 0.72;
+    text-shadow: 0 1px 6px var(--loom-site-bg);
+    transition: color 180ms ease, opacity 180ms ease;
+  }
+  .analytics-consent__settings:hover {
+    color: var(--loom-site-text);
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   button:focus-visible, a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 </style>

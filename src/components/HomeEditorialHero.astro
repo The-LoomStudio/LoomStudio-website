@@ -1,0 +1,729 @@
+---
+import { ArrowDown } from '@lucide/astro';
+import { getLocalizedPath, type SiteLocale } from '../lib/i18n';
+import type { DisplayImage } from '../lib/site-images';
+
+export interface HeroSlidePair {
+  id: string;
+  main: DisplayImage;
+  detail: DisplayImage;
+  label: Record<SiteLocale, string>;
+}
+
+interface Props {
+  locale?: SiteLocale;
+  slides: HeroSlidePair[];
+  brand: DisplayImage;
+}
+
+const { locale = 'zh-CN', slides, brand } = Astro.props;
+const downloadHref = getLocalizedPath('/download', locale);
+const docsHref = getLocalizedPath('/docs', locale);
+
+const copy: Record<SiteLocale, {
+  kicker: string;
+  titleLine1: string;
+  titleLine2: string;
+  lead: string;
+  primary: string;
+  secondary: string;
+  docs: string;
+  switchLabel: string;
+}> = {
+  'zh-CN': {
+    kicker: 'Loom Studio · 本地优先',
+    titleLine1: '从一个角色出发，',
+    titleLine2: '走进完整世界。',
+    lead: '本地优先、Agent 驱动的互动叙事工作台。世界书主动检索、原生工具读写世界状态与每轮 Trace 观测安静退居幕后，正文只留给故事本身。',
+    primary: '下载与本地启动',
+    secondary: '浏览互动舞台',
+    docs: '阅读文档',
+    switchLabel: '切换场景画面',
+  },
+  en: {
+    kicker: 'Loom Studio · Local-first',
+    titleLine1: 'Start from one character,',
+    titleLine2: 'step into a living world.',
+    lead: 'A local-first, Agent-driven interactive narrative workbench. Active lore retrieval, native world-state tools, and turn-by-turn Trace stay off-stage so the prose stays yours.',
+    primary: 'Download & Start',
+    secondary: 'Explore the stage',
+    docs: 'Read docs',
+    switchLabel: 'Switch hero scene',
+  },
+  ja: {
+    kicker: 'Loom Studio · ローカル優先',
+    titleLine1: 'ひとりのキャラクターから、',
+    titleLine2: 'ひとつの世界へ。',
+    lead: 'ローカル優先・Agent 駆動のインタラクティブ物語スタジオ。能動的な設定検索、ネイティブ状態ツール、Trace 観測を裏方に任せ、本文は物語だけに集中できます。',
+    primary: 'ダウンロードと起動',
+    secondary: '舞台を体験する',
+    docs: 'ドキュメント',
+    switchLabel: 'シーンを切り替える',
+  },
+  ko: {
+    kicker: 'Loom Studio · 로컬 우선',
+    titleLine1: '한 명의 캐릭터에서,',
+    titleLine2: '완전한 세계로.',
+    lead: '로컬 우선, Agent 기반의 인터랙티브 서사 작업대입니다. 능동적 세계관 검색, 네이티브 상태 도구, 턴별 Trace 관측은 무대 뒤에 두고 본문은 오롯이 이야기에만 집중합니다.',
+    primary: '다운로드 및 실행',
+    secondary: '무대 체험하기',
+    docs: '문서 보기',
+    switchLabel: '장면 전환',
+  },
+};
+
+const t = copy[locale];
+---
+
+<section class="ed-hero" id="top" aria-labelledby="ed-hero-title">
+  <div class="ed-hero__inner">
+    <div class="ed-hero__copy">
+      <p class="ed-hero__kicker">{t.kicker}</p>
+      <h1 id="ed-hero-title" class="ed-hero__title">
+        {t.titleLine1}
+        <span>{t.titleLine2}</span>
+      </h1>
+      <p class="ed-hero__lead">{t.lead}</p>
+      <div class="ed-hero__actions">
+        <a href={downloadHref} class="ed-hero__btn ed-hero__btn--primary">
+          <span>{t.primary}</span>
+        </a>
+        <a href="#characters" class="ed-hero__link">
+          <span>{t.secondary}</span>
+          <ArrowDown size={15} aria-hidden="true" />
+        </a>
+        <a href={docsHref} class="ed-hero__link ed-hero__link--muted ed-hero__link--underlined">
+          <span>{t.docs}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="ed-hero__visual" data-hero-stage>
+      <figure class="ed-hero__main" data-parallax="-0.05">
+        {slides.map((slide, idx) => (
+          <div
+            class="ed-hero__plate ed-hero__plate--main"
+            data-plate-main={idx}
+            data-state={idx === 0 ? 'active' : 'idle'}
+          >
+            <img
+              src={slide.main.src}
+              srcset={slide.main.srcSet}
+              sizes="(max-width: 960px) 100vw, 56vw"
+              width={slide.main.width}
+              height={slide.main.height}
+              alt={slide.label[locale]}
+              loading={idx === 0 ? 'eager' : 'lazy'}
+              fetchpriority={idx === 0 ? 'high' : undefined}
+            />
+          </div>
+        ))}
+      </figure>
+
+      <figure class="ed-hero__detail" data-parallax="0.09" aria-hidden="true">
+        {slides.map((slide, idx) => (
+          <div
+            class="ed-hero__plate ed-hero__plate--detail"
+            data-plate-detail={idx}
+            data-state={idx === 0 ? 'active' : 'idle'}
+          >
+            <img
+              src={slide.detail.src}
+              srcset={slide.detail.srcSet}
+              sizes="(max-width: 960px) 32vw, 20vw"
+              width={slide.detail.width}
+              height={slide.detail.height}
+              alt=""
+              loading={idx === 0 ? 'eager' : 'lazy'}
+            />
+          </div>
+        ))}
+      </figure>
+
+      <div class="ed-hero__brand" data-parallax="0.14" aria-hidden="true">
+        <img
+          src={brand.src}
+          srcset={brand.srcSet}
+          sizes="(max-width: 640px) 44vw, (max-width: 960px) 34vw, 24vw"
+          width={brand.width}
+          height={brand.height}
+          alt=""
+          loading="eager"
+          draggable="false"
+        />
+      </div>
+
+      <div class="ed-hero__deck" role="tablist" aria-label={t.switchLabel}>
+        <div class="ed-hero__indices">
+          {slides.map((slide, idx) => (
+            <button
+              type="button"
+              role="tab"
+              class="ed-hero__index"
+              data-hero-tab={idx}
+              aria-selected={idx === 0 ? 'true' : 'false'}
+              data-active={idx === 0 ? 'true' : 'false'}
+            >
+              <span class="ed-hero__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="ed-hero__caption">{slide.label[locale]}</span>
+            </button>
+          ))}
+        </div>
+        <div class="ed-hero__hairline" aria-hidden="true">
+          <span class="ed-hero__progress" data-hero-progress></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const stage = document.querySelector<HTMLElement>('[data-hero-stage]');
+  if (stage) {
+    const mainPlates = Array.from(stage.querySelectorAll<HTMLElement>('[data-plate-main]'));
+    const detailPlates = Array.from(stage.querySelectorAll<HTMLElement>('[data-plate-detail]'));
+    const tabs = Array.from(stage.querySelectorAll<HTMLButtonElement>('[data-hero-tab]'));
+    const progressEl = stage.querySelector<HTMLElement>('[data-hero-progress]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const DURATION = 6200;
+
+    let current = 0;
+    let animating = false;
+    let pendingIdx: number | null = null;
+    let timer = 0;
+    let paused = false;
+
+    const restartProgress = () => {
+      if (!progressEl) return;
+      progressEl.style.transition = 'none';
+      progressEl.style.transform = 'scaleX(0)';
+      if (reduceMotion.matches || paused) return;
+      void progressEl.offsetWidth;
+      progressEl.style.transition = `transform ${DURATION}ms linear`;
+      progressEl.style.transform = 'scaleX(1)';
+    };
+
+    const scheduleNext = () => {
+      window.clearTimeout(timer);
+      if (reduceMotion.matches || paused || mainPlates.length <= 1) return;
+      restartProgress();
+      timer = window.setTimeout(() => goTo((current + 1) % mainPlates.length), DURATION);
+    };
+
+    const goTo = (nextIdx: number) => {
+      if (animating) {
+        pendingIdx = nextIdx;
+        return;
+      }
+      if (nextIdx === current) return;
+      const prevIdx = current;
+      current = nextIdx;
+
+      tabs.forEach((tab, i) => {
+        const active = i === current;
+        tab.setAttribute('aria-selected', String(active));
+        tab.dataset.active = String(active);
+      });
+
+      if (reduceMotion.matches) {
+        mainPlates.forEach((p, i) => { p.dataset.state = i === current ? 'active' : 'idle'; });
+        detailPlates.forEach((p, i) => { p.dataset.state = i === current ? 'active' : 'idle'; });
+        return;
+      }
+
+      animating = true;
+
+      // Orthogonal dual-axis hard-edge clip-path wipe:
+      // Main plate wipes horizontally (right -> left); detail plate wipes vertically (bottom -> top) 130ms later.
+      const prevMain = mainPlates[prevIdx];
+      const nextMain = mainPlates[current];
+      const prevDetail = detailPlates[prevIdx];
+      const nextDetail = detailPlates[current];
+
+      mainPlates.forEach((p, i) => {
+        if (i !== prevIdx && i !== current) p.dataset.state = 'idle';
+      });
+      detailPlates.forEach((p, i) => {
+        if (i !== prevIdx && i !== current) p.dataset.state = 'idle';
+      });
+
+      prevMain.dataset.state = 'leaving';
+      nextMain.dataset.state = 'entering';
+
+      window.setTimeout(() => {
+        prevDetail.dataset.state = 'leaving';
+        nextDetail.dataset.state = 'entering';
+      }, 130);
+
+      window.setTimeout(() => {
+        prevMain.dataset.state = 'idle';
+        nextMain.dataset.state = 'active';
+        prevDetail.dataset.state = 'idle';
+        nextDetail.dataset.state = 'active';
+        animating = false;
+        if (pendingIdx !== null && pendingIdx !== current) {
+          const queued = pendingIdx;
+          pendingIdx = null;
+          goTo(queued);
+        } else {
+          pendingIdx = null;
+          scheduleNext();
+        }
+      }, 940);
+    };
+
+    tabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => {
+        window.clearTimeout(timer);
+        goTo(idx);
+      });
+    });
+
+    stage.addEventListener('pointerenter', () => {
+      paused = true;
+      window.clearTimeout(timer);
+      if (progressEl) {
+        progressEl.style.transition = 'none';
+        progressEl.style.transform = 'scaleX(0)';
+      }
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      paused = false;
+      if (!animating) scheduleNext();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        window.clearTimeout(timer);
+      } else if (!paused && !animating) {
+        scheduleNext();
+      }
+    });
+
+    scheduleNext();
+  }
+</script>
+
+<style>
+  .ed-hero {
+    position: relative;
+    padding: clamp(104px, 13vh, 148px) 0 clamp(72px, 10vh, 120px);
+    background: var(--loom-site-bg);
+  }
+
+  .ed-hero__inner {
+    width: min(1320px, calc(100% - 72px));
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 28px;
+    align-items: center;
+  }
+
+  .ed-hero__copy {
+    grid-column: 1 / 6;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ed-hero__kicker {
+    margin: 0 0 20px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 12px;
+    color: var(--loom-site-text-subtle);
+    letter-spacing: 0.04em;
+  }
+
+  .ed-hero__title {
+    margin: 0;
+    font-family: var(--loom-site-font-display);
+    font-size: clamp(38px, 4.8vw, 68px);
+    font-weight: 560;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+    color: var(--loom-site-text);
+  }
+
+  .ed-hero__title span {
+    display: block;
+    margin-top: 10px;
+    color: var(--loom-site-text-muted);
+    font-weight: 420;
+    font-size: clamp(24px, 3vw, 42px);
+  }
+
+  .ed-hero__lead {
+    margin: 26px 0 36px;
+    max-width: 38ch;
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--loom-site-text-muted);
+    text-wrap: pretty;
+  }
+
+  .ed-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px 28px;
+  }
+
+  .ed-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 180ms ease, opacity 180ms ease;
+  }
+
+  .ed-hero__btn--primary {
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+  }
+
+  .ed-hero__btn--primary:hover {
+    opacity: 0.9;
+  }
+
+  .ed-hero__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--loom-site-text);
+    transition: gap 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+
+  .ed-hero__link:hover {
+    gap: 10px;
+  }
+
+  .ed-hero__link--muted {
+    color: var(--loom-site-text-muted);
+  }
+
+  .ed-hero__link--underlined {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 34%, transparent);
+    text-underline-offset: 6px;
+    transition: color 180ms ease, text-decoration-color 180ms ease;
+  }
+
+  .ed-hero__link--underlined:hover {
+    color: var(--loom-site-text);
+    text-decoration-color: currentColor;
+  }
+
+  .ed-hero__visual {
+    grid-column: 6 / 13;
+    position: relative;
+  }
+
+  .ed-hero__main {
+    position: relative;
+    margin: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--loom-site-bg-soft);
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+
+  .ed-hero__detail {
+    position: absolute;
+    left: -9%;
+    bottom: 24px;
+    width: 31%;
+    aspect-ratio: 3 / 4;
+    margin: 0;
+    overflow: hidden;
+    background: var(--loom-site-bg-soft);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+    z-index: 4;
+  }
+
+  .ed-hero__brand {
+    position: absolute;
+    left: 15%;
+    bottom: 24px;
+    width: clamp(200px, 23vw, 300px);
+    z-index: 6;
+    pointer-events: none;
+    user-select: none;
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+
+  .ed-hero__brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.36));
+  }
+
+  .ed-hero__plate {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .ed-hero__plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    border-radius: 0;
+    transform: translate3d(0, 0, 0);
+  }
+
+  .ed-hero__plate[data-state='active'] {
+    opacity: 1;
+    z-index: 2;
+    clip-path: inset(0 0 0 0);
+  }
+
+  .ed-hero__plate[data-state='leaving'] {
+    opacity: 1;
+    z-index: 2;
+  }
+
+  .ed-hero__plate--main[data-state='leaving'] img {
+    animation: hero-main-depart 760ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  .ed-hero__plate--main[data-state='entering'] {
+    opacity: 1;
+    z-index: 3;
+    animation: hero-main-wipe 760ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  .ed-hero__plate--main[data-state='entering'] img {
+    animation: hero-main-glide 760ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  .ed-hero__plate--detail[data-state='leaving'] img {
+    animation: hero-detail-depart 680ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  .ed-hero__plate--detail[data-state='entering'] {
+    opacity: 1;
+    z-index: 3;
+    animation: hero-detail-wipe 680ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  .ed-hero__plate--detail[data-state='entering'] img {
+    animation: hero-detail-glide 680ms cubic-bezier(0.55, 0, 0.1, 1) forwards;
+  }
+
+  @keyframes hero-main-wipe {
+    from { clip-path: inset(0 0 0 100%); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes hero-main-glide {
+    from { transform: translate3d(5%, 0, 0) scale(1.04); }
+    to { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes hero-main-depart {
+    from { transform: translate3d(0, 0, 0); filter: brightness(1); }
+    to { transform: translate3d(-3%, 0, 0); filter: brightness(0.76); }
+  }
+
+  @keyframes hero-detail-wipe {
+    from { clip-path: inset(100% 0 0 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+
+  @keyframes hero-detail-glide {
+    from { transform: translate3d(0, 7%, 0) scale(1.05); }
+    to { transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  @keyframes hero-detail-depart {
+    from { transform: translate3d(0, 0, 0); filter: brightness(1); }
+    to { transform: translate3d(0, -4%, 0); filter: brightness(0.76); }
+  }
+
+  /* Minimal editorial index switcher below the plates */
+  .ed-hero__deck {
+    margin-top: 16px;
+    padding-left: 24%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ed-hero__indices {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .ed-hero__index {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--loom-site-text-subtle);
+    cursor: pointer;
+    font-family: var(--loom-site-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    transition: color 200ms ease;
+  }
+
+  .ed-hero__index:hover,
+  .ed-hero__index[data-active='true'] {
+    color: var(--loom-site-text);
+  }
+
+  .ed-hero__caption {
+    font-family: var(--loom-site-font-sans);
+    font-size: 12px;
+    display: none;
+  }
+
+  .ed-hero__index[data-active='true'] .ed-hero__caption {
+    display: inline;
+  }
+
+  .ed-hero__hairline {
+    position: relative;
+    width: 100%;
+    height: 1px;
+    background: color-mix(in srgb, var(--loom-site-text) 12%, transparent);
+    overflow: hidden;
+  }
+
+  .ed-hero__progress {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--loom-site-accent-strong);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  @media (max-width: 960px) {
+    .ed-hero {
+      padding: 96px 0 64px;
+    }
+
+    .ed-hero__inner {
+      width: min(100% - 40px, 720px);
+      grid-template-columns: 1fr;
+      gap: 36px;
+    }
+
+    .ed-hero__copy,
+    .ed-hero__visual {
+      grid-column: 1 / -1;
+    }
+
+    .ed-hero__lead {
+      max-width: none;
+      margin: 20px 0 28px;
+    }
+
+    .ed-hero__main {
+      width: 88%;
+      margin-left: auto;
+    }
+
+    .ed-hero__detail {
+      display: block;
+      left: 0;
+      bottom: 34px;
+      width: 30%;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    .ed-hero__brand {
+      left: 22%;
+      bottom: 24px;
+      width: clamp(160px, 34vw, 230px);
+    }
+
+    .ed-hero__deck {
+      padding-left: 0;
+      margin-top: 22px;
+    }
+
+    .ed-hero__indices {
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .ed-hero {
+      padding: 108px 0 52px;
+    }
+
+    .ed-hero__inner {
+      width: calc(100% - 32px);
+      gap: 28px;
+    }
+
+    .ed-hero__title {
+      font-size: clamp(32px, 9.2vw, 42px);
+    }
+
+    .ed-hero__title span {
+      font-size: clamp(20px, 6vw, 28px);
+      margin-top: 8px;
+    }
+
+    .ed-hero__lead {
+      font-size: 14.5px;
+      line-height: 1.85;
+    }
+
+    .ed-hero__btn {
+      width: 100%;
+      justify-content: center;
+    }
+
+    .ed-hero__main {
+      width: 87%;
+      margin-left: auto;
+      aspect-ratio: 4 / 3;
+    }
+
+    .ed-hero__detail {
+      left: 0;
+      bottom: 36px;
+      width: 32%;
+    }
+
+    .ed-hero__brand {
+      left: 24%;
+      bottom: 24px;
+      width: clamp(148px, 42vw, 200px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ed-hero__main,
+    .ed-hero__detail,
+    .ed-hero__brand,
+    .ed-hero__plate,
+    .ed-hero__plate img {
+      transform: none !important;
+      animation: none !important;
+    }
+  }
+</style>
