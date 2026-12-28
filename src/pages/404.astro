@@ -17,27 +17,28 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Download } from '@lucide/astro';
     <section class="not-found-card" aria-labelledby="not-found-title">
       <span class="not-found-tape" aria-hidden="true"></span>
       <div class="not-found-head">
-        <span class="not-found-badge">404 · PAGE NOT FOUND</span>
+        <span class="not-found-badge">404 · 空分支</span>
       </div>
 
       <div class="not-found-body">
         <div class="not-found-copy">
-          <h1 id="not-found-title">这一页好像迷路了</h1>
+          <h1 id="not-found-title">这条世界线还没写</h1>
+          <p class="not-found-check">【找路直觉 · 检定失败】</p>
           <p>
-            你访问的地址可能已经移动，或者链接拼写有误。可以从下面回到首页、下载页，或者翻开使用手册继续找找。
+            诺姆把抽屉翻了个底朝天，确认这里既没有隐藏结局，也没有未公开的彩蛋——大概是你手滑敲错了地址，或者我们还没来得及把这页盖起来。
           </p>
           <div class="not-found-actions">
             <a class="not-found-btn not-found-btn--primary" href="/">
               <ArrowLeft size={16} aria-hidden="true" />
-              回到首页
+              回首页假装无事发生
             </a>
             <a class="not-found-btn" href="/download">
               <Download size={16} aria-hidden="true" />
-              下载与启动
+              去下载工作台
             </a>
             <a class="not-found-btn" href="/docs">
               <BookOpen size={16} aria-hidden="true" />
-              公开文档
+              去文档里翻翻
               <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           </div>
@@ -103,9 +104,18 @@ import { ArrowLeft, ArrowUpRight, BookOpen, Download } from '@lucide/astro';
   }
 
   .not-found-copy h1 {
-    margin: 0 0 12px;
+    margin: 0 0 10px;
     font: 560 clamp(26px, 4vw, 38px)/1.2 var(--loom-site-note-heading);
     color: var(--loom-site-note-ink);
+  }
+
+  .not-found-copy .not-found-check {
+    margin: 0 0 10px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--loom-site-note-yellow-ink);
   }
 
   .not-found-copy p {

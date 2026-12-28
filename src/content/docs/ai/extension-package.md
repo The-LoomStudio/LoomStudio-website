@@ -1,6 +1,6 @@
 ---
 title: 扩展包与 Renderer 开发规格
-description: 对齐 Loom Studio extension-sdk 与 manifestVersion 2 的完整扩展包 Schema、权限枚举、Renderer Surface 与最小可运行双端模板
+description: 想开发带界面、自定义面板或后台逻辑的完整扩展？把这份 .md 交给编程 AI，清单和模板都写全了
 group: ai
 order: 30
 audience: [ai, contributor]

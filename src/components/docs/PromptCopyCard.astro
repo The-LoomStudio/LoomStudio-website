@@ -51,10 +51,11 @@ const { title, scenario, prompt } = Astro.props;
 
 <style>
   .prompt-copy-card {
-    margin: 24px 0;
-    border: 1px solid var(--loom-site-border);
-    border-radius: 14px;
-    background: var(--loom-site-surface);
+    margin: 28px 0;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--loom-site-surface) 88%, transparent);
+    box-shadow: -8px 12px 28px rgba(0, 0, 0, 0.14);
     overflow: hidden;
   }
   .prompt-copy-card__head {
@@ -62,8 +63,8 @@ const { title, scenario, prompt } = Astro.props;
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
-    padding: 16px 18px 12px;
-    border-bottom: 1px solid var(--loom-site-border);
+    padding: 18px 22px 14px;
+    border-bottom: 0;
   }
   .prompt-copy-card__head h3 {
     margin: 0;
@@ -72,7 +73,7 @@ const { title, scenario, prompt } = Astro.props;
   }
   .prompt-copy-card__head p {
     margin: 4px 0 0;
-    font-size: 12px;
+    font-size: 12.5px;
     color: var(--loom-site-text-muted);
   }
   .prompt-copy-card__btn {
@@ -80,21 +81,25 @@ const { title, scenario, prompt } = Astro.props;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-height: 30px;
-    padding: 5px 11px;
-    border: 1px solid var(--loom-site-border-strong);
-    border-radius: 8px;
-    background: var(--loom-site-bg);
-    color: var(--loom-site-text);
-    font: 500 12px/1 var(--loom-site-font-sans);
+    min-height: 32px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 0;
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+    font: 600 12px/1 var(--loom-site-font-sans);
     cursor: pointer;
+    transition: opacity 160ms ease, background 160ms ease, color 160ms ease;
   }
   .prompt-copy-card__btn:hover {
-    background: var(--loom-site-surface-raised);
+    opacity: 0.9;
+  }
+  .prompt-copy-card__btn[data-copied='true'] {
+    background: var(--loom-site-success);
+    color: #16231d;
   }
   .prompt-copy-card__check {
     display: none;
-    color: var(--loom-site-success);
   }
   .prompt-copy-card__btn[data-copied='true'] .prompt-copy-card__copy {
     display: none;
@@ -104,9 +109,9 @@ const { title, scenario, prompt } = Astro.props;
   }
   .prompt-copy-card pre {
     margin: 0;
-    padding: 16px 18px;
+    padding: 16px 22px 20px;
     border-radius: 0;
-    background: transparent;
+    background: color-mix(in srgb, var(--loom-site-bg) 52%, transparent);
     white-space: pre-wrap;
     word-break: break-word;
   }

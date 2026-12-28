@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import {
-  ArrowUpRight,
   BookOpen,
   Bot,
   Check,
   Compass,
   Copy,
+  Download,
   Plug,
   SlidersHorizontal,
-  Sparkles,
 } from 'lucide-react';
 import './docs-visuals.css';
 
@@ -27,120 +26,119 @@ export default function DocsFlowMap() {
 
   return (
     <div className="journey-stack" aria-label="文档快捷入口">
-      {/* Row 1: 玩家上手 + 给 AI 喂文档 */}
+      {/* Row 1: 玩家上手 + 把文档直接喂给 AI */}
       <div className="journey-board">
         <article className="doc-sheet doc-sheet--ticket journey-card">
           <a className="journey-card__main" href="/docs/getting-started">
-            <div className="doc-sheet__eyebrow">
-              <Compass size={14} /> 玩家入口
+            <div className="doc-sheet__eyebrow loom-hl loom-hl--reply">
+              <Compass size={13} /> 玩家入口
             </div>
-            <h3 className="doc-sheet__title">上手与急救</h3>
+            <h3 className="doc-sheet__title">先跑起来，遇到问题按现象排查</h3>
             <p className="doc-sheet__desc">
-              5 分钟跑起本地服务并配好模型；遇到界面 CSS 玩崩、代理超时或端口冲突，直接打开急救票据对症排查。
+              5 分钟在自己电脑上启动工作台并接好模型。遇到<span className="loom-hl loom-hl--trigger">界面样式玩崩、连不上代理或端口占用</span>，直接翻开排错页对症处理。
             </p>
           </a>
           <div className="journey-card__meta">
-            <a className="journey-card__go" href="/docs/getting-started">
-              快速开始 <ArrowUpRight size={15} />
+            <a className="journey-slip journey-slip--primary" href="/docs/getting-started">
+              快速开始
             </a>
-            <a className="journey-card__sublink" href="/docs/troubleshooting">
-              打开急救手册
+            <a className="journey-slip" href="/docs/troubleshooting">
+              常见报错排查
             </a>
           </div>
         </article>
 
-        <article className="doc-sheet journey-card journey-card--postcard">
-          <span className="doc-sheet__tape" aria-hidden="true" />
+        <article className="doc-sheet journey-card">
           <a className="journey-card__main" href="/docs/ai">
-            <div className="doc-sheet__eyebrow">
-              <Bot size={14} /> 给 AI 喂文档
+            <div className="doc-sheet__eyebrow loom-hl loom-hl--thought">
+              <Bot size={13} /> 给 AI 喂总览
             </div>
-            <h3 className="doc-sheet__title">AI 规格打包下载与索引</h3>
+            <h3 className="doc-sheet__title">字段与接口不用自己啃，直接交给 AI</h3>
             <p className="doc-sheet__desc">
-              支持直接下载全量单文件（.txt，适合 Gemini / 网页 AI 直接上传）或完整 ZIP 包；能联网的助手也可直接读取在线索引。
+              我们把所有规格、红线和示例打包成了一整份<span className="loom-hl loom-hl--thought">AI 总览文档</span>。上传单文件给网页 AI，或把在线索引丢给本地编程助手，让它照着写。
             </p>
           </a>
           <div className="journey-card__meta">
             <a
-              className="journey-card__go"
+              className="journey-slip journey-slip--primary"
               href="/docs/ai/loom-studio-ai-docs.txt"
               download="loom-studio-ai-docs.txt"
             >
-              下载单文件 (.txt) <ArrowUpRight size={15} />
+              <Download size={12} /> 下载全量总览 (.txt)
             </a>
             <a
-              className="journey-card__sublink"
+              className="journey-slip"
               href="/docs/ai/loom-studio-ai-docs.zip"
               download="loom-studio-ai-docs.zip"
             >
-              打包下载 ZIP
+              打包 ZIP
             </a>
-            <button type="button" className="journey-card__sublink" onClick={handleCopy}>
+            <button type="button" className="journey-slip" onClick={handleCopy}>
               {copied ? <Check size={12} /> : <Copy size={12} />}
-              {copied ? '已复制索引链接' : '复制在线索引'}
+              {copied ? '已复制索引链接' : '复制 AI 索引'}
             </button>
           </div>
         </article>
       </div>
 
-      {/* Row 2: 创作者三大细分方向（一步直达） */}
+      {/* Row 2: 创作者三大方向 —— 先看能做什么，再让 AI 落地 */}
       <div className="journey-subhead">
-        <span>创作者按方向直达</span>
+        <span>创作者能用 Loom 做什么</span>
         <a href="/docs/creator/mental-model">
-          <Sparkles size={13} /> 先看一页纸心智模型（含流程图与三色灯模拟器） →
+          花 3 分钟看懂整套运转方式
         </a>
       </div>
 
       <div className="journey-board journey-board--three">
         <article className="doc-sheet doc-sheet--mint journey-card">
           <a className="journey-card__main" href="/docs/creator/cards">
-            <div className="doc-sheet__eyebrow">
-              <BookOpen size={14} /> 写卡创作者
+            <div className="doc-sheet__eyebrow loom-hl loom-hl--lore">
+              <BookOpen size={13} /> 写卡与世界书
             </div>
-            <h3 className="doc-sheet__title">写卡与世界书</h3>
+            <h3 className="doc-sheet__title">让 AI 自己去翻设定档案</h3>
             <p className="doc-sheet__desc">
-              围绕 AI 主动检索重新设计世界书：蓝绿白三色灯分层、白灯档案索引与旧卡瘦身，附制卡协作指令。
+              不用再把几万字背景全硬塞进上下文。把资料分好层，让 AI 在剧情说到相关人或地点时<span className="loom-hl loom-hl--lore">主动按需翻查</span>。
             </p>
           </a>
           <div className="journey-card__meta">
-            <a className="journey-card__go" href="/docs/creator/cards">
-              进入写卡指南 <ArrowUpRight size={15} />
+            <a className="journey-slip" href="/docs/creator/cards">
+              看写卡思路
             </a>
           </div>
         </article>
 
         <article className="doc-sheet doc-sheet--ticket journey-card">
           <a className="journey-card__main" href="/docs/creator/presets">
-            <div className="doc-sheet__eyebrow">
-              <SlidersHorizontal size={14} /> 预设创作者
+            <div className="doc-sheet__eyebrow loom-hl loom-hl--trigger">
+              <SlidersHorizontal size={13} /> 写预设与调教
             </div>
-            <h3 className="doc-sheet__title">写预设与 Agent 化思维</h3>
+            <h3 className="doc-sheet__title">正文归正文，记忆和状态交给后台</h3>
             <p className="doc-sheet__desc">
-              从被动喂饭转向 Agent 主动检索：讲清工具与正文边界、语义锚点骨架，以及如何用 Trace 辅助排查与迭代。
+              告别层层叠叠的正则补丁。把规则拆给后台助手处理，<span className="loom-hl loom-hl--reply">哪里没生效直接看每轮回放</span>，不再盲猜。
             </p>
           </a>
           <div className="journey-card__meta">
-            <a className="journey-card__go" href="/docs/creator/presets">
-              进入预设指南 <ArrowUpRight size={15} />
+            <a className="journey-slip" href="/docs/creator/presets">
+              看预设思路
             </a>
           </div>
         </article>
 
         <article className="doc-sheet doc-sheet--lilac journey-card">
           <a className="journey-card__main" href="/docs/creator/plugins">
-            <div className="doc-sheet__eyebrow">
-              <Plug size={14} /> 插件创作者
+            <div className="doc-sheet__eyebrow loom-hl loom-hl--thought">
+              <Plug size={13} /> 做插件与玩法扩展
             </div>
-            <h3 className="doc-sheet__title">写插件与脚本</h3>
+            <h3 className="doc-sheet__title">定制界面、状态面板或新工具</h3>
             <p className="doc-sheet__desc">
-              分清 .loom.js、纯资源包与双端扩展的边界，看懂真实 manifest 权限结构并直接指挥编程 AI 开发。
+              先看清单文件脚本、资源包和完整扩展分别能做到哪一步，选好最省事的方案，再直接指挥编程 AI 帮你写完。
             </p>
           </a>
           <div className="journey-card__meta">
-            <a className="journey-card__go" href="/docs/creator/plugins">
-              进入插件指南 <ArrowUpRight size={15} />
+            <a className="journey-slip" href="/docs/creator/plugins">
+              看扩展能力
             </a>
-            <a className="journey-card__sublink" href="/docs/architecture">
+            <a className="journey-slip" href="/docs/architecture">
               架构地图
             </a>
           </div>

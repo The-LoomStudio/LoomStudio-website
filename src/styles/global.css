@@ -93,7 +93,41 @@ html[data-theme='dark'] {
   --loom-site-note-outline: rgba(255, 255, 255, 0.08);
   --loom-site-note-copied-bg: #eef2f5;
   --loom-site-note-copied-ink: #1e2429;
+  --loom-hl-lore-bg: rgba(87, 185, 232, 0.18);
+  --loom-hl-lore-fg: #a6e1fc;
+  --loom-hl-trigger-bg: rgba(233, 182, 91, 0.22);
+  --loom-hl-trigger-fg: #f7d999;
+  --loom-hl-thought-bg: rgba(182, 154, 247, 0.20);
+  --loom-hl-thought-fg: #dccdff;
+  --loom-hl-reply-bg: rgba(99, 209, 154, 0.18);
+  --loom-hl-reply-fg: #b4f2d0;
 }
+
+/* Unified 0px Prompt-Builder Highlight Markers & Backstage Floating Slips */
+:root {
+  --loom-hl-lore-bg: rgba(224, 244, 255, 0.24);
+  --loom-hl-lore-fg: #ffffff;
+  --loom-hl-trigger-bg: rgba(255, 231, 168, 0.28);
+  --loom-hl-trigger-fg: #ffffff;
+  --loom-hl-thought-bg: rgba(235, 224, 255, 0.26);
+  --loom-hl-thought-fg: #ffffff;
+  --loom-hl-reply-bg: rgba(196, 248, 220, 0.26);
+  --loom-hl-reply-fg: #ffffff;
+}
+
+.loom-hl {
+  display: inline;
+  padding: 1px 6px;
+  margin: 0 1px;
+  border-radius: 0;
+  font-weight: 540;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.loom-hl--lore    { background: var(--loom-hl-lore-bg);    color: var(--loom-hl-lore-fg); }
+.loom-hl--trigger { background: var(--loom-hl-trigger-bg); color: var(--loom-hl-trigger-fg); }
+.loom-hl--thought { background: var(--loom-hl-thought-bg); color: var(--loom-hl-thought-fg); }
+.loom-hl--reply   { background: var(--loom-hl-reply-bg);   color: var(--loom-hl-reply-fg); }
 
 * { box-sizing: border-box; }
 

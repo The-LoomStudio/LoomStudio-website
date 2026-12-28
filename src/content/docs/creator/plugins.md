@@ -1,6 +1,6 @@
 ---
 title: 写插件与脚本指南
-description: 给插件与工具创作者的实操入口：分清脚本、资源包与完整双端扩展的边界，看懂真实 manifest 结构并指挥 Coding AI 开发
+description: 想加状态栏、改排版、做小工具或完整扩展？先选对最省力的做法，再直接交给编程 AI 去写
 group: creator
 order: 40
 audience: [creator, ai]

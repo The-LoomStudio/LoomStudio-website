@@ -59,7 +59,7 @@ const extensions = locale === 'zh-CN' ? [
     kind: 'bridge' as const, name: 'ST Data Bridge', label: '带着角色，继续出发',
     headline: '带着熟悉的角色走向下一站',
     copy: '把 SillyTavern 里的角色卡、世界书、预设与聊天记录带进 Loom Studio，让已有创作成为新的起点。',
-    tags: ['角色卡迁移', '世界书与预设', 'EJS / MVU'], href: '/marketplace/st-data-bridge',
+    tags: ['角色卡迁移', '世界书与预设', '动态面板与状态兼容'], href: '/marketplace/st-data-bridge',
   },
   {
     kind: 'world' as const, name: 'The World', label: '装下一整个小世界',
@@ -69,7 +69,7 @@ const extensions = locale === 'zh-CN' ? [
   },
 ] : extensionsData[locale];
 const labels = {
-  'zh-CN': { sticker: '给工作台的一点新灵感', title: '官方扩展', sub: '带来熟悉的角色，或为故事添上一整个世界。', official: 'Loom Studio 官方扩展', about: '认识', help: '慢慢搭出自己的工作台', helpCopy: '从扩展中心安装与管理。每个扩展页都有功能介绍、使用步骤和源码入口。', learn: '了解扩展体系' },
+  'zh-CN': { sticker: '给工作台的一点新灵感', title: '官方扩展', sub: '带来熟悉的角色，或为故事添上一整个世界。', official: 'Loom Studio 官方扩展', about: '了解', help: '慢慢搭出自己的工作台', helpCopy: '从扩展中心安装与管理。每个扩展页都有功能介绍、使用步骤和源码入口。', learn: '了解扩展体系' },
   en: { sticker: 'Inspiration for the workbench', title: 'Official Extensions', sub: 'Bring familiar characters along, or add a whole world to your story.', official: 'Loom Studio Official Extension', about: 'Meet', help: 'Make the workbench your own', helpCopy: 'Install and manage extensions in the Extension Center. Each page introduces features, setup steps, and source code.', learn: 'Explore the extension system' },
   ja: { sticker: 'スタジオに新しいひらめきを', title: '公式拡張', sub: 'おなじみの仲間を連れてくる、あるいは物語に世界そのものを添える。', official: 'Loom Studio 公式拡張', about: '紹介：', help: '自分だけのスタジオを少しずつ', helpCopy: '拡張センターからインストール・管理できます。各ページで機能、使い方、ソースコードを紹介します。', learn: '拡張システムについて' },
   ko: { sticker: '작업대를 위한 새로운 영감', title: '공식 확장', sub: '익숙한 캐릭터를 데려오거나, 이야기에 세계 전체를 더해보세요.', official: 'Loom Studio 공식 확장', about: '알아보기:', help: '나만의 작업대를 만들어 가세요', helpCopy: '확장 센터에서 설치하고 관리하세요. 각 페이지에서 기능, 사용법과 소스 코드를 소개합니다.', learn: '확장 시스템 알아보기' },

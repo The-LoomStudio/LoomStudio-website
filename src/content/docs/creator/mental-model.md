@@ -1,6 +1,6 @@
 ---
 title: 一页纸心智模型
-description: 用一张交互式流程图和三色灯模拟器，3 分钟看懂 Loom Studio 如何把设定、世界书与预设装配成模型上下文
+description: 3 分钟看懂 Loom 的核心玩法：设定、世界书和预设怎么分工，为什么不用再把所有设定硬塞给模型
 group: creator
 order: 10
 audience: [creator, ai, player]

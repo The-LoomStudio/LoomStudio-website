@@ -1,576 +1,1408 @@
-import { LayoutGroup, domMax } from 'motion/react';
-import SiteMotion from '../motion/SiteMotion';
-import { MapSidebar } from './MapSidebar';
-import { useEffect, useState } from 'react';
 import {
-  Background, BackgroundVariant, BaseEdge, EdgeLabelRenderer, Handle, MarkerType, Panel, Position,
-  ReactFlow, ReactFlowProvider, useReactFlow, type Edge, type EdgeProps, type Node, type NodeProps,
-} from '@xyflow/react';
-import { ArrowLeft, ArrowUpRight, ChevronRight, Cloud, Database, Focus, Map as MapIcon, MessageCircle, Minus, Monitor, PanelRightClose, PanelRightOpen, Plus, Puzzle, Search, SendHorizontal, Server, ShieldCheck, Square, Workflow, X } from 'lucide-react';
-import { connections, items, journeys, regions, snapshot, sourceUrl, type MapItem, type RegionId, type Journey, type Connection } from './map-data';
-import { MapColorLegend } from './MapColorLegend';
-import { concepts } from './concepts';
-import { MapViewTabs, type MapView } from './MapViewTabs';
-import { SemanticMap } from './SemanticMap';
-import { semanticScenes } from './semantic-scenes';
-import { exploreConnections, type ReachDirection } from './explore';
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from 'react';
+import { AnimatePresence, domMax, m } from 'motion/react';
+import {
+  Activity,
+  Archive,
+  BookOpen,
+  Boxes,
+  Cloud,
+  Cpu,
+  Database,
+  FileCode2,
+  GitBranch,
+  HardDrive,
+  KeyRound,
+  Layers,
+  Layout,
+  Plug,
+  ShieldCheck,
+} from 'lucide-react';
+import SiteMotion from '../motion/SiteMotion';
 import type { DisplayImage } from '../../lib/site-images';
-import '@xyflow/react/dist/style.css';
+import { formatRollHeader, roll2d6Check } from '../../lib/dice-check';
+import {
+  GLOBAL_BANTERS,
+  HUBS,
+  MACRO_EDGES,
+  QUESTS,
+  SWARM_AGENTS,
+  type BanterSpec,
+  type ChildEdgeSpec,
+  type HubId,
+  type HubSpec,
+  type MacroEdgeSpec,
+  type SocketSide,
+  type SubIconKey,
+  type SubNodeSpec,
+} from './spatial-data';
+import { BottomStageDeck } from './BottomStageDeck';
+import { DiscoBookmark, type TapeEntry } from './DiscoBookmark';
 import './architecture-map.css';
 
-type MapProps = { nom: DisplayImage; nomGuide: DisplayImage; cardCover: DisplayImage };
-type DetailNode = Node<MapItem & {
-  highlighted: boolean; inspected: boolean; muted: boolean; inspect: () => void;
-  sourceSide: Position; targetSide: Position;
+export type MapProps = {
+  nom: DisplayImage;
+  nomGuide: DisplayImage;
   cardCover: DisplayImage;
-  explain: (term: string) => void;
-  delivery?: 'processing' | 'delivered' | 'waiting';
-  simulation?: {
-    draft: string; onDraft: (value: string) => void; onSend: () => void; onStop: () => void;
-    playing: boolean; status: string;
+};
+
+interface CameraState {
+  x: number;
+  y: number;
+  k: number;
+}
+
+const SUB_COMPACT_H = 84;
+const SUB_FULL_H = 148;
+
+const SUB_ICONS: Record<SubIconKey, typeof Layout> = {
+  view: Layout,
+  codec: Boxes,
+  story: GitBranch,
+  lore: BookOpen,
+  work: Activity,
+  compose: Layers,
+  loop: Cpu,
+  gate: ShieldCheck,
+  sqlite: Database,
+  bytes: HardDrive,
+  secret: KeyRound,
+  host: Plug,
+  script: FileCode2,
+  adapter: Archive,
+  cloud: Cloud,
+};
+
+function getWorldBounds() {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minY = Infinity;
+  let maxY = -Infinity;
+  const expand = (x: number, y: number) => {
+    if (x < minX) minX = x;
+    if (x > maxX) maxX = x;
+    if (y < minY) minY = y;
+    if (y > maxY) maxY = y;
   };
-}, 'detail'>;
-type RegionNode = Node<{
-  region: RegionId; title: string; subtitle: string; inspect: () => void;
-}, 'region'>;
-const regionLabels = { client: '界面入口', server: '本地服务', runtime: '运行编排', storage: '本地数据', extensions: '扩展能力', external: '外部模型' };
-const regionIcons = { client: Monitor, server: Server, runtime: Workflow, storage: Database, extensions: Puzzle, external: Cloud };
-
-function TermText({ text, explain }: { text: string; explain: (term: string) => void }) {
-  return <>{text.split(/\b(Lore|Preset|Timeline|Branch|State|Session|Run|inputNodeId)\b/g).map((part, index) =>
-    concepts[part] ? <button key={index} className="am-term" onClick={() => explain(part)} aria-label={`解释 ${part}`} data-definition={concepts[part].summary}>{part}</button> : part,
-  )}</>;
-}
-
-function Detail({ data }: NodeProps<DetailNode>) {
-  const Icon = regionIcons[data.region];
-  const title = <button className="am-node-title" onClick={data.inspect} aria-label={`查看 ${data.title}`} aria-pressed={data.inspected}><strong>{data.title}</strong></button>;
-  const summary = <span className="am-node-summary"><TermText text={data.summary} explain={data.explain} /></span>;
-  const shape = data.id === 'file' || data.id === 'card-import' ? 'photo'
-    : data.id === 'session' || data.id === 'narrative-input' ? 'conversation'
-    : data.id === 'tools' ? 'permit'
-    : data.region === 'storage' ? 'ledger'
-    : data.region === 'server' || data.id === 'api' ? 'ticket'
-    : data.region === 'extensions' || data.id === 'extension-ui' ? 'patch'
-    : data.region === 'external' || data.id === 'gateway' ? 'signal'
-    : 'note';
-  return (
-    <div data-category={data.region} className={`am-node am-shape-${shape}${data.simulation ? ' am-simulation-node' : ''}${data.highlighted ? ' is-highlighted' : ''}${data.inspected ? ' is-inspected' : ''}${data.muted ? ' is-muted' : ''}${data.delivery ? ` is-${data.delivery}` : ''}`} aria-busy={data.delivery === 'processing'}>
-      <Handle type="target" position={data.targetSide} />
-      <div className="am-node-content nopan" onClick={event => { if (!(event.target as Element).closest('button, textarea, form')) data.inspect(); }}>
-        {data.simulation ? <>
-          {title}
-          <form className="am-simulation-form nodrag nowheel" aria-label="发送正文模拟" onSubmit={event => { event.preventDefault(); data.simulation!.onSend(); }}>
-            <textarea aria-label="模拟正文" value={data.simulation.draft} disabled={data.simulation.playing}
-              onChange={event => data.simulation!.onDraft(event.target.value)} placeholder="Nom，打开那本书。" />
-            <div className="am-simulation-actions">
-              <small>文档模拟 · 不调用模型</small>
-              {data.simulation.playing
-                ? <button key="stop" type="button" onClick={data.simulation.onStop} aria-label="停止模拟" title="停止模拟"><Square size={16} /></button>
-                : <button key="send" type="submit" disabled={!data.simulation.draft.trim()} aria-label="发送模拟正文" title="发送模拟正文"><SendHorizontal size={18} /></button>}
-            </div>
-            <output aria-live="polite">{data.simulation.status}</output>
-          </form>
-        </> : shape === 'photo' ? <>
-          <span className="am-photo"><img src={data.cardCover.src} srcSet={data.cardCover.srcSet} sizes="64px" width={data.cardCover.width} height={data.cardCover.height} alt="竖版角色卡封面示例" draggable={false} /></span>
-          <span className="am-node-copy">{title}{summary}</span>
-          <small className="am-photo-caption">原始字节与资源</small><span className="am-word-sticker am-card-sticker">CARD</span>
-        </> : shape === 'ledger' ? <>
-          <span className="am-ledger-heading"><Database size={16} /><small>{data.kind}</small></span>
-          {title}{summary}
-          <span className="am-ledger-rule" aria-hidden="true" />
-        </> : shape === 'ticket' ? <>
-          <span className="am-ticket-header">{title}<Icon size={20} /></span>
-          {summary}
-          <small className="am-ticket-footer">{data.kind} <span>↗ {regionLabels[data.region]}</span></small>
-        </> : shape === 'conversation' ? <>
-          <span className="am-conversation-icon" aria-hidden="true"><MessageCircle size={22} /></span>
-          {title}{summary}
-        </> : shape === 'permit' ? <>
-          <span className="am-permit-seal" aria-hidden="true"><ShieldCheck size={28} /></span>
-          <span className="am-node-copy">{title}{summary}</span>
-          <small className="am-permit-label am-word-sticker">授权后执行</small>
-        </> : shape === 'patch' ? <>
-          {title}{summary}
-          <span className="am-patch-footer"><Puzzle size={18} /><small>安装身份 · 能力</small></span>
-          {data.id === 'host' && <span className="am-icon-sticker" aria-hidden="true"><Puzzle size={21} /></span>}
-        </> : shape === 'signal' ? <>
-          <span className="am-signal-header"><Cloud size={25} /><small>{data.region === 'external' ? 'NETWORK' : 'MODEL ROUTE'}</small></span>
-          {title}{summary}
-        </> : <>
-          {title}{summary}
-          <span className="am-note-footer"><small>{regionLabels[data.region]}</small><Icon size={16} /></span>
-          {data.id === 'loop' && <span className="am-word-sticker am-run-sticker">RUN</span>}
-        </>}
-      </div>
-      <Handle type="source" position={data.sourceSide} />
-    </div>
-  );
-}
-
-const systemPorts: Record<RegionId, { id: string; type: 'source' | 'target'; side: Position; offset: number }[]> = {
-  client: [{ id: 'server', type: 'source', side: Position.Right, offset: 300 }],
-  server: [
-    { id: 'client', type: 'target', side: Position.Left, offset: 300 },
-    { id: 'runtime', type: 'source', side: Position.Right, offset: 300 },
-    { id: 'media', type: 'source', side: Position.Bottom, offset: 380 },
-    { id: 'platform', type: 'target', side: Position.Bottom, offset: 620 },
-  ],
-  runtime: [
-    { id: 'server', type: 'target', side: Position.Left, offset: 300 },
-    { id: 'extensions', type: 'target', side: Position.Left, offset: 1000 },
-    { id: 'data', type: 'source', side: Position.Bottom, offset: 300 },
-    { id: 'model', type: 'source', side: Position.Bottom, offset: 600 },
-  ],
-  storage: [
-    { id: 'media', type: 'target', side: Position.Top, offset: 590 },
-    { id: 'domain', type: 'target', side: Position.Bottom, offset: 590 },
-  ],
-  extensions: [
-    { id: 'runtime', type: 'source', side: Position.Right, offset: 160 },
-    { id: 'platform', type: 'source', side: Position.Top, offset: 170 },
-  ],
-  external: [{ id: 'model', type: 'target', side: Position.Top, offset: 600 }],
-};
-
-function Region({ data }: NodeProps<RegionNode>) {
-  return <div data-category={data.region} className={`am-group-label am-system-${data.region}`}>
-    <button onClick={data.inspect} aria-label={`查看 ${data.title} 模块`}>
-      <h2>{data.title}</h2><p>{data.subtitle}</p>
-    </button>
-    {data.region === 'storage' && <span className="am-word-sticker am-group-sticker">LOCAL FIRST</span>}
-    {data.region === 'extensions' && <span className="am-word-sticker am-group-sticker">PLUG IN</span>}
-    {systemPorts[data.region].map(port => <Handle key={port.id} id={port.id} type={port.type} position={port.side}
-      style={port.side === Position.Top || port.side === Position.Bottom ? { left: port.offset } : { top: port.offset }} />)}
-  </div>;
-}
-
-type SystemEdge = Edge<{ viaY?: number }, 'system'>;
-function SystemConnection({ id, sourceX, sourceY, targetX, targetY, data, label, style, markerEnd }: EdgeProps<SystemEdge>) {
-  const viaY = data?.viaY;
-  const path = viaY === undefined ? `M${sourceX},${sourceY} L${targetX},${targetY}`
-    : `M${sourceX},${sourceY} L${sourceX},${viaY} L${targetX},${viaY} L${targetX},${targetY}`;
-  return <>
-    <BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
-    <EdgeLabelRenderer><span className="am-system-edge-label" style={{
-      transform: `translate(-50%, -50%) translate(${(sourceX + targetX) / 2}px, ${viaY ?? (sourceY + targetY) / 2}px)`,
-    }}>{label}</span></EdgeLabelRenderer>
-  </>;
-}
-
-const nodeTypes = { detail: Detail, region: Region };
-const edgeTypes = { system: SystemConnection };
-// The overview uses system-boundary corridors; detailed calls remain in the journeys.
-const systemConnections: SystemEdge[] = [
-  { id: 'system-client-server', source: 'client', sourceHandle: 'server', target: 'server', targetHandle: 'client', label: 'HTTP · 文件 / RPC' },
-  { id: 'system-server-runtime', source: 'server', sourceHandle: 'runtime', target: 'runtime', targetHandle: 'server', label: '领域调用' },
-  { id: 'system-server-storage', source: 'server', sourceHandle: 'media', target: 'storage', targetHandle: 'media', label: '媒体字节写入', data: { viaY: 720 } },
-  { id: 'system-runtime-storage', source: 'runtime', sourceHandle: 'data', target: 'storage', targetHandle: 'domain', label: '领域读写 · SQLite', data: { viaY: 1520 } },
-  { id: 'system-extension-runtime', source: 'extensions', sourceHandle: 'runtime', target: 'runtime', targetHandle: 'extensions', label: '受控能力贡献' },
-  { id: 'system-extension-server', source: 'extensions', sourceHandle: 'platform', target: 'server', targetHandle: 'platform', label: '平台能力注册', data: { viaY: 720 } },
-  { id: 'system-runtime-provider', source: 'runtime', sourceHandle: 'model', target: 'external', targetHandle: 'model', label: '模型请求', style: { strokeDasharray: '8 6' } },
-];
-const connectionById = new Map(connections.map(connection => [connection.id, connection]));
-const connectionKinds = { call: '调用', write: '写入', read: '读取', return: '返回' };
-const regionColumns = { client: 2, server: 2, runtime: 2, storage: 3, extensions: 1, external: 1 };
-
-const examples: Record<string, { title: string; text: string }> = {
-  lore: { title: '让 Nom 记得图书馆规则', text: '把“借阅规则”作为 Lore 挂到故事助手的 Preset。保存资源后，还需满足条目启用、激活求值与编排条件，才会在本轮发送给模型。' },
-  adoption: { title: '让扩展加入 Nom 的故事', text: 'Card 显式采用一个参与 Timeline 的扩展后，新创建的故事线会初始化该扩展的 State；全局安装扩展仅提供能力可用性，需由 Card 按需声明采用。' },
-  import: { title: 'Nom 的角色包', text: '假设选中 nom.loomcard.zip：媒体先保存为 Blob，随后导入 Card 与资源。此时还没有故事线或 Session。' },
-  timeline: { title: '让 Nom 的故事开始', text: '从已导入的 Card 开始游玩，生成 Timeline、初始状态和 Opening；Agent 的工作历史仍独立存在。' },
-  submit: { title: '“Nom，打开那本书。”', text: '这句话先成为 Narrative Input，再把该节点的身份交给 Session 创建 Run。投递失败不会抹去这句话。' },
-  agent: { title: 'Nom 翻开书后的下一幕', text: '模型可请求授权工具来提交剧情。最终回复作为助手工作输出保存，需通过写入工具才成为下一段正文。' },
-  extension: { title: '为故事加一个扩展', text: '安装一个扩展包时，安装记录、资源导入与模块启用分步管理；安装并启用后，还需当前故事或预设满足条件才会实际调用。' },
-};
-
-function MapCanvas({ nom, nomGuide, cardCover, view, setView }: MapProps & { view: 'modules' | 'flows'; setView: (view: MapView) => void }) {
-  const flow = useReactFlow<DetailNode | RegionNode, Edge>();
-  const [journeyId, setJourneyId] = useState('import');
-  const [selectedId, setSelectedId] = useState<string>();
-  const [selectedConcept, setSelectedConcept] = useState<string>();
-  const [activeStep, setActiveStep] = useState<number>();
-  const [query, setQuery] = useState('');
-  const [zoom, setZoom] = useState(1);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [draft, setDraft] = useState('Nom，打开那本书。');
-  const [simulationStep, setSimulationStep] = useState<number>();
-  const [reachDirection, setReachDirection] = useState<ReachDirection>('direct');
-  const [exploredJourney, setExploredJourney] = useState<Journey>();
-  const journey = view === 'flows' ? exploredJourney ?? journeys.find(value => value.id === journeyId) : undefined;
-  useEffect(() => {
-    function revealSearchTarget() {
-      const target = new URLSearchParams(window.location.hash.slice(1));
-      const moduleId = target.get('module');
-      const conceptName = target.get('concept');
-      const pathId = target.get('journey');
-      if (moduleId && [...items, ...regions].some(item => item.id === moduleId)) {
-        setView('modules'); setSelectedId(moduleId); setSelectedConcept(undefined); setSidebarOpen(true);
-      } else if (conceptName && Object.hasOwn(concepts, conceptName)) {
-        setView('modules'); setSelectedConcept(conceptName); setSelectedId(undefined); setSidebarOpen(true);
-      } else if (pathId && journeys.some(item => item.id === pathId)) {
-        setView('flows'); setJourneyId(pathId); setExploredJourney(undefined); setSelectedId(undefined); setSelectedConcept(undefined); setSidebarOpen(true);
-      }
+  for (const h of HUBS) {
+    expand(h.x - h.w / 2, h.y - h.h / 2);
+    expand(h.x + h.w / 2, h.y + h.h / 2);
+    for (const c of h.children) {
+      expand(c.wx - c.w / 2, c.wy - SUB_FULL_H / 2);
+      expand(c.wx + c.w / 2, c.wy + SUB_FULL_H / 2);
     }
-    revealSearchTarget();
-    window.addEventListener('hashchange', revealSearchTarget);
-    return () => window.removeEventListener('hashchange', revealSearchTarget);
-  }, [setView]);
-  const concept = selectedConcept ? concepts[selectedConcept] : undefined;
-  const simulationActive = journey?.id === 'submit' && simulationStep !== undefined;
-  const simulationPlaying = simulationActive && simulationStep < journey.steps.length;
-  const simulationStatus = !simulationActive ? 'Nom 的一轮故事 · 模拟'
-    : simulationPlaying ? `${simulationStep + 1}/${journey.steps.length} · ${journey.steps[simulationStep].title}${simulationStep >= 4 ? ' · 正文已保存' : ''}`
-      : '模拟完成 · 正文先保存，再进入 Agent Run';
-  useEffect(() => {
-    if (!simulationPlaying) return;
-    // ponytail: 固定节拍仅用于文档演示；真实耗时与状态必须来自实际事件。
-    const timer = window.setTimeout(() => setSimulationStep(simulationStep + 1), 950);
-    return () => window.clearTimeout(timer);
-  }, [simulationStep, simulationPlaying]);
-  const selected = items.find(item => item.id === selectedId);
-  const reachable = selected ? exploreConnections(selected.id, reachDirection, connections) : new Map<string, Connection[]>();
-  const relatedJourneys = selected ? journeys.filter(value => value.steps.some(step => {
-    const edge = connectionById.get(step.edge)!;
-    return edge.source === selected.id || edge.target === selected.id;
-  })) : [];
-  const selectedRegion = regions.find(region => region.id === selectedId);
-  const pathItems = new Set(journey?.steps.flatMap(step => {
-    const edge = connectionById.get(step.edge)!;
-    return [edge.source, edge.target];
-  }) ?? []);
-  const pathSequence = journey ? [
-    connectionById.get(journey.steps[0].edge)!.source,
-    ...journey.steps.map(step => connectionById.get(step.edge)!.target),
-  ] : [];
-  const sceneItems = journey ? pathSequence.map((id, index) => {
-    const row = Math.floor(index / 3);
-    const column = row % 2 ? 2 - index % 3 : index % 3;
-    return {
-      item: items.find(item => item.id === id)!,
-      id: `step-node-${index}`,
-      position: { x: 20 + column * 420, y: 40 + row * 310 },
-      sourceSide: index % 3 === 2 ? Position.Bottom : row % 2 ? Position.Left : Position.Right,
-      targetSide: index > 0 && index % 3 === 0 ? Position.Top : row % 2 ? Position.Right : Position.Left,
-    };
-  }) : items.map(item => {
-    const index = items.filter(value => value.region === item.region).findIndex(value => value.id === item.id);
-    const columns = regionColumns[item.region];
-    return {
-      item, id: item.id,
-      position: { x: 40 + index % columns * 420, y: 120 + Math.floor(index / columns) * 260 },
-      sourceSide: Position.Right, targetSide: Position.Left,
-    };
+  }
+  return { minX: minX - 48, maxX: maxX + 48, minY: minY - 48, maxY: maxY + 48, w: maxX - minX + 96, h: maxY - minY + 96 };
+}
+
+const WORLD_BOUNDS = getWorldBounds();
+
+function buildBezierEdge(
+  sx: number,
+  sy: number,
+  snx: number,
+  sny: number,
+  tx: number,
+  ty: number,
+  tnx: number,
+  tny: number,
+  labelSide: 1 | -1 = -1,
+  labelOff = 22,
+  portGap = 6,
+) {
+  const dist = Math.hypot(tx - sx, ty - sy);
+  if (dist < 14) return null;
+
+  const tipX = tx + tnx * portGap;
+  const tipY = ty + tny * portGap;
+
+  const handleLen = Math.max(52, Math.min(185, dist * 0.44));
+  const c1x = sx + snx * handleLen;
+  const c1y = sy + sny * handleLen;
+  const c2x = tipX + tnx * handleLen;
+  const c2y = tipY + tny * handleLen;
+
+  const mx = 0.125 * sx + 0.375 * c1x + 0.375 * c2x + 0.125 * tipX;
+  const my = 0.125 * sy + 0.375 * c1y + 0.375 * c2y + 0.125 * tipY;
+
+  const dtx = 0.75 * (c1x - sx) + 1.5 * (c2x - c1x) + 0.75 * (tipX - c2x);
+  const dty = 0.75 * (c1y - sy) + 1.5 * (c2y - c1y) + 0.75 * (tipY - c2y);
+  const tLen = Math.hypot(dtx, dty) || 1;
+  const onx = (-dty / tLen) * labelSide;
+  const ony = (dtx / tLen) * labelSide;
+
+  const lx = mx + onx * labelOff;
+  const ly = my + ony * labelOff;
+
+  const ux = -tnx;
+  const uy = -tny;
+  const headLen = 7.8;
+  const headHalfW = 3.5;
+  const baseX = tipX - ux * headLen;
+  const baseY = tipY - uy * headLen;
+  const alx = baseX - uy * headHalfW;
+  const aly = baseY + ux * headHalfW;
+  const arx = baseX + uy * headHalfW;
+  const ary = baseY - ux * headHalfW;
+
+  let calloutTx = '-50%';
+  let calloutTy = '-50%';
+  if (Math.abs(onx) > Math.abs(ony)) {
+    calloutTx = onx > 0 ? '6px' : 'calc(-100% - 6px)';
+  } else {
+    calloutTy = ony < 0 ? 'calc(-100% - 3px)' : '4px';
+  }
+
+  return {
+    d: `M${sx.toFixed(1)},${sy.toFixed(1)} C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${baseX.toFixed(1)},${baseY.toFixed(1)}`,
+    sx,
+    sy,
+    tx,
+    ty,
+    mx,
+    my,
+    lx,
+    ly,
+    calloutTransform: `translate(${calloutTx}, ${calloutTy})`,
+    arrowPoints: `${tipX.toFixed(1)},${tipY.toFixed(1)} ${alx.toFixed(1)},${aly.toFixed(1)} ${arx.toFixed(1)},${ary.toFixed(1)}`,
+  };
+}
+
+function getHubSocket(
+  hub: HubSpec,
+  side: SocketSide,
+  off = 0,
+): { x: number; y: number; nx: number; ny: number } {
+  const hw = hub.w / 2;
+  const hh = hub.h / 2;
+  if (side === 'right') return { x: hub.x + hw, y: hub.y + off * hub.h, nx: 1, ny: 0 };
+  if (side === 'left') return { x: hub.x - hw, y: hub.y + off * hub.h, nx: -1, ny: 0 };
+  if (side === 'bottom') return { x: hub.x + off * hub.w, y: hub.y + hh, nx: 0, ny: 1 };
+  return { x: hub.x + off * hub.w, y: hub.y - hh, nx: 0, ny: -1 };
+}
+
+function getSubSocket(
+  sub: SubNodeSpec,
+  side: SocketSide,
+  off = 0,
+  isExpanded = false,
+): { x: number; y: number; nx: number; ny: number } {
+  const scale = isExpanded ? 1 : 0.9;
+  const w = sub.w * scale;
+  const h = (isExpanded ? SUB_FULL_H : SUB_COMPACT_H) * scale;
+  const hw = w / 2;
+  const hh = h / 2;
+  if (side === 'right') return { x: sub.wx + hw, y: sub.wy + off * h, nx: 1, ny: 0 };
+  if (side === 'left') return { x: sub.wx - hw, y: sub.wy + off * h, nx: -1, ny: 0 };
+  if (side === 'bottom') return { x: sub.wx + off * w, y: sub.wy + hh, nx: 0, ny: 1 };
+  return { x: sub.wx + off * w, y: sub.wy - hh, nx: 0, ny: -1 };
+}
+
+export default function ArchitectureMap(_props: MapProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const selFrameRef = useRef<HTMLDivElement>(null);
+
+  // Camera state + smooth 60fps lerp refs
+  const [cam, setCam] = useState<CameraState>({ x: 0, y: 0, k: 0.46 });
+  const camRef = useRef<CameraState>({ x: 0, y: 0, k: 0.46 });
+  const targetRef = useRef<CameraState>({ x: 0, y: 0, k: 0.46 });
+
+  // Mouse normalized coords for 3D selection frame parallax (direct 60fps DOM loop like V8!)
+  const mouseRef = useRef({ x: 0, y: 0, tx: 0, ty: 0 });
+  const selBoxRef = useRef({ x: 0, y: 0, w: 326, h: 264, init: false });
+
+  // Pan drag state
+  const dragRef = useRef({
+    active: false,
+    pointerId: -1,
+    startX: 0,
+    startY: 0,
+    camStartX: 0,
+    camStartY: 0,
+    moved: false,
   });
-  const matches = query.trim() ? items.filter(item =>
-    `${item.id} ${item.title} ${item.kind} ${item.summary} ${item.detail} ${item.boundary} ${item.source.path}`.toLowerCase().includes(query.trim().toLowerCase()),
-  ) : [];
 
-  function focusNodes(ids: string[]) {
-    const bounds = flow.getNodesBounds(ids);
-    if (ids.length === 1) {
-      void flow.setCenter(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, { zoom: 1.15, duration: 320 });
-    } else {
-      void flow.fitBounds(bounds, { padding: 0.15, duration: 320 });
+  // Selection, focus & bookmark state (Bookmark closed initially for full-bleed whitespace)
+  const [focusedHubId, setFocusedHubId] = useState<HubId | null>(null);
+  const [selectedHubId, setSelectedHubId] = useState<HubId>('runtime');
+  const [selectedSubId, setSelectedSubId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [bookmarkOpen, setBookmarkOpen] = useState(false);
+  const [tape, setTape] = useState<TapeEntry[]>([]);
+  const [contractRevealed, setContractRevealed] = useState(false);
+  const [usedBanterIds, setUsedBanterIds] = useState<string[]>([]);
+  const [globalBanterIdx, setGlobalBanterIdx] = useState(0);
+  const tapeIdRef = useRef(1);
+  const lastTapeKeyRef = useRef<string | null>(null);
+
+  // Quest state
+  const [activeQuest, setActiveQuest] = useState<'free' | 'turn' | 'lore'>('free');
+  const [questStepIdx, setQuestStepIdx] = useState(0);
+
+  // Swarm Computer Use Cursors state
+  const [swarmEnabled, setSwarmEnabled] = useState(true);
+  const [userIdle, setUserIdle] = useState(true);
+  const [swarmIndices, setSwarmIndices] = useState<number[]>(() => SWARM_AGENTS.map(() => 0));
+  const [swarmPing, setSwarmPing] = useState(0);
+  const idleTimerRef = useRef<number | null>(null);
+
+  // Ambient canvas writing tick
+  const [ambientStep, setAmbientStep] = useState(0);
+
+  const hubById = useMemo(() => {
+    const map = new Map<HubId, HubSpec>();
+    for (const h of HUBS) map.set(h.id, h);
+    return map;
+  }, []);
+
+  const subById = useMemo(() => {
+    const map = new Map<string, SubNodeSpec>();
+    for (const h of HUBS) {
+      for (const c of h.children) map.set(c.id, c);
     }
-  }
+    return map;
+  }, []);
 
-  function inspect(id: string, focus = false) {
-    setSelectedId(id);
-    setReachDirection('direct');
-    setSelectedConcept(undefined);
-    setSidebarOpen(true);
-    if (focus) {
-      const visible = sceneItems.find(record => record.item.id === id);
-      if (visible) focusNodes([visible.id]);
-      else {
-        setView('modules');
-        setActiveStep(undefined);
-        const item = items.find(item => item.id === id)!;
-        const region = regions.find(region => region.id === item.region)!;
-        void flow.setCenter(region.x + region.width / 2, region.y + region.height / 2, { zoom: 1.15, duration: 320 });
+  const activeHub = hubById.get(selectedHubId) ?? HUBS[1];
+  const activeSub = selectedSubId ? subById.get(selectedSubId) ?? null : null;
+
+  // Keep latest selection target in ref for 60fps screen-space 3D parallax selection frame
+  const selTargetRef = useRef<{ cx: number; cy: number; w: number; h: number; accent: string }>({
+    cx: activeHub.x,
+    cy: activeHub.y,
+    w: activeHub.w,
+    h: activeHub.h,
+    accent: activeHub.accent,
+  });
+
+  useEffect(() => {
+    if (activeSub) {
+      const isExpanded = focusedHubId === activeSub.parentId;
+      const scale = isExpanded ? 1 : 0.9;
+      selTargetRef.current = {
+        cx: activeSub.wx,
+        cy: activeSub.wy,
+        w: activeSub.w * scale,
+        h: (isExpanded ? SUB_FULL_H : SUB_COMPACT_H) * scale,
+        accent: activeHub.accent,
+      };
+    } else {
+      selTargetRef.current = {
+        cx: activeHub.x,
+        cy: activeHub.y,
+        w: activeHub.w,
+        h: activeHub.h,
+        accent: activeHub.accent,
+      };
+    }
+  }, [activeHub, activeSub, focusedHubId]);
+
+  // Unified 60fps loop: inertial camera lerp + V8 screen-space 3D parallax selection frame
+  useEffect(() => {
+    let rafId = 0;
+    const tick = () => {
+      // 1. Camera lerp
+      const cur = camRef.current;
+      const tgt = targetRef.current;
+      const dx = tgt.x - cur.x;
+      const dy = tgt.y - cur.y;
+      const dk = tgt.k - cur.k;
+      if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15 || Math.abs(dk) > 0.0005) {
+        const next = {
+          x: cur.x + dx * 0.14,
+          y: cur.y + dy * 0.14,
+          k: cur.k + dk * 0.14,
+        };
+        camRef.current = next;
+        setCam(next);
+      }
+
+      // 2. Smooth mouse lerp
+      const ms = mouseRef.current;
+      ms.x += (ms.tx - ms.x) * 0.09;
+      ms.y += (ms.ty - ms.y) * 0.09;
+
+      // 3. Screen-space 3D parallax selection frame (EXACT V8 feel)
+      const frameEl = selFrameRef.current;
+      if (frameEl) {
+        const st = selTargetRef.current;
+        const c = camRef.current;
+        const pad = 12;
+        const tx = c.x + (st.cx - st.w / 2) * c.k - pad;
+        const ty = c.y + (st.cy - st.h / 2) * c.k - pad;
+        const tw = st.w * c.k + pad * 2;
+        const th = st.h * c.k + pad * 2;
+
+        const sb = selBoxRef.current;
+        if (!sb.init) {
+          sb.x = tx;
+          sb.y = ty;
+          sb.w = tw;
+          sb.h = th;
+          sb.init = true;
+        } else {
+          sb.x += (tx - sb.x) * 0.22;
+          sb.y += (ty - sb.y) * 0.22;
+          sb.w += (tw - sb.w) * 0.22;
+          sb.h += (th - sb.h) * 0.22;
+        }
+
+        const px = ms.x * 18;
+        const py = ms.y * 14;
+        const rotY = ms.x * 5.5;
+        const rotX = -ms.y * 4.5;
+
+        frameEl.style.width = `${sb.w.toFixed(1)}px`;
+        frameEl.style.height = `${sb.h.toFixed(1)}px`;
+        frameEl.style.setProperty('--sel-color', st.accent);
+        frameEl.style.transform = `translate3d(${(sb.x + px).toFixed(2)}px, ${(sb.y + py).toFixed(2)}px, 28px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+      }
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  const computeFitCamera = useCallback((): CameraState => {
+    const el = stageRef.current;
+    const vw = el ? el.clientWidth : window.innerWidth;
+    const vh = el ? el.clientHeight : window.innerHeight;
+    // Bottom dock is collapsed by default (~48px) and bookmark closed by default -> generous overview zoom!
+    const padX = vw < 768 ? 28 : 88;
+    const padTop = 64;
+    const padBottom = 74;
+    const usableW = Math.max(320, vw - padX * 2);
+    const usableH = Math.max(260, vh - padTop - padBottom);
+    const k = Math.min(0.62, Math.max(0.28, Math.min(usableW / (WORLD_BOUNDS.w + 80), usableH / (WORLD_BOUNDS.h + 80))));
+    const worldCx = (WORLD_BOUNDS.minX + WORLD_BOUNDS.maxX) / 2;
+    const worldCy = (WORLD_BOUNDS.minY + WORLD_BOUNDS.maxY) / 2;
+    const viewCx = vw / 2;
+    const viewCy = padTop + usableH / 2;
+    return {
+      x: viewCx - worldCx * k,
+      y: viewCy - worldCy * k,
+      k,
+    };
+  }, []);
+
+  const fitView = useCallback(
+    (immediate = false) => {
+      setFocusedHubId(null);
+      setSelectedSubId(null);
+      const next = computeFitCamera();
+      targetRef.current = next;
+      if (immediate) {
+        camRef.current = next;
+        setCam(next);
+      }
+    },
+    [computeFitCamera],
+  );
+
+  const focusCameraOnWorld = useCallback(
+    (wx: number, wy: number, targetK: number, assumeBookmarkOpen = true) => {
+      const el = stageRef.current;
+      const vw = el ? el.clientWidth : window.innerWidth;
+      const vh = el ? el.clientHeight : window.innerHeight;
+      const rightReserve = assumeBookmarkOpen && vw >= 960 ? 380 : 0;
+      const viewCx = (vw - rightReserve) / 2;
+      const viewCy = (vh - 48) / 2;
+      const clampedK = Math.min(1.25, Math.max(0.36, targetK * (vw < 768 ? 0.68 : 1)));
+      targetRef.current = {
+        x: viewCx - wx * clampedK,
+        y: viewCy - wy * clampedK,
+        k: clampedK,
+      };
+    },
+    [],
+  );
+
+  const pushTape = useCallback((entries: Omit<TapeEntry, 'id'>[], dedupeKey?: string) => {
+    if (dedupeKey && lastTapeKeyRef.current === dedupeKey) return;
+    lastTapeKeyRef.current = dedupeKey ?? null;
+    setTape((prev) => {
+      const appended = entries.map((e) => ({ ...e, id: tapeIdRef.current++ }));
+      return [...prev.slice(-16), ...appended];
+    });
+  }, []);
+
+  const markUserActive = useCallback(() => {
+    setUserIdle(false);
+    if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+    idleTimerRef.current = window.setTimeout(() => {
+      setUserIdle(true);
+    }, 5200);
+  }, []);
+
+  // Initial fit + Esc shortcut + resize + URL hash deep-link
+  useEffect(() => {
+    fitView(true);
+
+    const hash = window.location.hash.replace(/^#/, '');
+    if (hash) {
+      const params = new URLSearchParams(hash);
+      const modId = params.get('module');
+      const hubParam = params.get('hub') as HubId | null;
+      if (modId && subById.has(modId)) {
+        const sub = subById.get(modId)!;
+        const hub = hubById.get(sub.parentId)!;
+        setSelectedHubId(hub.id);
+        setFocusedHubId(hub.id);
+        setSelectedSubId(sub.id);
+        setBookmarkOpen(true);
+        pushTape([
+          { kind: 'action', text: `直达模块：${sub.title}` },
+          { kind: 'lead', text: sub.lead },
+          { kind: 'skill', title: sub.skillTitle, text: sub.skillText },
+        ]);
+        window.setTimeout(() => {
+          focusCameraOnWorld(sub.wx, sub.wy, 0.96, true);
+        }, 120);
+      } else if (hubParam && hubById.has(hubParam)) {
+        const hub = hubById.get(hubParam)!;
+        setSelectedHubId(hub.id);
+        setFocusedHubId(hub.id);
+        setBookmarkOpen(true);
+        pushTape([
+          { kind: 'action', text: `直达模块：${hub.title}` },
+          { kind: 'lead', text: hub.lead },
+          { kind: 'skill', title: hub.skillTitle, text: hub.skillText },
+        ]);
+        window.setTimeout(() => {
+          focusCameraOnWorld(hub.focusX, hub.focusY, hub.focusK, true);
+        }, 120);
       }
     }
-  }
 
-  function explain(term: string) {
-    setSelectedConcept(term);
-    setSelectedId(undefined);
-    setSidebarOpen(true);
-  }
-
-  function chooseJourney(id: string) {
-    setExploredJourney(undefined);
-    setView(id === 'overview' ? 'modules' : 'flows');
-    if (id !== 'overview' && id !== 'explored') setJourneyId(id);
-    setSelectedId(undefined);
-    setSelectedConcept(undefined);
-    setActiveStep(undefined);
-    setQuery('');
-    setSimulationStep(undefined);
-    const chosen = journeys.find(value => value.id === id);
-    if (chosen) {
-      const rowCount = Math.ceil((chosen.steps.length + 1) / 3);
-      void flow.fitBounds({ x: 20, y: 40, width: 1100, height: (rowCount - 1) * 310 + 140 }, { padding: 0.12, duration: 320 });
-    } else if (id === 'overview') {
-      void flow.fitBounds({ x: 0, y: 0, width: 2840, height: 1940 }, { padding: 0.12, duration: 320 });
-    }
-  }
-
-  function showRoute(targetId: string) {
-    const route = reachable.get(targetId);
-    if (!route?.length) return;
-    const first = items.find(item => item.id === route[0].source)!;
-    const last = items.find(item => item.id === route[route.length - 1].target)!;
-    chooseJourney('explored');
-    setExploredJourney({
-      id: 'explored', title: `${first.title} → ${last.title}`,
-      summary: `沿地图中已记录的箭头连接，展示一条 ${route.length} 步的最短关系路径。`,
-      boundary: '展示两个模块间沿图上连线的最短关系路径，具体的触发条件与权限校验以各节点的边界及操作流程为准。',
-      steps: route.map(edge => ({ edge: edge.id, title: edge.label,
-        detail: `${items.find(item => item.id === edge.source)!.title} → ${items.find(item => item.id === edge.target)!.title} · ${connectionKinds[edge.kind]}` })),
-    });
-    setSidebarOpen(true);
-    const rowCount = Math.ceil((route.length + 1) / 3);
-    void flow.fitBounds({ x: 20, y: 40, width: 1100, height: (rowCount - 1) * 310 + 140 }, { padding: 0.12, duration: 320 });
-  }
-
-  const nodes: (DetailNode | RegionNode)[] = [
-    ...(journey ? [] : regions.map(region => ({
-      id: region.id, type: 'region' as const, position: { x: region.x, y: region.y },
-      data: {
-        region: region.id, title: region.title, subtitle: region.subtitle,
-        inspect: () => { setSelectedId(region.id); setSelectedConcept(undefined); setSidebarOpen(true); },
-      },
-      style: { width: region.width, height: region.height },
-      draggable: false, selectable: false, focusable: false,
-    }))),
-    ...sceneItems.map<DetailNode>((record, index) => ({
-      id: record.id, type: 'detail' as const,
-      parentId: journey ? undefined : record.item.region,
-      position: record.position,
-      data: {
-        ...record.item,
-        cardCover,
-        explain,
-        delivery: simulationActive ? index < simulationStep ? 'delivered' : index <= simulationStep + 1 ? 'processing' : 'waiting' : undefined,
-        simulation: journey?.id === 'submit' && index === 0 ? {
-          draft, onDraft: setDraft, onSend: () => { setSimulationStep(0); setActiveStep(undefined); },
-          onStop: () => setSimulationStep(undefined), playing: simulationPlaying, status: simulationStatus,
-        } : undefined,
-        highlighted: Boolean(journey), inspected: selectedId === record.item.id,
-        muted: !journey && Boolean(selected) && selectedId !== record.item.id && !reachable.has(record.item.id),
-        sourceSide: record.sourceSide, targetSide: record.targetSide,
-        inspect: () => inspect(record.item.id),
-      },
-      draggable: false, selectable: false, focusable: false,
-      style: { width: 260, height: journey?.id === 'submit' && index === 0 ? 230 : 140 },
-    })),
-  ];
-  const edges: Edge[] = journey ? journey.steps.map((step, index) => {
-    const connection = connectionById.get(step.edge)!;
-    const current = simulationActive ? simulationStep === index : activeStep === index;
-    const color = 'var(--am-highlight)';
-    return {
-      id: connection.id, source: `step-node-${index}`, target: `step-node-${index + 1}`, type: 'smoothstep',
-      label: `${index + 1} · ${step.title}`,
-      animated: false, selectable: false, focusable: false,
-      className: simulationActive ? current ? 'am-signal-current' : index < simulationStep ? 'am-signal-done' : 'am-signal-waiting' : undefined,
-      ariaLabel: `${connectionKinds[connection.kind]}：${connection.label}`,
-      zIndex: 1,
-      markerEnd: { type: MarkerType.ArrowClosed, color },
-      style: {
-        stroke: color, strokeWidth: current ? 4 : connection.kind === 'write' ? 3 : 2,
-        strokeDasharray: simulationActive && current ? '12 7' : connection.kind === 'return' ? '8 5' : connection.kind === 'read' ? '2 5' : undefined,
-      },
-      labelStyle: { fill: 'var(--am-ink)', fontSize: 12, fontWeight: 600 },
-      labelBgStyle: { fill: 'var(--am-paper)' },
-      labelBgPadding: [7, 4] as [number, number],
-      labelBgBorderRadius: 3,
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') fitView(false);
     };
-  }) : systemConnections.map(edge => ({
-    ...edge, type: 'system', selectable: false, focusable: false,
-    ariaLabel: String(edge.label), zIndex: 0,
-    markerEnd: { type: MarkerType.ArrowClosed, color: 'var(--am-line)' },
-    style: { stroke: 'var(--am-line)', strokeWidth: 2, ...edge.style },
-  }));
+    const onResize = () => {
+      if (!focusedHubId) fitView(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Swarm Agent autonomous patrol loop
+  useEffect(() => {
+    if (!swarmEnabled || !userIdle) return;
+    const timer = window.setInterval(() => {
+      setSwarmIndices((prev) =>
+        prev.map((idx, agentIdx) => (idx + 1) % SWARM_AGENTS[agentIdx].waypoints.length),
+      );
+      setSwarmPing((p) => p + 1);
+    }, 3400);
+    return () => window.clearInterval(timer);
+  }, [swarmEnabled, userIdle]);
+
+  // Ambient background canvas writing pulse
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setAmbientStep((s) => (s + 1) % 36);
+    }, 260);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Quest progression timer
+  useEffect(() => {
+    if (activeQuest === 'free') return;
+    const quest = QUESTS.find((q) => q.id === activeQuest);
+    if (!quest) return;
+    const step = quest.steps[questStepIdx];
+    if (!step) return;
+
+    const hub = hubById.get(step.hub);
+    const sub = subById.get(step.node);
+    if (hub && sub) {
+      setSelectedHubId(hub.id);
+      setFocusedHubId(hub.id);
+      setSelectedSubId(sub.id);
+      setContractRevealed(false);
+      setBookmarkOpen(true);
+      pushTape([
+        { kind: 'action', text: `${quest.shortTitle} · ${questStepIdx + 1}/${quest.steps.length}` },
+        { kind: 'lead', text: step.beat },
+        { kind: 'skill', title: sub.skillTitle, text: sub.skillText },
+      ]);
+      focusCameraOnWorld(sub.wx, sub.wy, 0.92, true);
+    }
+
+    if (questStepIdx < quest.steps.length - 1) {
+      const nextTimer = window.setTimeout(() => {
+        setQuestStepIdx((i) => i + 1);
+      }, 3600);
+      return () => window.clearTimeout(nextTimer);
+    }
+  }, [activeQuest, questStepIdx, hubById, subById, pushTape, focusCameraOnWorld]);
+
+  // Interactions
+  const handleSelectHub = useCallback(
+    (hub: HubSpec, shouldZoom = false) => {
+      markUserActive();
+      setActiveQuest('free');
+      const alreadySelected = selectedHubId === hub.id && !selectedSubId && bookmarkOpen;
+      setSelectedHubId(hub.id);
+      setSelectedSubId(null);
+      setContractRevealed(false);
+      setBookmarkOpen(true);
+
+      if (shouldZoom || alreadySelected) {
+        setFocusedHubId(hub.id);
+        focusCameraOnWorld(hub.focusX, hub.focusY, hub.focusK, true);
+        pushTape(
+          [
+            { kind: 'action', text: `拆开查看「${hub.title}」` },
+            { kind: 'lead', text: hub.lead },
+            { kind: 'skill', title: hub.skillTitle, text: hub.skillText },
+          ],
+          `hub:${hub.id}`,
+        );
+      } else {
+        pushTape(
+          [
+            { kind: 'action', text: `查看「${hub.title}」` },
+            { kind: 'lead', text: hub.lead },
+            { kind: 'skill', title: hub.skillTitle, text: hub.skillText },
+          ],
+          `hub:${hub.id}`,
+        );
+      }
+    },
+    [bookmarkOpen, focusCameraOnWorld, markUserActive, pushTape, selectedHubId, selectedSubId],
+  );
+
+  const handleSelectSub = useCallback(
+    (sub: SubNodeSpec) => {
+      markUserActive();
+      setActiveQuest('free');
+      const hub = hubById.get(sub.parentId)!;
+      setSelectedHubId(hub.id);
+      setFocusedHubId(hub.id);
+      setSelectedSubId(sub.id);
+      setContractRevealed(false);
+      setBookmarkOpen(true);
+      focusCameraOnWorld(hub.focusX, hub.focusY, Math.max(hub.focusK, 0.9), true);
+      pushTape(
+        [
+          { kind: 'action', text: `看看「${sub.title}」` },
+          { kind: 'lead', text: sub.lead },
+          { kind: 'skill', title: sub.skillTitle, text: sub.skillText },
+        ],
+        `sub:${sub.id}`,
+      );
+    },
+    [focusCameraOnWorld, hubById, markUserActive, pushTape],
+  );
+
+  const handleSelectQuest = useCallback(
+    (q: 'free' | 'turn' | 'lore') => {
+      markUserActive();
+      setActiveQuest(q);
+      setQuestStepIdx(0);
+      if (q === 'free') {
+        fitView(false);
+      }
+    },
+    [fitView, markUserActive],
+  );
+
+  const handleRevealContract = useCallback(() => {
+    if (!activeSub || contractRevealed) return;
+    setContractRevealed(true);
+    pushTape([
+      {
+        kind: 'contract',
+        title: activeSub.title,
+        contract: activeSub.contract,
+        sourceUrl: activeSub.sourceUrl,
+      },
+    ]);
+  }, [activeSub, contractRevealed, pushTape]);
+
+  const handleNextHub = useCallback(() => {
+    const idx = HUBS.findIndex((h) => h.id === selectedHubId);
+    const next = HUBS[(idx + 1) % HUBS.length];
+    handleSelectHub(next, focusedHubId !== null);
+  }, [focusedHubId, handleSelectHub, selectedHubId]);
+
+  const handleNextSub = useCallback(() => {
+    if (!activeHub || !activeSub) return;
+    const idx = activeHub.children.findIndex((c) => c.id === activeSub.id);
+    const next = activeHub.children[(idx + 1) % activeHub.children.length];
+    handleSelectSub(next);
+  }, [activeHub, activeSub, handleSelectSub]);
+
+  const handleTriggerBanter = useCallback(
+    (banter: BanterSpec, isGlobal: boolean) => {
+      markUserActive();
+      if (banter.check) {
+        const res = roll2d6Check(banter.check);
+        pushTape([
+          { kind: 'player', text: banter.playerLine },
+          {
+            kind: 'skill',
+            title: formatRollHeader(banter.check.trait, res, 'zh-CN'),
+            text: '',
+            checkOutcome: res.passed ? 'pass' : 'fail',
+          },
+          { kind: 'lead', text: res.passed ? banter.reply : banter.check.failReply },
+        ]);
+      } else {
+        pushTape([
+          { kind: 'player', text: banter.playerLine },
+          { kind: 'skill', title: banter.skillCheck, text: '' },
+          { kind: 'lead', text: banter.reply },
+        ]);
+      }
+      if (isGlobal) {
+        setGlobalBanterIdx((i) => (i + 1) % GLOBAL_BANTERS.length);
+      } else {
+        setUsedBanterIds((prev) => (prev.includes(banter.id) ? prev : [...prev, banter.id]));
+      }
+    },
+    [markUserActive, pushTape],
+  );
+
+  // Stage pointer handlers
+  const onStagePointerDown = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest('button, a, .arch-node, .disco-bookmark, .archmap-bottom-dock')) {
+        return;
+      }
+      markUserActive();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      dragRef.current = {
+        active: true,
+        pointerId: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        camStartX: targetRef.current.x,
+        camStartY: targetRef.current.y,
+        moved: false,
+      };
+    },
+    [markUserActive],
+  );
+
+  const onStagePointerMove = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    // Feed normalized screen coordinates to 60fps 3D selection frame parallax
+    mouseRef.current.tx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    mouseRef.current.ty = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+
+    const d = dragRef.current;
+    if (!d.active || d.pointerId !== e.pointerId) return;
+    const dx = e.clientX - d.startX;
+    const dy = e.clientY - d.startY;
+    if (Math.hypot(dx, dy) > 4) d.moved = true;
+    targetRef.current = {
+      x: d.camStartX + dx,
+      y: d.camStartY + dy,
+      k: targetRef.current.k,
+    };
+  }, []);
+
+  const onStagePointerUp = useCallback(
+    (e: ReactPointerEvent<HTMLDivElement>) => {
+      const d = dragRef.current;
+      if (d.active && d.pointerId === e.pointerId) {
+        const wasClick = !d.moved;
+        d.active = false;
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+        if (wasClick && focusedHubId) {
+          fitView(false);
+        }
+      }
+    },
+    [fitView, focusedHubId],
+  );
+
+  const onStageWheel = useCallback(
+    (e: ReactWheelEvent<HTMLDivElement>) => {
+      if ((e.target as HTMLElement).closest('.disco-bookmark, .archmap-bottom-dock')) return;
+      e.preventDefault();
+      markUserActive();
+      const el = stageRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const cur = targetRef.current;
+      const factor = e.deltaY < 0 ? 1.1 : 0.91;
+      const nextK = Math.min(1.6, Math.max(0.24, cur.k * factor));
+      const wx = (mx - cur.x) / cur.k;
+      const wy = (my - cur.y) / cur.k;
+      targetRef.current = {
+        x: mx - wx * nextK,
+        y: my - wy * nextK,
+        k: nextK,
+      };
+      if (focusedHubId && nextK < 0.48) {
+        setFocusedHubId(null);
+        setSelectedSubId(null);
+      }
+    },
+    [focusedHubId, markUserActive],
+  );
+
+  const zoomBy = useCallback(
+    (factor: number) => {
+      markUserActive();
+      const el = stageRef.current;
+      const cx = el ? el.clientWidth / 2 : window.innerWidth / 2;
+      const cy = el ? el.clientHeight / 2 : window.innerHeight / 2;
+      const cur = targetRef.current;
+      const nextK = Math.min(1.6, Math.max(0.24, cur.k * factor));
+      const wx = (cx - cur.x) / cur.k;
+      const wy = (cy - cur.y) / cur.k;
+      targetRef.current = {
+        x: cx - wx * nextK,
+        y: cy - wy * nextK,
+        k: nextK,
+      };
+    },
+    [markUserActive],
+  );
+
+  // Macro Bézier edges anchored directly on each module's main card
+  const macroEdgeGeoms = useMemo(() => {
+    return MACRO_EDGES.map((edge: MacroEdgeSpec) => {
+      const sHub = hubById.get(edge.source)!;
+      const tHub = hubById.get(edge.target)!;
+      const sp = getHubSocket(sHub, edge.sSide, edge.sOff ?? 0);
+      const tp = getHubSocket(tHub, edge.tSide, edge.tOff ?? 0);
+      const geom = buildBezierEdge(
+        sp.x,
+        sp.y,
+        sp.nx,
+        sp.ny,
+        tp.x,
+        tp.y,
+        tp.nx,
+        tp.ny,
+        edge.labelSide ?? -1,
+        edge.labelOff ?? 24,
+        6,
+      );
+      return geom ? { edge, ...geom } : null;
+    }).filter((item): item is NonNullable<typeof item> => item !== null);
+  }, [hubById]);
+
+  // Internal child Bézier edges welded onto sub-node borders
+  const childEdgeGeoms = useMemo(() => {
+    const out: {
+      key: string;
+      hubId: HubId;
+      edge: ChildEdgeSpec;
+      d: string;
+      sx: number;
+      sy: number;
+      tx: number;
+      ty: number;
+      mx: number;
+      my: number;
+      lx: number;
+      ly: number;
+      calloutTransform: string;
+      arrowPoints: string;
+    }[] = [];
+    for (const hub of HUBS) {
+      const isExpanded = focusedHubId === hub.id;
+      for (const edge of hub.childEdges) {
+        const sSub = subById.get(edge.source);
+        const tSub = subById.get(edge.target);
+        if (!sSub || !tSub) continue;
+        const sa = getSubSocket(sSub, edge.sSide, edge.sOff ?? 0, isExpanded);
+        const ta = getSubSocket(tSub, edge.tSide, edge.tOff ?? 0, isExpanded);
+        const geom = buildBezierEdge(
+          sa.x,
+          sa.y,
+          sa.nx,
+          sa.ny,
+          ta.x,
+          ta.y,
+          ta.nx,
+          ta.ny,
+          edge.labelSide ?? -1,
+          edge.labelOff ?? 22,
+          5,
+        );
+        if (geom) {
+          out.push({
+            key: `${hub.id}-${edge.source}-${edge.target}`,
+            hubId: hub.id,
+            edge,
+            ...geom,
+          });
+        }
+      }
+    }
+    return out;
+  }, [focusedHubId, subById]);
+
+  const questProgress = useMemo(() => {
+    if (activeQuest === 'free') return 0;
+    const q = QUESTS.find((item) => item.id === activeQuest);
+    if (!q) return 0;
+    return (questStepIdx + 1) / q.steps.length;
+  }, [activeQuest, questStepIdx]);
+
+  const liveAgentStatus = useMemo(() => {
+    const firstAgent = SWARM_AGENTS[0];
+    const wp = firstAgent.waypoints[swarmIndices[0] ?? 0];
+    return `Agent · ${wp.action}`;
+  }, [swarmIndices]);
+
+  const selTagText = activeSub ? activeSub.title : activeHub.title;
+  const selCoordsText = focusedHubId ? '点击组件听解说 · Esc 返回全景' : '双击或点子组件展开细节';
 
   return (
-    <main className="am-app" data-sidebar-open={sidebarOpen} data-simulation-step={simulationStep ?? 'idle'}>
-      <button className="am-sidebar-toggle" aria-label={sidebarOpen ? '收起侧栏' : '展开侧栏'} title={sidebarOpen ? '收起侧栏' : '展开侧栏'} aria-expanded={sidebarOpen} aria-controls="architecture-sidebar" onClick={() => setSidebarOpen(open => !open)}>
-        {sidebarOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
-      </button>
-      <header className="am-toolbar">
-        <div className="am-brand">
-          <img src="/brand/website_logo.png" width="26" height="26" alt="" />
-          <h1>Loom Studio <span>架构地图</span></h1>
-        </div>
-        <MapViewTabs view={view} onChange={next => {
-          if (next === 'modules') chooseJourney('overview');
-          else if (next === 'flows') chooseJourney(exploredJourney ? 'import' : journeyId);
-          else setView(next);
-        }} />
-        {journey && <nav className="am-journeys" aria-label="架构路径">
-          {journeys.map(value => <button key={value.id} type="button" aria-pressed={journey?.id === value.id} onClick={() => chooseJourney(value.id)}>{value.title}</button>)}
-        </nav>}
-        <div className="am-search">
-          <Search size={15} aria-hidden="true" />
-          <input
-            aria-label="搜索架构节点" placeholder="搜索节点…" value={query}
-            onChange={event => setQuery(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === 'Escape') setQuery('');
-              if (event.key === 'Enter' && matches.length) { inspect(matches[0].id, true); setQuery(''); }
-            }}
-          />
-          {query && <button aria-label="清空搜索" title="清空搜索" onClick={() => setQuery('')}><X size={14} /></button>}
-          {query.trim() && <div className="am-search-results" aria-label="搜索结果">
-            {matches.length ? matches.map(item => <button key={item.id} onClick={() => { inspect(item.id, true); setQuery(''); }}>
-              <strong>{item.title}</strong><span>{item.kind}</span>
-            </button>) : <p role="status">没有匹配的节点</p>}
-          </div>}
-        </div>
-      </header>
+    <SiteMotion features={domMax}>
+      <div
+        ref={stageRef}
+        className={`archmap-stage${focusedHubId ? ' is-lod1' : ''}`}
+        onPointerDown={onStagePointerDown}
+        onPointerMove={onStagePointerMove}
+        onPointerUp={onStagePointerUp}
+        onPointerCancel={onStagePointerUp}
+        onWheel={onStageWheel}
+      >
+        {/* Subtle drafting grid background */}
+        <div
+          className="archmap-grid-bg"
+          aria-hidden="true"
+          style={{
+            transform: `translate3d(${((cam.x - 600) * 0.12).toFixed(1)}px, ${((cam.y - 360) * 0.12).toFixed(1)}px, 0)`,
+          }}
+        />
 
-      <div className="am-workspace">
-        <section className="am-canvas" aria-label="交互式架构图">
-          <ReactFlow<DetailNode | RegionNode, Edge>
-            nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
-            fitView fitViewOptions={{ padding: 0.08 }} minZoom={0.15} maxZoom={1.8}
-            nodesDraggable={false} nodesConnectable={false} nodesFocusable={false}
-            edgesFocusable={false} elementsSelectable={false}
-            deleteKeyCode={null} panOnScroll selectionOnDrag={false}
-            onMove={(_, viewport) => setZoom(viewport.zoom)}
-            onPaneClick={() => { setSelectedId(undefined); setSelectedConcept(undefined); }}
-          >
-            <Panel position="bottom-right" className="am-color-panel"><MapColorLegend categories={['client', 'server', 'runtime', 'storage', 'extensions', 'external']} /></Panel>
-            <Background variant={BackgroundVariant.Dots} gap={24} size={1} color="var(--am-grid)" />
-            <Panel position="bottom-left" className="am-controls">
-              <button aria-label="缩小" title="缩小" onClick={() => void flow.zoomOut({ duration: 180 })}><Minus size={17} /></button>
-              <output aria-label="缩放比例">{Math.round(zoom * 100)}%</output>
-              <button aria-label="放大" title="放大" onClick={() => void flow.zoomIn({ duration: 180 })}><Plus size={17} /></button>
-              <span className="am-control-divider" />
-              <button aria-label="适应当前视图" title="适应当前视图" onClick={() => focusNodes(journey ? sceneItems.map(record => record.id) : regions.map(region => region.id))}><Focus size={17} /></button>
-            </Panel>
-          </ReactFlow>
-        </section>
-
-        <MapSidebar open={sidebarOpen}>
-          <div className="am-sidebar-heading">
-            <span>{concept ? '数据概念' : selected ? '模块详情' : selectedRegion ? '系统模块' : journey ? '操作路径' : '架构总览'}</span>
+        {/* Top Breadcrumb HUD (cleared past SiteHeader quick-nav) */}
+        <header className="archmap-hud-top">
+          <div className="archmap-crumb">
+            <button
+              type="button"
+              className={`archmap-crumb__btn${!focusedHubId ? ' is-active' : ''}`}
+              onClick={() => fitView(false)}
+            >
+              架构全景
+            </button>
+            {focusedHubId && (
+              <>
+                <span className="archmap-crumb__sep">/</span>
+                <span className="archmap-crumb__cur">{hubById.get(focusedHubId)?.title}</span>
+                {activeSub && (
+                  <>
+                    <span className="archmap-crumb__sep">/</span>
+                    <span className="archmap-crumb__sub">{activeSub.title}</span>
+                  </>
+                )}
+              </>
+            )}
           </div>
-          <div className="am-sidebar-scroll">
-            {concept ? <>
-              <button className="am-back" onClick={() => setSelectedConcept(undefined)}><ArrowLeft size={14} />返回{journey ? '路径' : '总览'}</button>
-              <h2>{selectedConcept}</h2><p className="am-lead">{concept.summary}</p>
-              <section><p>{concept.detail}</p></section>
-              <section className="am-model"><h3>结构示例 · 字段节选</h3><pre><code>{JSON.stringify(concept.example, null, 2)}</code></pre></section>
-              <section><h3>字段含义</h3><dl className="am-model-fields">{concept.fields.map(field => <div key={field.name}><dt>{field.name}</dt><dd>{field.meaning}</dd></div>)}</dl></section>
-              <section className="am-source"><h3>源码依据</h3><code>{concept.source.path}:{concept.source.line}</code><a href={sourceUrl(concept.source)} target="_blank" rel="noreferrer">查看固定提交 <ArrowUpRight size={14} /></a></section>
-            </> : selected ? <>
-              <button className="am-back" onClick={() => setSelectedId(undefined)}><ArrowLeft size={14} />{journey ? '返回路径' : '返回总览'}</button>
-              <p className={`am-category am-region-${selected.region}`}>{selected.kind}</p>
-              <h2>{selected.title}</h2>
-              <p className="am-lead">{selected.summary}</p>
-              <section><h3>当前职责</h3><p><TermText text={selected.detail} explain={explain} /></p></section>
-              <section className="am-boundary"><h3>机制边界</h3><p><TermText text={selected.boundary} explain={explain} /></p></section>
-              <section>
-                <h3>探索关系</h3>
-                <div className="am-reach-switch" role="group" aria-label="关系方向">
-                  {([['direct', '直接关联'], ['upstream', '上游'], ['downstream', '下游']] as const).map(([direction, label]) =>
-                    <button key={direction} aria-pressed={reachDirection === direction} onClick={() => setReachDirection(direction)}>{label}</button>)}
+          <p className="archmap-hud-hint">
+            拖拽平移 · 滚轮缩放 · 点击任意模块听诺姆解说
+          </p>
+        </header>
+
+        {/* Unified World Root (ZERO mouse parallax — rock steady base map!) */}
+        <div
+          className="archmap-world"
+          style={{
+            transform: `translate3d(${cam.x.toFixed(2)}px, ${cam.y.toFixed(2)}px, 0) scale(${cam.k.toFixed(4)})`,
+          }}
+        >
+          {/* Layer 1: Ambient Canvas Writing */}
+          <div className="world-layer world-layer--ambient" aria-hidden="true">
+            {HUBS.map((hub, hIdx) => {
+              const isDimmed = focusedHubId !== null && focusedHubId !== hub.id;
+              const activeLineIdx =
+                Math.floor((ambientStep + hIdx * 5) / 12) % hub.ambient.lines.length;
+              return (
+                <div
+                  key={hub.id}
+                  className={`archmap-ambient${isDimmed ? ' is-dimmed' : ''}`}
+                  style={{
+                    left: hub.ambient.x,
+                    top: hub.ambient.y,
+                    ['--zone-accent' as string]: hub.accent,
+                  }}
+                >
+                  <span className="archmap-ambient__kicker">{hub.ambient.kicker}</span>
+                  {hub.ambient.accentFork && (
+                    <svg className="archmap-ambient__fork" width="142" height="24" viewBox="0 0 142 24">
+                      <path
+                        d="M 2 12 L 54 12 C 74 12, 78 4, 102 4 L 138 4 M 54 12 C 74 12, 78 20, 102 20 L 128 20"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.1"
+                        strokeDasharray="3 3"
+                      />
+                      <rect x="0" y="10" width="4" height="4" fill="currentColor" />
+                      <rect x="136" y="2" width="4" height="4" fill="currentColor" />
+                      <rect x="126" y="18" width="4" height="4" fill="currentColor" />
+                    </svg>
+                  )}
+                  <div className="archmap-ambient__lines">
+                    {hub.ambient.lines.map((line, lIdx) => (
+                      <div
+                        key={line}
+                        className={`archmap-ambient__line${lIdx === activeLineIdx ? ' is-writing' : ''}`}
+                      >
+                        {line}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <p className="am-reach-note" aria-live="polite">{reachable.size} 个关联模块 · {reachDirection === 'direct' ? '与当前模块直接相连' : reachDirection === 'upstream' ? '沿箭头可到达当前模块' : '从当前模块沿箭头可到达'}。关系涵盖调用、读取、写入与返回，可用于追踪静态架构流向。</p>
-                {!journey && <button className="am-reach-fit" onClick={() => focusNodes([selected.id, ...reachable.keys()])}><Focus size={14} />定位这些模块</button>}
-                <div className="am-neighbors">{[...reachable].map(([id, route]) => {
-                  const other = items.find(item => item.id === id)!;
-                  return <div className="am-relation" key={id}>
-                    <button onClick={() => inspect(id, true)}><span>{other.title}</span><small>{regionLabels[other.region]} · {route.length === 1 ? route[0].label : `${route.length} 步关系`}</small></button>
-                    <button className="am-route-button" onClick={() => showRoute(id)} aria-label={`查看与${other.title}之间的关系路径`}>看路径 <ChevronRight size={13} /></button>
-                  </div>;
-                })}</div>
-                {!reachable.size && <p>地图尚未记录这个方向的关系。可以切换方向，或查看下方源码。</p>}
-              </section>
-              {relatedJourneys.length > 0 && <section><h3>相关操作流程</h3><div className="am-overview-paths">{relatedJourneys.map(value =>
-                <button key={value.id} onClick={() => chooseJourney(value.id)}><span><strong>{value.title}</strong><small>{value.summary}</small></span><ChevronRight size={16} /></button>,
-              )}</div></section>}
-              <section className="am-source">
-                <h3>源码依据</h3>
-                <code>{selected.source.path}:{selected.source.line}</code>
-                <a href={sourceUrl(selected.source)} target="_blank" rel="noreferrer">查看固定提交 <ArrowUpRight size={14} /></a>
-
-              </section>
-            </> : selectedRegion ? <>
-              <button className="am-back" onClick={() => setSelectedId(undefined)}><ArrowLeft size={14} />返回总览</button>
-              <h2>{selectedRegion.title}</h2>
-              <p className="am-lead">{selectedRegion.subtitle}</p>
-              <section><h3>当前模块</h3><div className="am-node-index">{items.filter(item => item.region === selectedRegion.id).map(item =>
-                <button key={item.id} onClick={() => inspect(item.id, true)}>{item.title}<ChevronRight size={14} /></button>,
-              )}</div></section>
-            </> : journey ? <>
-              <h2>{journey.title}</h2>
-              <p className="am-lead">{journey.summary}</p>
-              {examples[journey.id] && <section className="am-example">
-                <img src={nomGuide.src} srcSet={nomGuide.srcSet} sizes="80px" width={nomGuide.width} height={nomGuide.height} alt="" draggable={false} />
-                <div><h3>示例 · {examples[journey.id].title}</h3><p>{examples[journey.id].text}</p></div>
-              </section>}
-              <section className="am-boundary"><h3>流程边界</h3><p><TermText text={journey.boundary} explain={explain} /></p></section>
-              <ol className="am-steps">
-                {journey.steps.map((step, index) => <li key={step.edge}>
-                  <button className={activeStep === index ? 'is-active' : ''} aria-pressed={activeStep === index} onClick={() => {
-                    setActiveStep(index);
-                    focusNodes([`step-node-${index}`, `step-node-${index + 1}`]);
-                  }}>
-                    <span className="am-step-number">{index + 1}</span>
-                    <span><strong>{step.title}</strong><span>{step.detail}</span></span>
-                  </button>
-                  {step.source && <a className="am-step-source" href={sourceUrl(step.source)} target="_blank" rel="noreferrer" aria-label={`${step.title}的源码依据`}>源码依据 <ArrowUpRight size={12} /></a>}
-                </li>)}
-              </ol>
-              <section><h3>路径节点</h3><div className="am-node-index">{items.filter(item => pathItems.has(item.id)).map(item =>
-                <button key={item.id} onClick={() => inspect(item.id, true)}>{item.title}<ChevronRight size={14} /></button>,
-              )}</div></section>
-            </> : <>
-              <div className="am-nom-intro"><img src={nom.src} srcSet={nom.srcSet} sizes="110px" width={nom.width} height={nom.height} alt="" draggable={false} /><span>Nom 的创作小地图</span></div>
-              <h2>从界面到数据<br />Loom 如何运转</h2>
-              <p className="am-lead">本地优先的创作系统。故事、智能体工作和上下文装配，各自有明确的权威边界。</p>
-              <section><h3>怎么读这张地图</h3><p>先从全局模块了解职责，再选择一个模块探索直接关联或上下游。点击“看路径”可逐步追踪关系；操作流程则解释真实业务的条件与边界。搜索支持术语、职责、边界和源码路径。</p></section>
-              <section className="am-facts">
-                <h3>三个关键区别</h3>
-                <p><strong>故事 ≠ 聊天记录</strong>Narrative Timeline 保存剧情；Agent Session 保存执行与工作历史。</p>
-                <p><strong>文件 ≠ 运行数据库</strong>SQLite 保存可修改、可关联的状态；Blob 保存原始字节。</p>
-                <p><strong>本地 ≠ 不出网</strong>所选模型 Provider 仅接收本轮构建的上下文，完整本地数据保存在本地存储中。</p>
-              </section>
-              <section><h3>操作路径</h3><div className="am-overview-paths">{journeys.map(value =>
-                <button key={value.id} onClick={() => chooseJourney(value.id)}><span><strong>{value.title}</strong><small>{value.summary}</small></span><ChevronRight size={16} /></button>,
-              )}</div></section>
-              <section><h3>数据概念</h3><div className="am-concept-list">{Object.keys(concepts).map(term => <button key={term} onClick={() => explain(term)}>{term}<ChevronRight size={14} /></button>)}</div></section>
-              <section className="am-boundary"><h3>图谱范围</h3><p>本图聚焦核心业务流向与服务端执行主干；未完成 Run 的重启恢复、Client Renderer 细节与摘要内部流程可在对应模块源码中进一步查阅。</p></section>
-            </>}
+              );
+            })}
           </div>
-          <footer className="am-snapshot"><span>核对于 {snapshot.date}</span><span>{snapshot.baseline.slice(0, 7)} · 只读文档</span></footer>
-        </MapSidebar>
-      </div>
-      <footer className="am-status">
-        <span><i />{simulationActive ? simulationStatus : `${journey?.title ?? '系统总览'} · ${journey ? `${journey.steps.length} 个步骤` : `${regions.length} 个分区 / ${items.length} 个模块`}`}</span>
-        <span className="am-legend"><b />调用<b className="am-write-line" />数据写入<em className="am-read-line" />读取<em />返回 / Replay</span>
-      </footer>
-    </main>
-  );
-}
 
-export default function ArchitectureMap(props: MapProps) {
-  const [view, setView] = useState<MapView>('modules');
-  useEffect(() => {
-    function openLinkedView() {
-      const target = new URLSearchParams(window.location.hash.slice(1));
-      if (journeys.some(item => item.id === target.get('journey'))) setView('flows');
-      else if ([...items, ...regions].some(item => item.id === target.get('module')) || Object.hasOwn(concepts, target.get('concept') ?? '')) setView('modules');
-    }
-    window.addEventListener('hashchange', openLinkedView);
-    return () => window.removeEventListener('hashchange', openLinkedView);
-  }, []);
-  return <SiteMotion features={domMax}><LayoutGroup id="architecture-map">{view === 'modules' || view === 'flows'
-    ? <ReactFlowProvider key="legacy"><MapCanvas {...props} view={view} setView={setView} /></ReactFlowProvider>
-    : <ReactFlowProvider key={view}><SemanticMap scene={semanticScenes[view]} nomGuide={props.nomGuide} onViewChange={setView} /></ReactFlowProvider>}</LayoutGroup></SiteMotion>;
+          {/* Layer 2: Continuous Unbroken Bézier Curves + Arrowheads + Drafting Ticks */}
+          <svg className="world-svg world-svg--edges" width="1" height="1" aria-hidden="true">
+            {macroEdgeGeoms.map(({ edge, d, arrowPoints, mx, my, lx, ly }) => {
+              const sHub = hubById.get(edge.source)!;
+              const tHub = hubById.get(edge.target)!;
+              const active =
+                !focusedHubId &&
+                (selectedHubId === edge.source ||
+                  selectedHubId === edge.target ||
+                  hoveredId === edge.source ||
+                  hoveredId === edge.target ||
+                  sHub.children.some((c) => c.id === hoveredId) ||
+                  tHub.children.some((c) => c.id === hoveredId));
+              const dimmed = focusedHubId !== null;
+              return (
+                <g
+                  key={edge.id}
+                  className={`edge-group${active ? ' is-active' : ''}${dimmed ? ' is-dimmed' : ''}`}
+                >
+                  <path
+                    className={`edge-path${edge.dashed ? ' is-dashed' : ''}${active ? ' is-active' : ''}`}
+                    d={d}
+                  />
+                  <polygon
+                    className={`edge-arrow${active ? ' is-active' : ''}`}
+                    points={arrowPoints}
+                  />
+                  {!focusedHubId && (
+                    <>
+                      <line className="callout-tick" x1={mx} y1={my} x2={lx} y2={ly} />
+                      <rect className="callout-anchor" x={mx - 2} y={my - 2} width="4" height="4" />
+                    </>
+                  )}
+                </g>
+              );
+            })}
+
+            {childEdgeGeoms.map(({ key, hubId, edge, d, arrowPoints, mx, my, lx, ly }) => {
+              const isFocusedHub = focusedHubId === hubId;
+              const otherFocused = focusedHubId !== null && focusedHubId !== hubId;
+              if (otherFocused) return null;
+              const active =
+                isFocusedHub &&
+                (selectedSubId === edge.source ||
+                  selectedSubId === edge.target ||
+                  hoveredId === edge.source ||
+                  hoveredId === edge.target);
+              return (
+                <g
+                  key={key}
+                  className={`edge-group edge-group--child${isFocusedHub ? ' is-focused' : ''}${active ? ' is-active' : ''}`}
+                >
+                  <path
+                    className={`edge-path${edge.dashed ? ' is-dashed' : ''}${active ? ' is-active' : ''}`}
+                    d={d}
+                  />
+                  <polygon
+                    className={`edge-arrow${active ? ' is-active' : ''}`}
+                    points={arrowPoints}
+                  />
+                  {isFocusedHub && (
+                    <>
+                      <line className="callout-tick" x1={mx} y1={my} x2={lx} y2={ly} />
+                      <rect className="callout-anchor" x={mx - 2} y={my - 2} width="4" height="4" />
+                    </>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Layer 3: Non-Occluding Transparent Offset Edge Callouts */}
+          <div className="world-layer world-layer--callouts" aria-hidden="true">
+            {!focusedHubId &&
+              macroEdgeGeoms.map(({ edge, lx, ly, calloutTransform }) => {
+                const active = selectedHubId === edge.source || selectedHubId === edge.target;
+                return (
+                  <div
+                    key={edge.id}
+                    className={`edge-callout${active ? ' is-active' : ''}`}
+                    style={{ left: lx, top: ly, transform: calloutTransform }}
+                  >
+                    {edge.proto && (
+                      <span
+                        className={`edge-callout__proto${edge.protoTone ? ` edge-callout__proto--${edge.protoTone}` : ''}`}
+                      >
+                        {edge.proto}
+                      </span>
+                    )}
+                    <span>{edge.label}</span>
+                    {edge.dir && <span className="edge-callout__dir">{edge.dir}</span>}
+                  </div>
+                );
+              })}
+
+            {childEdgeGeoms.map(({ key, hubId, edge, lx, ly, calloutTransform }) => {
+              if (focusedHubId !== hubId) return null;
+              const active =
+                selectedSubId === edge.source ||
+                selectedSubId === edge.target ||
+                hoveredId === edge.source ||
+                hoveredId === edge.target;
+              return (
+                <div
+                  key={key}
+                  className={`edge-callout${active ? ' is-active' : ''}`}
+                  style={{ left: lx, top: ly, transform: calloutTransform }}
+                >
+                  {edge.proto && (
+                    <span
+                      className={`edge-callout__proto${edge.protoTone ? ` edge-callout__proto--${edge.protoTone}` : ''}`}
+                    >
+                      {edge.proto}
+                    </span>
+                  )}
+                  <span>{edge.label}</span>
+                  {edge.dir && <span className="edge-callout__dir">{edge.dir}</span>}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Layer 4: 5 Distinct V8 Multi-Layer Macro Cards (Center-Origin + Offset Backplates!) */}
+          <div className="world-layer world-layer--nodes">
+            {HUBS.map((hub) => {
+              const isSelected = !focusedHubId && selectedHubId === hub.id && !selectedSubId;
+              const isSelfFocused = focusedHubId === hub.id;
+              const isOtherFocused = focusedHubId !== null && focusedHubId !== hub.id;
+              const cardStyle = {
+                width: `${hub.w}px`,
+                transform: `translate3d(${(hub.x - hub.w / 2).toFixed(1)}px, ${(hub.y - hub.h / 2).toFixed(1)}px, 0)`,
+                ['--node-accent' as string]: hub.accent,
+              };
+
+              return (
+                <article
+                  key={hub.id}
+                  className={`arch-node node--${hub.variant}${isSelected ? ' is-selected' : ''}${isSelfFocused ? ' is-receded' : ''}${isOtherFocused ? ' is-dimmed' : ''}`}
+                  style={cardStyle}
+                  onPointerEnter={() => setHoveredId(hub.id)}
+                  onPointerLeave={() => setHoveredId((prev) => (prev === hub.id ? null : prev))}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectHub(hub, false);
+                  }}
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectHub(hub, true);
+                  }}
+                >
+                  {hub.variant !== 'gate' && <div className="arch-backplate" aria-hidden="true" />}
+
+                  {hub.variant === 'hero' && (
+                    <>
+                      <div className="node--hero__media">
+                        <img src={hub.img} alt="" draggable={false} />
+                      </div>
+                      <div className="node--hero__body">
+                        <h3 className="n-title">{hub.title}</h3>
+                        <p className="n-desc">{hub.brief}</p>
+                        <div className="node--hero__hls">
+                          <span className="hl hl--lore">世界书主动检索</span>
+                          <span className="hl hl--thought">Agent 双轨</span>
+                          <span className="hl hl--reply">Trace 观测</span>
+                        </div>
+                        <div className="node--hero__foot">
+                          <span className="n-meta">{hub.children.length} 个内部引擎</span>
+                          <span className="n-lod-cue">拆开看看 ↗</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {hub.variant === 'portrait' && (
+                    <>
+                      <div className="node--portrait__art">
+                        <img src={hub.img} alt="" draggable={false} />
+                      </div>
+                      <div className="node--portrait__body">
+                        <h3 className="n-title">{hub.title}</h3>
+                        <p className="n-desc">{hub.brief}</p>
+                        <div className="node--portrait__hls">
+                          <span className="hl hl--lore">tRPC</span>
+                          <span className="hl hl--trigger">v3 角色包</span>
+                        </div>
+                        <div className="node--portrait__foot">
+                          <span className="n-meta">{hub.children.length} 模块</span>
+                          <span className="n-lod-cue">拆开 ↗</span>
+                        </div>
+                      </div>
+                    </>
+                  )}
+
+                  {hub.variant === 'foundation' && (
+                    <>
+                      <div className="node--foundation__stamp" aria-hidden="true">
+                        <img src={hub.img} alt="" draggable={false} />
+                      </div>
+                      <div>
+                        <h3 className="n-title">{hub.title}</h3>
+                        <p className="n-desc">{hub.brief}</p>
+                      </div>
+                      <div className="node--foundation__ledger">
+                        <span>SQLite · 事实源</span>
+                        <span>Blob · SHA-256</span>
+                        <span>Keyring · 密钥环</span>
+                        <span className="n-lod-cue">拆开看看 ↗</span>
+                      </div>
+                    </>
+                  )}
+
+                  {hub.variant === 'sticker' && (
+                    <>
+                      <img className="node--sticker__nom" src={hub.img} alt="" draggable={false} />
+                      <h3 className="n-title">{hub.title}</h3>
+                      <p className="n-desc">{hub.brief}</p>
+                      <div className="node--sticker__foot">
+                        <span className="n-meta">{hub.children.length} 机制</span>
+                        <span className="n-lod-cue">拆开 ↗</span>
+                      </div>
+                    </>
+                  )}
+
+                  {hub.variant === 'gate' && (
+                    <>
+                      <h3 className="n-title">{hub.title}</h3>
+                      <p className="n-desc">{hub.brief}</p>
+                      <div className="node--gate__strip">
+                        <img src={hub.img} alt="" draggable={false} />
+                      </div>
+                      <div className="node--gate__foot">
+                        <span className="n-meta">本地数据库零暴露</span>
+                        <span className="n-lod-cue">拆开 ↗</span>
+                      </div>
+                    </>
+                  )}
+                </article>
+              );
+            })}
+
+            {/* 15 Organically Staggered Sub-Nodes at Exact 1:1 World Center Coordinates */}
+            {HUBS.map((hub) =>
+              hub.children.map((sub) => {
+                const Icon = SUB_ICONS[sub.icon];
+                const isExpanded = focusedHubId === hub.id;
+                const isOtherFocused = focusedHubId !== null && focusedHubId !== hub.id;
+                const isSelected = selectedSubId === sub.id;
+                const scale = isExpanded ? 1 : 0.9;
+                const curH = isExpanded ? SUB_FULL_H : SUB_COMPACT_H;
+                const mod =
+                  sub.variant === 'primary'
+                    ? ' sub-node--primary'
+                    : sub.variant === 'gate'
+                      ? ' sub-node--gate'
+                      : '';
+
+                return (
+                  <article
+                    key={sub.id}
+                    className={`arch-node sub-node${mod}${isExpanded ? ' is-lod1' : ''}${isSelected ? ' is-selected' : ''}${isOtherFocused ? ' is-dimmed' : ''}`}
+                    style={{
+                      width: `${sub.w}px`,
+                      transform: `translate3d(${(sub.wx - sub.w / 2).toFixed(1)}px, ${(sub.wy - curH / 2).toFixed(1)}px, 0) scale(${scale})`,
+                      ['--node-accent' as string]: hub.accent,
+                    }}
+                    onPointerEnter={() => setHoveredId(sub.id)}
+                    onPointerLeave={() => setHoveredId((prev) => (prev === sub.id ? null : prev))}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleSelectSub(sub);
+                    }}
+                  >
+                    <div className="arch-backplate arch-backplate--sub" aria-hidden="true" />
+                    <div className="sub-head">
+                      <span className="sub-icon" aria-hidden="true">
+                        <Icon size={12} strokeWidth={1.8} />
+                      </span>
+                      <h3 className="n-title">{sub.title}</h3>
+                    </div>
+                    <div className="sub-mech">{sub.mech}</div>
+                    {isExpanded && (
+                      <div className="sub-detail">
+                        <p className="n-desc">{sub.brief}</p>
+                        <div className="sub-detail__hls">
+                          {sub.tags.map(([label, cls]) => (
+                            <span key={label} className={`hl ${cls}`}>
+                              {label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </article>
+                );
+              }),
+            )}
+          </div>
+
+          {/* Layer 5: Top-Layer Machined 0px Square Socket Terminals (Housing + Core) */}
+          <svg className="world-svg world-svg--ports" width="1" height="1" aria-hidden="true">
+            {macroEdgeGeoms.map(({ edge, sx, sy, tx, ty }) => {
+              const active = !focusedHubId && (selectedHubId === edge.source || selectedHubId === edge.target);
+              const dimmed = focusedHubId !== null;
+              return (
+                <g key={edge.id} className={dimmed ? 'is-dimmed' : undefined}>
+                  <g className={`port-group${active ? ' is-active' : ''}`} transform={`translate(${sx}, ${sy})`}>
+                    <rect className="port-housing" x="-5" y="-5" width="10" height="10" />
+                    <rect className="port-core" x="-1.8" y="-1.8" width="3.6" height="3.6" />
+                  </g>
+                  <g className={`port-group${active ? ' is-active' : ''}`} transform={`translate(${tx}, ${ty})`}>
+                    <rect className="port-housing" x="-5" y="-5" width="10" height="10" />
+                    <rect className="port-core" x="-1.8" y="-1.8" width="3.6" height="3.6" />
+                  </g>
+                </g>
+              );
+            })}
+
+            {childEdgeGeoms.map(({ key, hubId, edge, sx, sy, tx, ty }) => {
+              if (focusedHubId !== null && focusedHubId !== hubId) return null;
+              const active =
+                focusedHubId === hubId &&
+                (selectedSubId === edge.source || selectedSubId === edge.target);
+              return (
+                <g key={key} className={focusedHubId === hubId ? undefined : 'port-pair--lod0'}>
+                  <g className={`port-group${active ? ' is-active' : ''}`} transform={`translate(${sx}, ${sy})`}>
+                    <rect className="port-housing" x="-4" y="-4" width="8" height="8" />
+                    <rect className="port-core" x="-1.5" y="-1.5" width="3" height="3" />
+                  </g>
+                  <g className={`port-group${active ? ' is-active' : ''}`} transform={`translate(${tx}, ${ty})`}>
+                    <rect className="port-housing" x="-4" y="-4" width="8" height="8" />
+                    <rect className="port-core" x="-1.5" y="-1.5" width="3" height="3" />
+                  </g>
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Layer 6: Swarm Computer Use Cursors (fade out immediately on user interaction) */}
+          <AnimatePresence>
+            {swarmEnabled && userIdle && (
+              <m.div
+                key="swarm-layer"
+                className="archmap-swarm-layer"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35 }}
+                aria-hidden="true"
+              >
+                {SWARM_AGENTS.map((agent, aIdx) => {
+                  const wp = agent.waypoints[swarmIndices[aIdx] ?? 0];
+                  return (
+                    <m.div
+                      key={agent.id}
+                      className="archmap-agent-cursor"
+                      animate={{ x: wp.x, y: wp.y }}
+                      transition={{ duration: 1.65, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ ['--agent-color' as string]: agent.color }}
+                    >
+                      <span key={`${agent.id}-${swarmPing}`} className="archmap-agent-ripple" />
+                      <svg className="archmap-agent-pointer" width="16" height="18" viewBox="0 0 16 18">
+                        <path
+                          d="M1 1 L14 8.5 L8 10.2 L5.8 16.5 Z"
+                          fill="var(--agent-color)"
+                          stroke="#14181d"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+                      <span className="archmap-agent-pill">
+                        <strong>{agent.name}</strong>
+                        <span>{wp.action}</span>
+                      </span>
+                    </m.div>
+                  );
+                })}
+              </m.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Dedicated Screen-Space 3D Parallax Selection Frame (EXACT V8 1100px perspective!) */}
+        <div className="selection-stage" aria-hidden="true">
+          <div className="sel-frame" ref={selFrameRef}>
+            <div className="sel-frame__border" />
+            <span className="sel-corner sel-corner--tl" />
+            <span className="sel-corner sel-corner--tr" />
+            <span className="sel-corner sel-corner--bl" />
+            <span className="sel-corner sel-corner--br" />
+            <span className="sel-tag">{selTagText}</span>
+            <span className="sel-coords">{selCoordsText}</span>
+          </div>
+        </div>
+
+        {/* Bottom Control Rail + Collapsible Agent Live Stage (Collapsed by default!) */}
+        <BottomStageDeck
+          activeHubId={selectedHubId}
+          activeQuest={activeQuest}
+          questProgress={questProgress}
+          zoom={cam.k}
+          swarmEnabled={swarmEnabled}
+          liveAgentStatus={liveAgentStatus}
+          onSelectQuest={handleSelectQuest}
+          onToggleSwarm={() => setSwarmEnabled((v) => !v)}
+          onZoomIn={() => zoomBy(1.18)}
+          onZoomOut={() => zoomBy(0.84)}
+          onFit={() => fitView(false)}
+        />
+
+        {/* Top-Hung Disco Elysium Floating Bookmark (Closed initially, pops out on demand!) */}
+        <DiscoBookmark
+          open={bookmarkOpen}
+          hub={activeHub}
+          subNode={activeSub}
+          tape={tape}
+          contractRevealed={contractRevealed}
+          usedBanterIds={usedBanterIds}
+          globalBanter={GLOBAL_BANTERS[globalBanterIdx]}
+          onClose={() => setBookmarkOpen(false)}
+          onClearTape={() => { lastTapeKeyRef.current = null; setTape([]); }}
+          onExpandHub={(hubId) => {
+            const h = hubById.get(hubId);
+            if (h) handleSelectHub(h, true);
+          }}
+          onNextHub={handleNextHub}
+          onNextSub={handleNextSub}
+          onRevealContract={handleRevealContract}
+          onCollapseToMacro={() => fitView(false)}
+          onTriggerBanter={handleTriggerBanter}
+        />
+      </div>
+    </SiteMotion>
+  );
 }

@@ -17,7 +17,7 @@ export const newsCopy = {
     "postcardAlt": "诺姆与书本的插画",
     "postcard": "从工作台寄来",
     "mapTitle": "故事背后的地图",
-    "mapBody": "正文、推演与上下文，如何在工作台里相遇？沿着架构地图的连线，看看故事背后的结构。",
+    "mapBody": "正文怎么落盘、幕后 Agent 怎么翻世界书、数据又怎么只留在你电脑上？点进架构地图，让诺姆带你沿着连线逛一圈。",
     "mapLink": "去地图逛逛",
     "interaction": "交互小记",
     "detailsTitle": "多一点停留<br />少一点匆忙",

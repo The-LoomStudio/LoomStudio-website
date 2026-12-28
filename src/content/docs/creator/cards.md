@@ -1,6 +1,6 @@
 ---
 title: 写卡与世界书指南
-description: 围绕 AI 主动检索重新规划角色卡与世界书：分清角色简介、世界书与多开场白的分工，掌握三色灯分层与白灯档案写法
+description: 怎么把长篇设定拆得让 AI 既记得住又不费 token：角色简介、世界书和多开场白各放什么最省心
 group: creator
 order: 20
 audience: [creator, ai]

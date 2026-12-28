@@ -9,33 +9,33 @@ const { locale = 'zh-CN' } = Astro.props;
 
 const copy = {
   'zh-CN': {
-    eyebrow: '为什么和传统本地前端不一样',
-    title: 'Agent 驱动的本地叙事工作台',
-    intro: '让真正理解剧情的 Agent 在幕后管理世界书、世界状态与上下文装配，把正则补丁和手工备忘留在过去。',
-    beforeLabel: '传统聊天前端',
+    eyebrow: '另一套思路',
+    title: '让幕后 Agent 替你照看长篇故事',
+    intro: '传统前端已经把单轮对话和手动微调做得很成熟；Loom Studio 想尝试的是另一种节奏——把查设定、记状态、理上下文交给幕后 Agent，让正文和创作本身更轻盈。',
+    beforeLabel: '传统单轮工作流',
     cards: [
       {
         num: '01',
-        tag: '主动检索世界书',
-        title: '世界书不再靠关键词盲目硬塞',
-        before: '靠关键词撞中就整段塞进上下文，稍微换个说法就漏触发，词条一多又把上下文塞爆。',
-        after: '蓝灯常驻、绿灯触发、白灯归档。AI 在推进剧情时主动按需翻查白灯档案，只读当下用得上的设定。',
-        foot: '全局池 + 角色池分层挂载',
+        tag: '三色世界书',
+        title: '上百条设定，不用全塞进上下文',
+        before: '靠关键词触发整段塞进提示词，词条一多就得精打细算删设定，换个说法又容易漏触发。',
+        after: '蓝灯核心常驻、绿灯按需触发、白灯放进只读档案。平时不占字数，剧情聊到哪儿，AI 自己去翻哪一页。',
+        foot: '全局设定与角色设定分层挂载',
       },
       {
         num: '02',
-        tag: '原生工具读写状态',
-        title: '伏笔与世界状态，交给幕后 Agent',
-        before: '靠正则脚本、外挂插件或手抄备忘维护数值与剧情，状态栏经常把正文糊成一团。',
-        after: '故事时间线和 Agent 工作区双轨并行。原生工具直接读写世界状态与 MEMORY.md、伏笔.md，正文始终干净。',
-        foot: '正文归正文，幕后有地方放',
+        tag: '正文与幕后分轨',
+        title: '记伏笔、改状态，不再把正文挤满',
+        before: '常用正则或状态栏模板在正文里顺手记录数值和剧情，聊久了画面容易变得很挤。',
+        after: '故事时间线和幕后工作轨分开运行。原生工具直接读写世界状态与 MEMORY.md、伏笔.md，台前始终像书页一样干净。',
+        foot: '正文归正文，后台记录随时可翻',
       },
       {
         num: '03',
-        tag: '锚点与 Trace 可观测',
-        title: '语义锚点不打架，吃设定有据可查',
-        before: '角色卡、世界书、预设、插件挤在同一条提示词里互相覆盖，模型漏了设定只能盲猜。',
-        after: '声明式装配骨架配语义锚点，各层职责清晰。每轮进了什么上下文、工具写了什么，点开 Trace 一目了然。',
+        tag: '清晰装配与回查',
+        title: '换预设少打架，模型漏设定一眼查清',
+        before: '角色卡、世界书、预设、插件挤在一条提示词里，模型突然失忆时常常要逐段排查。',
+        after: '用清晰骨架把各层设定各归其位，每轮自动留一份 Trace 快照——进了什么设定、花了多少字数，点开就能看明白。',
         foot: '完全本地运行 · 开放扩展生态',
       },
     ],
@@ -321,11 +321,25 @@ const copy = {
   }
 
   .why-spread__tag {
-    margin: 0 0 16px;
+    display: inline-block;
+    margin: 0 0 18px;
+    padding: 3px 9px;
     font-family: var(--loom-site-font-mono);
-    font-size: 12px;
+    font-size: 11.5px;
+    font-weight: 560;
     letter-spacing: 0.06em;
-    color: var(--loom-site-accent-strong);
+    background: var(--loom-hl-lore-bg);
+    color: var(--loom-hl-lore-fg);
+  }
+
+  .why-spread--2 .why-spread__tag {
+    background: var(--loom-hl-thought-bg);
+    color: var(--loom-hl-thought-fg);
+  }
+
+  .why-spread--3 .why-spread__tag {
+    background: var(--loom-hl-reply-bg);
+    color: var(--loom-hl-reply-fg);
   }
 
   .why-spread__title {

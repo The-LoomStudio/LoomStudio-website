@@ -15,30 +15,30 @@ const dispatchPlate = await siteImage('/images/nom/banners/nom-banner-007.png', 
 
 const copy = {
   'zh-CN': {
-    eyebrow: '站内直达 · DISPATCH',
+    eyebrow: '站内直达',
     title: '选一条路，直接出发',
     docsMore: '全部文档',
     tracks: [
       {
         num: '01',
         role: '玩家入口',
-        hint: '导入 ST 卡与记录，5 分钟本地开玩',
+        hint: '带着 ST 角色卡和老存档，5 分钟本地开玩',
         links: [
-          { code: 'START', label: '5 分钟安装与上手', note: '单服务启动指南', href: '/docs/getting-started' },
-          { code: 'FIX', label: '端口、代理与排错', note: '常见连接问题', href: '/docs/troubleshooting' },
-          { code: 'GET', label: '前往下载与启动', note: '安装包与 AI 安装提示词', href: downloadHref },
+          { code: 'START', label: '5 分钟安装与上手', note: '一条命令跑起来', href: '/docs/getting-started' },
+          { code: 'FIX', label: '端口、代理与排错', note: '连不上模型先看这儿', href: '/docs/troubleshooting' },
+          { code: 'GET', label: '前往下载与启动', note: '源码启动与 AI 帮装提示词', href: downloadHref },
         ],
       },
       {
         num: '02',
         role: '创作者入口',
-        hint: '角色卡、预设骨架、LoomScript 与 AI 规范',
+        hint: '做角色卡、调预设、写扩展，或者直接让 AI 帮你写',
         links: [
-          { code: 'MODEL', label: '一页纸心智模型', note: '世界书与状态解耦', href: '/docs/creator/mental-model' },
-          { code: 'CARDS', label: '角色卡与世界书制作', note: '蓝灯 / 绿灯 / 白灯', href: '/docs/creator/cards' },
-          { code: 'PRESET', label: '预设调优与扩展开发', note: '语义锚点与脚本', href: '/docs/creator/presets' },
-          { code: 'AI.MD', label: '给 AI 喂规范 (.md)', note: '直接交给编程 Agent', href: '/docs/ai' },
-          { code: 'MARKET', label: '浏览生态市场', note: '角色卡与扩展包', href: marketplaceHref },
+          { code: 'MODEL', label: '一页纸心智模型', note: '3 分钟摸清这套设计', href: '/docs/creator/mental-model' },
+          { code: 'CARDS', label: '角色卡与世界书制作', note: '常驻 / 关键词 / 主动翻找', href: '/docs/creator/cards' },
+          { code: 'PRESET', label: '预设调优与扩展开发', note: '只放骨架，不塞脏活', href: '/docs/creator/presets' },
+          { code: 'AI.MD', label: '给 AI 喂规范 (.md)', note: '丢给编程 Agent 直接干活', href: '/docs/ai' },
+          { code: 'MARKET', label: '浏览生态市场', note: '官方扩展与角色工具', href: marketplaceHref },
         ],
       },
     ],

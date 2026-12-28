@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SiteLocale } from '../../lib/i18n'
 import type { DisplayImage } from '../../lib/site-images'
+import { calc2d6Chance, formatBonus, formatRollHeader, getModifierSum, roll2d6Check, type DiceCheckSpec } from '../../lib/dice-check'
 import WeatherBackdrop, { type Weather } from '../story-demo/WeatherBackdrop'
 import './disco-stage.css'
 
-type BranchKey = 'clocktower' | 'rain' | 'train'
+type BranchKey = 'clocktower' | 'rain' | 'train' | 'idle'
 type ReadingTheme = 'night' | 'paper' | 'tide'
 
 type TapeEntry = {
@@ -12,6 +13,7 @@ type TapeEntry = {
   kind: 'narration' | 'dialogue' | 'agent' | 'player' | 'card'
   speaker?: string
   skill?: string
+  checkOutcome?: 'pass' | 'fail'
   text: string
   cardMeta?: { title: string; date: string; location: string }
   past?: boolean
@@ -30,6 +32,7 @@ type BranchCopy = {
   loreName: string
   loreTokens: string
   lorePct: string
+  check?: DiceCheckSpec
 }
 
 type StageLocaleCopy = {
@@ -60,14 +63,14 @@ const INITIAL_SCENE_IMG = '/images/nom/banners/nom-banner-005.png'
 
 const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
   'zh-CN': {
-    initialSceneTitle: '旧城窗边 · 第 14 轮',
+    initialSceneTitle: '高楼窗边 · 第 14 轮',
     speakerName: '诺姆',
     traceOpen: 'Trace',
     traceClose: '收起 Trace',
     cardBtn: '手记卡片',
-    cardTitle: '手记 · 旧城雨停',
-    cardDate: '10月14日 · 21:40',
-    cardLocation: '海港书店二楼窗边',
+    cardTitle: '手记 · 城市上空',
+    cardDate: '10月14日 · 15:20',
+    cardLocation: '高层落地窗观景台',
     cardBody: '自定义扩展渲染：故事里的书信、手记、地图都能直接以原生组件排进对话流，不破坏阅读节奏。',
     weatherLabels: { illustration: '原画', clear: '晴', sunset: '日落', rain: '雨' },
     themeLabels: { night: '暗夜', paper: '纸页', tide: '潮汐' },
@@ -82,17 +85,17 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
     opening: [
       {
         kind: 'narration',
-        text: '窗外的雨刚停。她把摊开的书往桌边推了推，抬头看你。',
+        text: '午后的阳光斜斜穿过整面落地窗。她一手抱着书，一手轻轻贴在玻璃上，回头看你。',
       },
       {
         kind: 'dialogue',
         speaker: '诺姆',
-        text: '「刚读到有趣的地方。外面的石板路还没干透，今晚想接着往哪边走？」',
+        text: '「刚才那章刚好读完。楼下整座城都摊在眼前了——接下来想去哪边转转？」',
       },
       {
         kind: 'agent',
         skill: '【归档回声 · 检定通过】',
-        text: '一百二十八份泛黄的世界书在抽屉里沙沙作响。别把它们全倒进正文——等对方先开口，再抽出真正用得上的那一页就够了。',
+        text: '一百二十八份世界书档案在抽屉里静静待命。别把它们全倒进正文——等你选好去处，再抽出真正用得上的那一页就够了。',
       },
       {
         kind: 'agent',
@@ -102,46 +105,72 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
     ],
     branches: {
       clocktower: {
-        name: '旧城钟楼线',
-        sceneTitle: '旧城高处 · 第 15 轮',
+        name: '日落天台线',
+        sceneTitle: '天台铁网边 · 第 15 轮',
         sceneImg: '/images/nom/banners/nom-banner-018.png',
         portraitImg: '/images/nom/illustrations/nom-illustration-004.png',
-        choiceLabel: '「去旧城钟楼那边看看吧，顺便吹吹风。」',
-        playerLine: '「去旧城钟楼那边看看吧，顺便吹吹风。」',
-        agentSkill: '【归档回声 · 命中 #04 旧城钟楼】',
-        agentLine: '只抽出了「旧城钟楼」与「钟表匠笔记」两份档案，其余 126 条继续安静躺在抽屉里，正文没有被多余设定打断。',
-        nomReply: '「好呀。这个点台阶上没什么人，刚好能看见整个港口亮灯的样子。」',
-        loreName: '白灯世界书 · 旧城钟楼 #04',
+        choiceLabel: '「趁天还没暗，去天台看场日落、吹吹风吧。」',
+        playerLine: '「趁天还没暗，去天台看场日落、吹吹风吧。」',
+        agentSkill: '【归档回声 · 命中 #04 日落天台】',
+        agentLine: '只抽出了「高楼天台」与「晚风手记」两份档案，其余 126 条继续安静躺在抽屉里，正文没有被多余设定打断。',
+        nomReply: '「好呀。傍晚天台的风有点大，我得按紧贝雷帽——你看，整片街区的灯正好一盏盏亮起来了。」',
+        loreName: '白灯世界书 · 日落天台 #04',
         loreTokens: '680 tok',
         lorePct: '30%',
       },
       rain: {
-        name: '雨夜街道线',
-        sceneTitle: '旧城雨夜 · 第 15 轮',
+        name: '雨中路口线',
+        sceneTitle: '雨幕斑马线 · 第 15 轮',
         sceneImg: '/images/nom/banners/nom-banner-008.png',
         portraitImg: '/images/nom/banners/nom-banner-008.png',
-        choiceLabel: '「趁路灯刚亮，直接走进街里转转。」',
-        playerLine: '「趁路灯刚亮，直接走进街里转转。」',
-        agentSkill: '【语义直觉 · 命中 #12 旧城雨夜】',
-        agentLine: '透明伞撑开的瞬间，你注意到她往这边靠了半步。幕后已经把这处距离变化记进 MEMORY.md，不用往屏幕上贴好感数值条。',
-        nomReply: '「伞够大，别走那么靠边。雨刚停的时候，这条街的灯光最好看。」',
-        loreName: '白灯世界书 · 旧城雨夜 #12',
+        choiceLabel: '「外面起雨了，撑上透明伞去街口走走。」',
+        playerLine: '「外面起雨了，撑上透明伞去街口走走。」',
+        agentSkill: '【语义直觉 · 命中 #12 雨中路口】',
+        agentLine: '雨点敲在透明伞面上，车灯在湿漉漉的斑马线上晕开。幕后已经把这一幕记进 MEMORY.md，不用往屏幕上贴好感数值条。',
+        nomReply: '「伞够大，靠过来一点别淋湿了。下雨时的路口虽然吵，但车灯倒映在地面上还挺好看的。」',
+        loreName: '白灯世界书 · 雨中路口 #12',
         loreTokens: '640 tok',
         lorePct: '28%',
       },
       train: {
-        name: '夜间列车线',
-        sceneTitle: '夜间列车 · 第 15 轮',
+        name: '星夜列车线',
+        sceneTitle: '星夜列车 · 第 15 轮',
         sceneImg: '/images/nom/banners/nom-banner-016.png',
         portraitImg: '/images/nom/illustrations/nom-illustration-001.png',
-        choiceLabel: '「赶这班夜间列车，去下一站看看。」',
-        playerLine: '「赶这班夜间列车，去下一站看看。」',
-        agentSkill: '【分叉直觉 · 命中 #27 夜间列车】',
-        agentLine: '车门合上，一条全新的零拷贝分支从这里长了出来。原来的窗边线完好留在原地，你想回头时随时都在。',
-        nomReply: '「刚好赶上。靠窗的位置留给你，车开起来之后，旧城的灯火会一整片往后退。」',
-        loreName: '白灯世界书 · 夜间列车 #27',
+        choiceLabel: '「坐那班复古夜车，去看窗外的银河与灯火。」',
+        playerLine: '「坐那班复古夜车，去看窗外的银河与灯火。」',
+        agentSkill: '【分叉直觉 · 命中 #27 星夜列车】',
+        agentLine: '桌上的黄铜提灯亮起，一条全新的零拷贝分支从这里长了出来。原来的窗边线完好留在原地，你想回头时随时都在。',
+        nomReply: '「绿丝绒座椅刚好空着。等列车驶过河谷，整片银河和城市灯火都会铺在车窗外面。」',
+        loreName: '白灯世界书 · 星夜列车 #27',
         loreTokens: '720 tok',
         lorePct: '33%',
+      },
+      idle: {
+        name: '原地发呆线',
+        sceneTitle: '高楼窗边 · 第 15 轮',
+        sceneImg: '/images/nom/banners/nom-banner-005.png',
+        portraitImg: '/images/nom/stickers/bust/thinking.png',
+        choiceLabel: '「算了，哪也不去，就贴在落地窗边数楼下的车吧。」',
+        playerLine: '「算了，哪也不去，就贴在落地窗边数楼下的车吧。」',
+        agentSkill: '【摸鱼直觉】',
+        agentLine: '幕后 Agent 把刚抽出来的三张路线图又默默塞回了抽屉。128 条世界书一条没用上，这轮省了 680 Token。',
+        nomReply: '「行啊，省得折腾。那你数红车我数白车，输的人负责去给台灯旁边那杯茶续水。」',
+        loreName: '白灯世界书 · 这轮偷懒未检索',
+        loreTokens: '0 tok',
+        lorePct: '4%',
+        check: {
+          trait: '摸鱼直觉',
+          difficultyLabel: '中等',
+          target: 8,
+          modifiers: [
+            { label: '午后落地窗边晒着刚好犯困', value: 1 },
+            { label: '沙发旁边就有现成台灯和书', value: 1 },
+            { label: '诺姆其实挺想出去透口气', value: -1 },
+          ],
+          failAgentLine: '你刚准备数楼下的车流，结果高架桥一路畅通，连着十秒一辆红车都没经过。',
+          failReply: '「哈哈，一辆红车都没等到，这把算你摸鱼失败。走吧，至少去楼下买杯冰美式再上来！」',
+        },
       },
     },
   },
@@ -214,6 +243,32 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
         loreTokens: '720 tok',
         lorePct: '33%',
       },
+      idle: {
+        name: 'Raindrop Counting',
+        sceneTitle: 'Old Window · Turn 15',
+        sceneImg: '/images/nom/banners/nom-banner-005.png',
+        portraitImg: '/images/nom/stickers/bust/thinking.png',
+        choiceLabel: '"Actually, let’s stay right here and count raindrops on the glass."',
+        playerLine: '"Actually, let’s stay right here and count raindrops on the glass."',
+        agentSkill: '[IDLE INSTINCT]',
+        agentLine: 'The background agent quietly tucks three city maps back into the drawer. Zero lore entries pulled—680 tokens saved tonight.',
+        nomReply: '"Fair enough, saves our shoes. I’ll put the kettle back on while you pick which raindrop wins the race."',
+        loreName: 'Archive Lore · Taking the night off',
+        loreTokens: '0 tok',
+        lorePct: '4%',
+        check: {
+          trait: 'Idle Instinct',
+          difficultyLabel: 'Medium',
+          target: 8,
+          modifiers: [
+            { label: 'Cobblestones are still damp', value: 1 },
+            { label: 'Half a pot of tea left', value: 1 },
+            { label: 'Nom wants fresh air', value: -1 },
+          ],
+          failAgentLine: 'The clouds part right as you settle in. Not a single raindrop remains on the pane.',
+          failReply: '"Not a single drop left to count. Come on, at least walk to the corner for a warm drink!"',
+        },
+      },
     },
   },
   ja: {
@@ -284,6 +339,32 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
         loreName: 'アーカイブ設定 · 夜行列車 #27',
         loreTokens: '720 tok',
         lorePct: '33%',
+      },
+      idle: {
+        name: '雨粒を数える線',
+        sceneTitle: '旧市街の窓辺 · 第 15 ターン',
+        sceneImg: '/images/nom/banners/nom-banner-005.png',
+        portraitImg: '/images/nom/stickers/bust/thinking.png',
+        choiceLabel: '「やっぱり今夜はどこにも行かず、窓の雨粒を数えていよう。」',
+        playerLine: '「やっぱり今夜はどこにも行かず、窓の雨粒を数えていよう。」',
+        agentSkill: '【ひと休み直感】',
+        agentLine: '裏方のエージェントは取り出した地図をそっと引き出しへ戻した。今夜は 680 トークンの節約になった。',
+        nomReply: '「それもいいね、靴も濡れないし。お茶を淹れ直すから、どの雨粒が一番先に落ちるか見張ってて。」',
+        loreName: 'アーカイブ設定 · 今夜はお休み',
+        loreTokens: '0 tok',
+        lorePct: '4%',
+        check: {
+          trait: 'ひと休み直感',
+          difficultyLabel: '標準',
+          target: 8,
+          modifiers: [
+            { label: '石畳がまだ濡れている', value: 1 },
+            { label: 'お茶が少し残っている', value: 1 },
+            { label: 'ノムは外に出たそう', value: -1 },
+          ],
+          failAgentLine: '数え始めた途端に雲が切れ、窓の雫もすっかり乾いてしまった。',
+          failReply: '「もう一滴も残ってないよ。ほら、角の店まで温かい飲み物だけでも買いに行こう！」',
+        },
       },
     },
   },
@@ -356,6 +437,32 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
         loreTokens: '720 tok',
         lorePct: '33%',
       },
+      idle: {
+        name: '빗방울 세기',
+        sceneTitle: '구시가지 창가 · 15턴',
+        sceneImg: '/images/nom/banners/nom-banner-005.png',
+        portraitImg: '/images/nom/stickers/bust/thinking.png',
+        choiceLabel: '「그냥 오늘은 어디도 가지 말고 창문에 맺힌 빗방울이나 세자.」',
+        playerLine: '「그냥 오늘은 어디도 가지 말고 창문에 맺힌 빗방울이나 세자.」',
+        agentSkill: '【멍때리기 직감】',
+        agentLine: '백그라운드 에이전트가 꺼내 두었던 도시 지도를 조용히 서랍에 다시 넣었다. 오늘 밤 680 토큰을 아꼈다.',
+        nomReply: '「좋아, 신발도 안 젖고. 주전자 다시 올려둘 테니 어느 빗방울이 먼저 내려오는지 보고 있어.」',
+        loreName: '아카이브 세계관 · 오늘 밤 휴업',
+        loreTokens: '0 tok',
+        lorePct: '4%',
+        check: {
+          trait: '멍때리기 직감',
+          difficultyLabel: '보통',
+          target: 8,
+          modifiers: [
+            { label: '돌길이 아직 젖어 있음', value: 1 },
+            { label: '따뜻한 차가 반 주전자 남음', value: 1 },
+            { label: '놈은 바람을 쐬고 싶어 함', value: -1 },
+          ],
+          failAgentLine: '세려고 앉자마자 구름이 걷히며 창문 물방울이 전부 사라져 버렸다.',
+          failReply: '「셀 빗방울이 하나도 안 남았네! 어서 모퉁이에서 따뜻한 음료라도 사 오자.」',
+        },
+      },
     },
   },
 }
@@ -423,7 +530,7 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
   useEffect(() => {
     const el = tapeRef.current
     if (el) el.scrollTop = el.scrollHeight
-  }, [entries])
+  }, [entries, choicesReady])
 
   const triggerWipe = (nextImg: string) => {
     window.clearTimeout(wipeTimerRef.current)
@@ -447,6 +554,12 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
   const handleChoose = (key: BranchKey) => {
     if (isAdvancing) return
     const b = copy.branches[key]
+    const roll = b.check ? roll2d6Check(b.check) : null
+    const skillHeader = b.check && roll ? formatRollHeader(b.check.trait, roll, locale) : b.agentSkill
+    const agentText = b.check && roll && !roll.passed ? (b.check.failAgentLine ?? b.agentLine) : b.agentLine
+    const nomText = b.check && roll && !roll.passed ? b.check.failReply : b.nomReply
+    const checkOutcome: 'pass' | 'fail' | undefined = roll ? (roll.passed ? 'pass' : 'fail') : undefined
+
     setIsAdvancing(true)
     setActiveBranch(key)
     if (weather !== 'illustration') setWeather('illustration')
@@ -459,7 +572,7 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
     const t1 = window.setTimeout(() => {
       setEntries((prev) => [
         ...prev,
-        { id: `a-${Date.now()}`, kind: 'agent', skill: b.agentSkill, text: b.agentLine },
+        { id: `a-${Date.now()}`, kind: 'agent', skill: skillHeader, checkOutcome, text: agentText },
       ])
     }, reducedMotion ? 0 : 380)
 
@@ -468,7 +581,7 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
       setPortraitSrc(b.portraitImg)
       setEntries((prev) => [
         ...prev,
-        { id: `n-${Date.now()}`, kind: 'dialogue', speaker: copy.speakerName, text: b.nomReply },
+        { id: `n-${Date.now()}`, kind: 'dialogue', speaker: copy.speakerName, text: nomText },
       ])
       setIsAdvancing(false)
     }, reducedMotion ? 0 : 860)
@@ -651,7 +764,7 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
             ) : (
               <div
                 key={entry.id}
-                className={`disco-entry disco-entry--${entry.kind}${entry.past ? ' is-past' : ''}`}
+                className={`disco-entry disco-entry--${entry.kind}${entry.checkOutcome ? ` is-check-${entry.checkOutcome}` : ''}${entry.past ? ' is-past' : ''}`}
               >
                 {entry.speaker && <span className="disco-entry__speaker">{entry.speaker}</span>}
                 {entry.skill && <span className="disco-entry__skill">{entry.skill}</span>}
@@ -659,30 +772,61 @@ export default function DiscoStage({ locale = 'zh-CN', avatar, landed, reducedMo
               </div>
             )
           )}
-        </div>
 
-        <div className="disco-bookmark__controls">
-          <div className={`disco-choices${choicesReady ? ' is-ready' : ''}`}>
-            {(['clocktower', 'rain', 'train'] as BranchKey[]).map((key, idx) => (
-              <button
-                key={key}
-                type="button"
-                className={`disco-choice${activeBranch === key ? ' is-chosen' : ''}`}
-                onClick={() => handleChoose(key)}
-              >
-                <span className="disco-choice__num">{idx + 1}.</span>
-                <span>{copy.branches[key].choiceLabel}</span>
-              </button>
-            ))}
-          </div>
+          <div className="disco-bookmark__controls">
+            <div className={`disco-choices${choicesReady ? ' is-ready' : ''}`}>
+              {(['clocktower', 'rain', 'train', 'idle'] as BranchKey[]).map((key, idx) => {
+                const branch = copy.branches[key]
+                const check = branch.check
+                const bonus = check ? getModifierSum(check.modifiers) : 0
+                const chance = check ? calc2d6Chance(check.target, bonus) : 0
+                return (
+                  <div key={key} className="disco-choice-wrap">
+                    {check && (
+                      <div className="disco-check-popover" role="tooltip">
+                        <div className="disco-check-popover__head">
+                          <span className="disco-check-popover__trait">{check.trait}</span>
+                          <span className="disco-check-popover__pct">{chance}%</span>
+                        </div>
+                        <div className="disco-check-popover__rule">
+                          2d6 {formatBonus(bonus)} ≥ {check.target} · {check.difficultyLabel}
+                        </div>
+                        <ul className="disco-check-popover__mods">
+                          {check.modifiers.map((mod) => (
+                            <li key={mod.label} className={mod.value >= 0 ? 'is-pos' : 'is-neg'}>
+                              <span className="disco-check-popover__val">{formatBonus(mod.value)}</span>
+                              <span>{mod.label}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      className={`disco-choice${activeBranch === key ? ' is-chosen' : ''}`}
+                      onClick={() => handleChoose(key)}
+                    >
+                      <span className="disco-choice__num">{idx + 1}.</span>
+                      <span>
+                        {check && (
+                          <span className="disco-check-badge">{check.trait} · {chance}%</span>
+                        )}
+                        {branch.choiceLabel}
+                      </span>
+                    </button>
+                  </div>
+                )
+              })}
+            </div>
 
-          <div className="disco-bookmark__foot">
-            <span>{statusText}</span>
-            {activeBranch && (
-              <button type="button" className="disco-bookmark__rewind" onClick={handleRewind}>
-                {copy.rewind}
-              </button>
-            )}
+            <div className="disco-bookmark__foot">
+              <span>{statusText}</span>
+              {activeBranch && (
+                <button type="button" className="disco-bookmark__rewind" onClick={handleRewind}>
+                  {copy.rewind}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </aside>

@@ -1,6 +1,6 @@
 ---
 title: ST → Loom 避坑与反模式对照表
-description: 专用于纠偏 AI 的 SillyTavern 旧肌肉记忆：逐条对照错误旧写法与 Loom Studio 正确方案
+description: 给 AI 提前打预防针：防止它把 SillyTavern 的老写法硬套到 Loom 上，直接避开最常见的踩坑点
 group: ai
 order: 10
 audience: [ai, creator]

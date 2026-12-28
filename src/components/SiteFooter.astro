@@ -16,6 +16,21 @@ const copy = {
     expand: '展开完整插画',
     voiceLabel: '【终幕旁白 · 内陆回声】',
     voiceText: '这一页翻到底了，但故事还在你的本地硬盘里亮着灯。挑一条岔路继续走吧。',
+    idleLabel: '站在这里继续发呆，什么也不点',
+    idleLines: [
+      {
+        label: '【摸鱼直觉 · 检定通过】',
+        text: '你什么也没点。诺姆站在右边看了你三秒，顺手把书合上了一半：「其实页脚底下真的没有隐藏关卡。」',
+      },
+      {
+        label: '【行动力 · 检定失败】',
+        text: '你又点了一次发呆。光标在页脚晃来晃去，好像这样就能逃避去配 API Key 一样。',
+      },
+      {
+        label: '【诺姆 · 认真提醒】',
+        text: '行吧，发完呆记得挑一条路走——上面这 7 个入口里，总有一个能带你去正经干活的地方。',
+      },
+    ],
     status: 'LOCAL-FIRST · EPILOGUE',
   },
   en: {
@@ -23,8 +38,23 @@ const copy = {
     learn: 'Learn & create',
     connect: 'News & community',
     expand: 'View full illustration',
-    voiceLabel: '[EPILOGUE · INLAND ECHO]',
+    voiceLabel: '[EPILOGUE · PAGE END]',
     voiceText: 'You have reached the end of the page, yet the story still waits on your local drive. Pick a thread to follow.',
+    idleLabel: 'Stand here and stare into the void instead',
+    idleLines: [
+      {
+        label: '[IDLE INSTINCT · SUCCESS]',
+        text: 'You click nothing. Nom watches you for three seconds and half-closes her book: "There really is no secret boss down here."',
+      },
+      {
+        label: '[MOTIVATION · FAILURE]',
+        text: 'You stare into the footer again, as if lingering here will configure your API key for you.',
+      },
+      {
+        label: '[NOM · GENTLE NUDGE]',
+        text: 'Whenever you are ready, any of those seven doors above actually goes somewhere.',
+      },
+    ],
     status: 'LOCAL-FIRST · EPILOGUE',
   },
   ja: {
@@ -32,8 +62,19 @@ const copy = {
     learn: '使い方と仕組み',
     connect: 'ニュースと交流',
     expand: 'イラスト全体を見る',
-    voiceLabel: '【終幕の語り · 残響】',
+    voiceLabel: '【終幕の語り · ページの端】',
     voiceText: 'ページはここまでですが、物語はまだローカルで明かりを灯しています。次の一歩を選んでください。',
+    idleLabel: 'ここに立ったままぼんやりする',
+    idleLines: [
+      {
+        label: '【ひと休み直感 · 成功】',
+        text: '何も選ばなかった。ノムは本を半分閉じて言った。「フッターの下に隠しステージは本当にないよ。」',
+      },
+      {
+        label: '【行動力 · 失敗】',
+        text: 'またぼんやりした。ここに居座っても API キーの設定は終わらない。',
+      },
+    ],
     status: 'LOCAL-FIRST · EPILOGUE',
   },
   ko: {
@@ -41,8 +82,19 @@ const copy = {
     learn: '사용법과 구조',
     connect: '소식과 커뮤니티',
     expand: '전체 일러스트 보기',
-    voiceLabel: '【에필로그 · 내면의 메아리】',
+    voiceLabel: '【에필로그 · 페이지의 끝】',
     voiceText: '페이지의 끝에 닿았지만 이야기는 여전히 로컬에서 기다리고 있습니다. 이어서 걸어갈 길을 골라 보세요.',
+    idleLabel: '아무것도 누르지 않고 여기서 멍하니 서 있기',
+    idleLines: [
+      {
+        label: '【멍때리기 직감 · 성공】',
+        text: '아무것도 누르지 않았다. 놈이 책을 반쯤 덮으며 말했다. "푸터 아래에 숨겨진 스테이지는 진짜 없어."',
+      },
+      {
+        label: '【실행력 · 실패】',
+        text: '또 멍하니 서 있었다. 여기서 버텨도 API 키 설정은 저절로 끝나지 않는다.',
+      },
+    ],
     status: 'LOCAL-FIRST · EPILOGUE',
   },
 }[currentLocale];
@@ -101,7 +153,11 @@ const choiceGroups = columns.map((col, colIdx) => {
       )}
 
       {/* Right vertical Disco Elysium narrative rail housing all footer choices */}
-      <aside class="disco-footer__rail" aria-label="Loom Studio Navigation">
+      <aside
+        class="disco-footer__rail"
+        aria-label="Loom Studio Navigation"
+        data-idle-lines={JSON.stringify(copy.idleLines)}
+      >
         <div class="disco-footer__head">
           <div class="disco-footer__brand-line">
             <img src={logo.src} srcset={logo.srcSet} sizes="34px" alt="" width="34" height="34" />
@@ -112,13 +168,13 @@ const choiceGroups = columns.map((col, colIdx) => {
 
         <div class="disco-footer__epilogue">
           <p class="disco-footer__voice">
-            <strong>{copy.voiceLabel}</strong>
-            <span>{copy.voiceText}</span>
+            <strong data-footer-voice-label>{copy.voiceLabel}</strong>
+            <span data-footer-voice-text>{copy.voiceText}</span>
           </p>
         </div>
 
         <div class="disco-footer__choices">
-          {choiceGroups.map((group) => (
+          {choiceGroups.map((group, groupIdx) => (
             <nav class="disco-footer__group" aria-label={group.title}>
               <h2 class="disco-footer__group-title">
                 <span>{group.num}</span>
@@ -139,6 +195,14 @@ const choiceGroups = columns.map((col, colIdx) => {
                     </a>
                   </li>
                 ))}
+                {groupIdx === choiceGroups.length - 1 && (
+                  <li>
+                    <button type="button" class="disco-footer__choice disco-footer__choice--idle" data-footer-idle>
+                      <span class="disco-footer__choice-num">{choiceCounter + 1}.</span>
+                      <span class="disco-footer__choice-label">— {copy.idleLabel}</span>
+                    </button>
+                  </li>
+                )}
               </ul>
             </nav>
           ))}
@@ -375,6 +439,16 @@ const choiceGroups = columns.map((col, colIdx) => {
     transition: transform 180ms ease, opacity 180ms ease, color 180ms ease;
   }
 
+  .disco-footer__choice--idle {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    color: var(--loom-site-text-subtle);
+  }
+
   .disco-footer__choice:hover {
     background: rgba(233, 182, 91, 0.12);
     padding-left: 10px;
@@ -522,5 +596,26 @@ const choiceGroups = columns.map((col, colIdx) => {
     sync();
     window.addEventListener('pagehide', () => observer.disconnect(), { once: true });
     window.addEventListener('pageshow', event => { if (event.persisted) { observer.observe(slot); sync(); } });
+
+    const rail = slot.querySelector<HTMLElement>('[data-idle-lines]');
+    const idleBtn = slot.querySelector<HTMLButtonElement>('[data-footer-idle]');
+    const voiceLabel = slot.querySelector<HTMLElement>('[data-footer-voice-label]');
+    const voiceText = slot.querySelector<HTMLElement>('[data-footer-voice-text]');
+    if (rail && idleBtn && voiceLabel && voiceText) {
+      let lines: Array<{ label: string; text: string }> = [];
+      try {
+        lines = JSON.parse(rail.dataset.idleLines ?? '[]');
+      } catch {
+        lines = [];
+      }
+      let idx = 0;
+      idleBtn.addEventListener('click', () => {
+        if (!lines.length) return;
+        const next = lines[idx % lines.length];
+        idx += 1;
+        voiceLabel.textContent = next.label;
+        voiceText.textContent = next.text;
+      });
+    }
   });
 </script>

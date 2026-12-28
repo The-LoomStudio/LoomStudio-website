@@ -1,13 +1,14 @@
 ---
 import DocsLayout from '../../layouts/DocsLayout.astro';
 import DocsFlowMap from '../../components/docs/DocsFlowMap';
-import { ArrowUpRight, FileText, Sparkles } from '@lucide/astro';
+import { FileText } from '@lucide/astro';
 import { getDocsNavGroups } from '../../lib/docs-catalog';
 
 const groups = await getDocsNavGroups('zh-CN');
+const groupTones = ['reply', 'lore', 'thought', 'trigger'] as const;
 
 const overviewHeadings = [
-  { depth: 2, slug: 'journey', text: '按路径进入' },
+  { depth: 2, slug: 'journey', text: '先看你能做什么' },
   ...groups.map((group) => ({ depth: 2, slug: `group-${group.id}`, text: group.label })),
 ];
 ---
@@ -15,60 +16,53 @@ const overviewHeadings = [
 <DocsLayout
   frontmatter={{
     title: '文档',
-    description: '给人看的交互式图解与排错工具，以及给 AI 直读的纯净 Markdown 规格。',
+    description: '这里用大白话讲清你能用 Loom Studio 做什么；具体字段、参数和接口不用人硬啃，直接把 .md 交给 AI 照着写。',
   }}
   headings={overviewHeadings}
 >
   <section class="docs-journey-section">
-    <h2 id="journey">按路径进入</h2>
+    <h2 id="journey">先看你能做什么</h2>
     <DocsFlowMap client:load />
   </section>
 
-  {groups.map((group, groupIndex) => (
-    <section class="docs-index-section">
-      <div class="docs-index-head">
-        <span class="docs-index-num">{String(groupIndex + 1).padStart(2, '0')}</span>
-        <div>
-          <h2 id={`group-${group.id}`}>{group.label}</h2>
-          <p class="docs-index-desc">{group.description}</p>
-        </div>
-      </div>
-
-      <div class="docs-index-list">
-        {group.links.map((link) => (
-          <div class="docs-index-row">
-            <a class="docs-index-row__main" href={link.href}>
-              <div class="docs-index-row__title-wrap">
-                <h3>{link.label}</h3>
-                {link.interactive && (
-                  <span class="docs-index-pill">
-                    <Sparkles size={11} stroke-width={1.9} aria-hidden="true" /> 含交互图解
-                  </span>
-                )}
-              </div>
-              <p>{link.description}</p>
-            </a>
-            <div class="docs-index-row__actions">
-              {link.mdHref && (
-                <a
-                  class="docs-index-row__md"
-                  href={link.mdHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  title="查看供 AI 读取的纯 Markdown 原文"
-                >
-                  <FileText size={13} stroke-width={1.8} aria-hidden="true" /> .md
-                </a>
-              )}
-              <a class="docs-index-row__go" href={link.href} aria-label={`阅读 ${link.label}`}>
-                <ArrowUpRight size={16} stroke-width={1.8} aria-hidden="true" />
-              </a>
-            </div>
+  {groups.map((group, groupIndex) => {
+    const tone = groupTones[groupIndex % groupTones.length];
+    return (
+      <section class="docs-index-section">
+        <div class="docs-index-head">
+          <span class={`docs-index-num loom-hl loom-hl--${tone}`}>{String(groupIndex + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 id={`group-${group.id}`}>{group.label}</h2>
+            <p class="docs-index-desc">{group.description}</p>
           </div>
-        ))}
-      </div>
-    </section>
-  ))}
+        </div>
+
+        <div class="docs-index-list">
+          {group.links.map((link) => (
+            <div class="docs-index-row">
+              <a class="docs-index-row__main" href={link.href}>
+                <h3>{link.label}</h3>
+                <p>{link.description}</p>
+              </a>
+              {link.mdHref && (
+                <div class="docs-index-row__actions">
+                  <a
+                    class="docs-index-row__md"
+                    href={link.mdHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    title="查看供 AI 读取的纯 Markdown 原文"
+                  >
+                    <FileText size={12} stroke-width={1.8} aria-hidden="true" /> .md
+                  </a>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  })}
 </DocsLayout>
 
 <style>
@@ -80,16 +74,18 @@ const overviewHeadings = [
   }
   .docs-index-head {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
     padding-bottom: 12px;
-    border-bottom: 1px solid var(--loom-site-border-strong);
+    border-bottom: 1px solid color-mix(in srgb, var(--loom-site-text) 12%, transparent);
   }
   .docs-index-num {
-    color: var(--loom-site-text-subtle);
-    font: 600 12px var(--loom-site-font-mono);
-    letter-spacing: 0.1em;
+    flex: none;
+    margin-top: 3px;
+    padding: 2px 7px;
+    font: 600 11.5px/1.4 var(--loom-site-font-mono);
+    letter-spacing: 0.08em;
   }
   .docs-index-head h2 {
     margin: 0 !important;
@@ -102,52 +98,39 @@ const overviewHeadings = [
   }
   .docs-index-list {
     display: grid;
+    gap: 6px;
   }
   .docs-index-row {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 16px;
     align-items: center;
-    padding: 16px 12px;
-    border-bottom: 1px solid var(--loom-site-border);
-    border-radius: 12px;
-    transition: background 140ms ease;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--loom-site-surface) 38%, transparent);
+    transition:
+      background-color 160ms ease,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .docs-index-row:hover {
-    background: var(--loom-site-surface);
+    background: color-mix(in srgb, var(--loom-site-surface) 84%, transparent);
+    transform: translate3d(3px, 0, 0);
   }
   .docs-index-row__main {
     text-decoration: none;
     min-width: 0;
   }
-  .docs-index-row__title-wrap {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-    margin-bottom: 4px;
-  }
   .docs-index-row h3 {
-    margin: 0 !important;
+    margin: 0 0 5px !important;
     color: var(--loom-site-text);
     font: 590 16px/1.35 var(--loom-site-font-display) !important;
-  }
-  .docs-index-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--loom-site-accent-soft);
-    border: 1px solid var(--loom-site-border-strong);
-    color: var(--loom-site-accent-strong);
-    font: 600 10px/1.4 var(--loom-site-font-mono);
   }
   .docs-index-row p {
     margin: 0 !important;
     color: var(--loom-site-text-muted);
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
   .docs-index-row__actions {
     display: inline-flex;
@@ -157,32 +140,25 @@ const overviewHeadings = [
   .docs-index-row__md {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--loom-site-border);
+    gap: 5px;
+    padding: 5px 11px;
+    border: 0;
+    border-radius: 0;
     background: var(--loom-site-bg-soft);
     color: var(--loom-site-text-subtle);
     font: 11px var(--loom-site-font-mono);
     text-decoration: none !important;
-    transition: all 140ms ease;
+    box-shadow: -4px 7px 14px rgba(0, 0, 0, 0.22);
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .docs-index-row__md:hover {
-    color: var(--loom-site-accent-strong);
-    border-color: var(--loom-site-border-strong);
-  }
-  .docs-index-row__go {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    display: grid;
-    place-items: center;
-    color: var(--loom-site-text-muted);
-    transition: background 140ms ease, color 140ms ease;
-  }
-  .docs-index-row:hover .docs-index-row__go {
-    background: var(--loom-site-surface-raised);
-    color: var(--loom-site-text);
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+    font-weight: 600;
+    transform: translate3d(-4px, -1px, 0);
   }
   @media (max-width: 640px) {
     .docs-index-row {

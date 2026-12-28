@@ -24,6 +24,20 @@ const activeRoute = rawPath.startsWith('/docs')
 const activeRouteIndex = Math.max(0, routes.findIndex((route) => route.id === activeRoute));
 const images = await Promise.all(routes.map((route) => siteImage(`/images/nom/${route.image}`, [480, 960])));
 const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/${route.detail}`, [320, 640])));
+const menuMicroCopy: Record<SiteLocale, { here: string; enter: string }> = {
+  'zh-CN': { here: '当前', enter: '进入' },
+  en: { here: 'HERE', enter: 'OPEN' },
+  ja: { here: '現在地', enter: '開く' },
+  ko: { here: '현재', enter: '열기' },
+};
+const menuBadge = menuMicroCopy[currentLocale] ?? menuMicroCopy['zh-CN'];
+const routeToneMap: Record<string, string> = {
+  home: 'lore',
+  marketplace: 'trigger',
+  docs: 'thought',
+  news: 'reply',
+  download: 'solid',
+};
 ---
 
 <header class:list={['site-controls', { 'site-controls--compact': activeRoute === 'docs' }]}>
@@ -88,27 +102,38 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   <div class="route-menu__scroll" data-menu-scroll tabindex="0" aria-label={t(currentLocale, 'nav.indexScroll')}>
     <div class="route-menu__track">
       <nav class="route-menu__stage" aria-label={t(currentLocale, 'nav.menuEntries')}>
-        {routes.map((route, index) => (
-          <a class="route-menu__entry"
-            href={route.href} aria-current={route.id === activeRoute ? 'page' : undefined}
-            data-route-index={index} data-composition={route.id} data-menu-link draggable="false" style={`--offset:${index - activeRouteIndex}`}>
-            <span class="route-menu__meta">
-              <span>{String(index + 1).padStart(2, '0')} / {route.id.toUpperCase()}</span>
-            </span>
-            <span class="route-menu__image route-menu__image--main">
-              <img src={images[index].src} srcset={images[index].srcSet}
-                width={images[index].width} height={images[index].height}
-                sizes="(max-width: 600px) 50vw, 480px" alt="" loading="lazy" decoding="async" draggable="false" />
-            </span>
-            <span class="route-menu__image route-menu__image--detail">
-              <img src={details[index].src} srcset={details[index].srcSet}
-                width={details[index].width} height={details[index].height}
-                sizes="(max-width: 600px) 32vw, 300px" alt="" loading="lazy" decoding="async" draggable="false" />
-            </span>
-            <span class="route-menu__title"><span>{route.label}</span><ArrowUpRight size={24} stroke-width={1.4} aria-hidden="true" /></span>
-            <span class="route-menu__caption">{route.caption}</span>
-          </a>
-        ))}
+        {routes.map((route, index) => {
+          const tone = routeToneMap[route.id] ?? 'lore';
+          const isCurrent = route.id === activeRoute;
+          return (
+            <a class="route-menu__entry"
+              href={route.href} aria-current={isCurrent ? 'page' : undefined}
+              data-route-index={index} data-composition={route.id} data-tone={tone} data-menu-link draggable="false" style={`--offset:${index - activeRouteIndex}`}>
+              <span class="route-menu__meta">
+                <span class="route-menu__tag">
+                  <span class:list={['route-menu__num', tone === 'solid' ? 'route-menu__num--solid' : `loom-hl loom-hl--${tone}`]}>{String(index + 1).padStart(2, '0')}</span>
+                  <span class="route-menu__slug">{route.id.toUpperCase()}</span>
+                </span>
+                {isCurrent && <span class="route-menu__here">{menuBadge.here}</span>}
+              </span>
+              <span class="route-menu__image route-menu__image--main">
+                <img src={images[index].src} srcset={images[index].srcSet}
+                  width={images[index].width} height={images[index].height}
+                  sizes="(max-width: 600px) 50vw, 480px" alt="" loading="lazy" decoding="async" draggable="false" />
+              </span>
+              <span class="route-menu__image route-menu__image--detail">
+                <img src={details[index].src} srcset={details[index].srcSet}
+                  width={details[index].width} height={details[index].height}
+                  sizes="(max-width: 600px) 32vw, 300px" alt="" loading="lazy" decoding="async" draggable="false" />
+              </span>
+              <span class="route-menu__title">
+                <span class="route-menu__title-text">{route.label}</span>
+                <span class="route-menu__enter" aria-hidden="true">{menuBadge.enter}</span>
+              </span>
+              <span class="route-menu__caption">{route.caption}</span>
+            </a>
+          );
+        })}
       </nav>
     </div>
   </div>
@@ -128,13 +153,26 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
       ))}
     </div>
     <div class="route-menu__steps">
-      <button class="site-icon" type="button" aria-label={t(currentLocale, 'nav.previous')} title={t(currentLocale, 'nav.previous')} data-menu-previous>
-        <ArrowUpLeft size={22} stroke-width={1.5} aria-hidden="true" />
-      </button>
-      <span class="route-menu__position"><b data-menu-counter>{String(activeRouteIndex + 1).padStart(2, '0')}</b> / {String(routes.length).padStart(2, '0')}</span>
-      <button class="site-icon" type="button" aria-label={t(currentLocale, 'nav.next')} title={t(currentLocale, 'nav.next')} data-menu-next>
-        <ArrowDownRight size={22} stroke-width={1.5} aria-hidden="true" />
-      </button>
+      <div class="route-menu__steps-row">
+        <button class="site-icon" type="button" aria-label={t(currentLocale, 'nav.previous')} title={t(currentLocale, 'nav.previous')} data-menu-previous>
+          <ArrowUpLeft size={22} stroke-width={1.5} aria-hidden="true" />
+        </button>
+        <span class="route-menu__position"><b data-menu-counter>{String(activeRouteIndex + 1).padStart(2, '0')}</b> / {String(routes.length).padStart(2, '0')}</span>
+        <button class="site-icon" type="button" aria-label={t(currentLocale, 'nav.next')} title={t(currentLocale, 'nav.next')} data-menu-next>
+          <ArrowDownRight size={22} stroke-width={1.5} aria-hidden="true" />
+        </button>
+      </div>
+      <div class="route-menu__ticks" role="tablist" aria-label={t(currentLocale, 'nav.menuEntries')}>
+        {routes.map((route, index) => (
+          <button
+            type="button"
+            class:list={['route-menu__tick', { 'is-active': index === activeRouteIndex }]}
+            aria-label={`${String(index + 1).padStart(2, '0')} ${route.label}`}
+            title={route.label}
+            data-menu-tick={index}
+          />
+        ))}
+      </div>
     </div>
     <a class="route-menu__github" href="https://github.com/The-LoomStudio/LoomStudio" target="_blank" rel="noreferrer">
       GitHub <ArrowUpRight size={14} aria-hidden="true" />
@@ -156,6 +194,7 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   const closeButton = menu.querySelector<HTMLButtonElement>('[data-menu-close]')!;
   const surface = menu.querySelector<HTMLElement>('.route-menu__surface')!;
   const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('[data-route-index]'));
+  const ticks = Array.from(menu.querySelectorAll<HTMLButtonElement>('[data-menu-tick]'));
   const previous = menu.querySelector<HTMLButtonElement>('[data-menu-previous]')!;
   const next = menu.querySelector<HTMLButtonElement>('[data-menu-next]')!;
   const counter = menu.querySelector<HTMLElement>('[data-menu-counter]')!;
@@ -172,8 +211,14 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   const offsetFrom = (index: number, position: number) => wrap(index - position + links.length / 2) - links.length / 2;
   const paint = () => {
     const position = reduceMotion.matches ? Math.round(progress) : progress;
+    const activeIdx = wrap(Math.round(progress));
     links.forEach((link, index) => link.style.setProperty('--offset', String(offsetFrom(index, position))));
-    counter.textContent = String(wrap(Math.round(progress)) + 1).padStart(2, '0');
+    ticks.forEach((tick, index) => {
+      const isActive = index === activeIdx;
+      tick.classList.toggle('is-active', isActive);
+      tick.setAttribute('aria-selected', String(isActive));
+    });
+    counter.textContent = String(activeIdx + 1).padStart(2, '0');
   };
   const render = (time: number) => {
     frame = 0;
@@ -230,11 +275,16 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     event.preventDefault();
     closeMenu();
   });
+  const resetParallax = (link: HTMLElement) => {
+    link.style.setProperty('--mx', '0');
+    link.style.setProperty('--my', '0');
+  };
   menu.addEventListener('close', () => {
     cancelAnimationFrame(frame);
     frame = 0;
     drag = null;
     dragged = false;
+    links.forEach(resetParallax);
     scroller.removeAttribute('data-dragging');
     menu.removeAttribute('data-closing');
     document.documentElement.removeAttribute('data-menu-open');
@@ -243,6 +293,27 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   });
   previous.addEventListener('click', () => goTo(Math.round(targetProgress) - 1));
   next.addEventListener('click', () => goTo(Math.round(targetProgress) + 1));
+  ticks.forEach((tick, index) => {
+    tick.addEventListener('click', () => {
+      const current = Math.round(targetProgress);
+      const currentWrapped = wrap(current);
+      let diff = index - currentWrapped;
+      if (diff > links.length / 2) diff -= links.length;
+      if (diff < -links.length / 2) diff += links.length;
+      goTo(current + diff);
+    });
+  });
+  links.forEach((link) => {
+    link.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || reduceMotion.matches || !menu.open || dragged) return;
+      const rect = link.getBoundingClientRect();
+      const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2));
+      const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2));
+      link.style.setProperty('--mx', nx.toFixed(3));
+      link.style.setProperty('--my', ny.toFixed(3));
+    }, { passive: true });
+    link.addEventListener('pointerleave', () => resetParallax(link));
+  });
   menu.addEventListener('keydown', (event) => {
     if (event.key === 'Tab') {
       const focusable = Array.from(menu.querySelectorAll<HTMLElement>('a[href], button:not(:disabled), [tabindex="0"]'));
@@ -556,18 +627,22 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     font-size: 12px;
     color: var(--loom-site-text-muted);
     text-decoration: none;
-    padding: 4px 8px;
+    padding: 4px 9px;
+    border-radius: 0;
     pointer-events: auto;
+    transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
   }
   .route-menu__locale-item:hover {
     color: var(--loom-site-text);
+    background: color-mix(in srgb, var(--loom-site-text) 8%, transparent);
   }
-  .route-menu__locale-item--active {
-    color: var(--loom-site-text);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 7px;
+  .route-menu__locale-item--active,
+  .route-menu__locale-item--active:hover {
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+    text-decoration: none;
     font-weight: 600;
+    box-shadow: -3px 5px 12px rgba(0, 0, 0, 0.24);
   }
 
   .site-controls {
@@ -673,9 +748,14 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   .site-quick-nav a.site-quick-nav__download { color: var(--loom-site-text); font-weight: 600; }
   .site-controls--compact .site-quick-nav { flex-direction: column; gap: 3px; }
   body:has(.docs-shell) { --loom-site-header-height: 108px; }
+  .architecture-page .site-controls { transform: none; will-change: auto; }
   .architecture-page .site-quick-nav { flex-direction: column; gap: 3px; }
   .architecture-page .site-controls__right { right: 68px; }
-  .architecture-page .site-controls .theme-toggle { top: auto; bottom: 14px; left: 10px; right: auto; position: fixed; }
+  .architecture-page .site-controls .theme-toggle { top: auto; bottom: 16px; left: 10px; right: auto; position: fixed; }
+  @media (max-width: 960px) {
+    .architecture-page .site-controls__right { right: 12px; }
+    .architecture-page .site-controls .theme-toggle { position: relative; top: auto; bottom: auto; left: auto; right: auto; }
+  }
   html[data-menu-open] .site-controls { visibility: hidden; }
 
   .route-menu {
@@ -746,10 +826,71 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
     will-change: transform;
     -webkit-user-drag: none;
   }
-  .route-menu__meta { grid-column: 1 / -1; grid-row: 1; display: flex; justify-content: space-between; gap: 12px; color: var(--loom-site-text-subtle); font: 10px/1.5 var(--loom-site-font-mono); }
-  .route-menu__image { display: block; overflow: hidden; background: var(--loom-site-surface); }
-  .route-menu__image--main { grid-area: var(--main-area); }
-  .route-menu__image--detail { grid-area: var(--detail-area); }
+  .route-menu__meta {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--loom-site-text-subtle);
+    font: 10px/1.4 var(--loom-site-font-mono);
+    transform: translate3d(0, 10px, 0);
+    pointer-events: none;
+  }
+  .route-menu__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    background: var(--loom-site-bg-soft);
+    box-shadow: -4px 7px 16px rgba(0, 0, 0, 0.28);
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+  }
+  .route-menu__entry:hover .route-menu__tag {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: -6px 10px 22px rgba(0, 0, 0, 0.36);
+  }
+  .route-menu__num {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    font: 600 10px/1.2 var(--loom-site-font-mono);
+    letter-spacing: 0.08em;
+  }
+  .route-menu__num--solid {
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+  }
+  .route-menu__slug {
+    letter-spacing: 0.14em;
+    color: var(--loom-site-text-muted);
+  }
+  .route-menu__here {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+    font: 600 10px/1.2 var(--loom-site-font-mono);
+    letter-spacing: 0.1em;
+    box-shadow: -4px 6px 14px rgba(0, 0, 0, 0.28);
+  }
+  .route-menu__image {
+    display: block;
+    overflow: hidden;
+    background: var(--loom-site-surface);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .route-menu__image--main {
+    grid-area: var(--main-area);
+    transform: translate3d(calc(var(--mx, 0) * -5px), calc(var(--my, 0) * -4px), 0);
+  }
+  .route-menu__image--detail {
+    grid-area: var(--detail-area);
+    transform: translate3d(calc(var(--mx, 0) * 11px), calc(var(--my, 0) * 8px), 0);
+  }
   .route-menu__entry[data-composition='home'] {
     --main-area: 2 / 1 / 9 / 9;
     --detail-area: 2 / 10 / 5 / 13;
@@ -809,13 +950,38 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   .route-menu__image--detail img {
     transform: translate3d(clamp(-15%, calc(var(--offset) * -15%), 15%), clamp(-15%, calc(var(--offset) * -15%), 15%), 0) scale(1.34);
   }
-  .route-menu__title { grid-area: var(--title-area); display: flex; align-items: center; justify-content: space-between; gap: 12px; font: 500 36px/1.3 var(--loom-site-font-display); }
-  .route-menu__title svg { flex-shrink: 0; }
-  .route-menu__entry[aria-current='page'] .route-menu__title > span {
+  .route-menu__title {
+    grid-area: var(--title-area);
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    font: 500 36px/1.3 var(--loom-site-font-display);
+  }
+  .route-menu__entry[aria-current='page'] .route-menu__title-text {
     color: var(--loom-site-accent-strong);
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: .22em;
+  }
+  .route-menu__enter {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 12px;
+    background: var(--loom-site-accent-strong);
+    color: var(--loom-site-bg);
+    font: 600 11px/1.2 var(--loom-site-font-mono);
+    letter-spacing: 0.1em;
+    box-shadow: -5px 8px 18px rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    transform: translate3d(-10px, 0, 0);
+    transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .route-menu__entry:hover .route-menu__enter,
+  .route-menu__entry:focus-visible .route-menu__enter {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
   .route-menu__caption { grid-area: var(--caption-area); font-size: 13px; line-height: 1.8; color: var(--loom-site-text-muted); align-self: center; }
   .route-menu__footer {
@@ -830,7 +996,31 @@ const details = await Promise.all(routes.map((route) => siteImage(`/images/nom/$
   }
   .route-menu__position { font: 12px var(--loom-site-font-mono); font-variant-numeric: tabular-nums; color: var(--loom-site-text-subtle); }
   .route-menu__position b { color: var(--loom-site-text); font-size: 20px; font-weight: 400; }
-  .route-menu__steps { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .route-menu__steps { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .route-menu__steps-row { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .route-menu__ticks {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .route-menu__tick {
+    width: 14px;
+    height: 3px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: color-mix(in srgb, var(--loom-site-text) 20%, transparent);
+    cursor: pointer;
+    transition: width 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+  }
+  .route-menu__tick:hover {
+    background: color-mix(in srgb, var(--loom-site-text) 52%, transparent);
+  }
+  .route-menu__tick.is-active {
+    width: 26px;
+    background: var(--loom-site-accent-strong);
+  }
   .route-menu__github { display: inline-flex; align-items: center; gap: 6px; justify-self: end; font-size: 12px; pointer-events: auto; }
   @media (max-width: 1100px) {
     .site-quick-nav { flex-direction: row; gap: 16px; }

@@ -69,22 +69,50 @@ interface GallerySlot {
   isSource?: boolean
 }
 
+interface GalleryNote {
+  kicker: string
+  title: Record<SiteLocale, string>
+  body: Record<SiteLocale, string>
+  align: 'left' | 'right'
+  depth: number
+}
+
 interface GalleryCluster {
   id: string
   variant: string
   /** Oversized spatial typographic layer behind the floating prints */
   mark: string
   markAlign: 'left' | 'right'
+  /** Rhythmic non-overlapping editorial copy tucked in open whitespace */
+  note?: GalleryNote
   items: GallerySlot[]
 }
 
-// Curated editorial clusters ("有整有散") with multi-plane front/back Z-depth parallax.
+// Curated editorial clusters ("有整有散") with multi-plane Z-depth parallax
+// and non-overlapping editorial text beats paced through open negative space.
 const clusters: GalleryCluster[] = [
   {
     id: 'opening-dense',
     variant: 'dense-left',
     mark: '01 / CAST',
     markAlign: 'right',
+    note: {
+      kicker: '01 · ARCHIVE',
+      align: 'right',
+      depth: 0.035,
+      title: {
+        'zh-CN': '每一张卡，都是一份活的设定档案',
+        en: 'Every card arrives as a living dossier',
+        ja: '一枚のカードが、そのまま生きた設定資料に',
+        ko: '모든 카드가 살아 있는 설정 아카이브로',
+      },
+      body: {
+        'zh-CN': '兼容 PNG 角色卡与 SillyTavern 常见格式，立绘、性格与开场白直接落位，不用重新手工拆解。',
+        en: 'Import PNG character cards and common SillyTavern formats with portraits, traits, and greetings intact.',
+        ja: 'PNG キャラクターカードや SillyTavern 形式に対応。立ち絵・性格・導入文をそのまま受け継ぎます。',
+        ko: 'PNG 캐릭터 카드와 SillyTavern 형식을 지원해 일러스트·성격·첫 대사를 그대로 불러옵니다.',
+      },
+    },
     items: [
       { card: portraitCards[0], slot: 'a', depth: -0.05, sizes: '(max-width: 720px) 50vw, 30vw' },
       { card: landscapeCards[0], slot: 'b', depth: 0.09, sizes: '(max-width: 720px) 100vw, 42vw' },
@@ -98,6 +126,23 @@ const clusters: GalleryCluster[] = [
     variant: 'scatter-right',
     mark: '02 / WORLD',
     markAlign: 'left',
+    note: {
+      kicker: '02 · LOREBOOK',
+      align: 'left',
+      depth: -0.035,
+      title: {
+        'zh-CN': '世界书按需翻阅，不再硬塞上下文',
+        en: 'Lore consulted on demand, never stuffed',
+        ja: '世界書は必要な瞬間だけ AI が参照',
+        ko: '필요할 때만 펼쳐 보는 세계관 아카이브',
+      },
+      body: {
+        'zh-CN': '聊到某条旧街或过往事件时，AI 会主动检索相关条目，把宝贵的窗口留给眼前的剧情。',
+        en: 'When a scene touches a street or memory, the AI looks up the right entry itself instead of bloating every turn.',
+        ja: '物語が特定の街や過去に触れたとき、AI が自ら関連項目を検索。文脈を圧迫しません。',
+        ko: '대화가 특정 장소나 과거에 닿으면 AI가 직접 항목을 찾아 읽어 맥락 낭비를 줄입니다.',
+      },
+    },
     items: [
       { card: portraitCards[4], slot: 'a', depth: 0.11, sizes: '(max-width: 720px) 50vw, 22vw' },
       { card: landscapeCards[1], slot: 'b', depth: -0.06, sizes: '(max-width: 720px) 100vw, 44vw' },
@@ -124,6 +169,23 @@ const clusters: GalleryCluster[] = [
     variant: 'scatter-left',
     mark: '04 / VOICE',
     markAlign: 'left',
+    note: {
+      kicker: '03 · CONTINUITY',
+      align: 'right',
+      depth: 0.035,
+      title: {
+        'zh-CN': '写到几百轮，人物口吻依然稳得住',
+        en: 'Hundreds of turns in, the voice still holds',
+        ja: '何百ターン先でも、キャラクターの声はぶれない',
+        ko: '수백 턴이 지나도 흔들리지 않는 인물 톤',
+      },
+      body: {
+        'zh-CN': '关系、情绪与状态变更由原生工具单独落盘，长线推进不会在对话里慢慢稀释掉。',
+        en: 'Relationships, moods, and state shifts persist cleanly via native tools rather than fading inside chat logs.',
+        ja: '関係性や状態変化を専用ツールで独立記録するため、長編でも設定が薄れにくい構造です。',
+        ko: '관계와 상태 변화를 네이티브 도구로 따로 기록해 장편 서사에서도 설정이 흐려지지 않습니다.',
+      },
+    },
     items: [
       { card: portraitCards[11], slot: 'a', depth: 0.09, sizes: '(max-width: 720px) 50vw, 24vw' },
       { card: portraitCards[12], slot: 'b', depth: -0.07, sizes: '(max-width: 720px) 50vw, 18vw' },
@@ -137,6 +199,23 @@ const clusters: GalleryCluster[] = [
     variant: 'exit-focus',
     mark: '05 / ENTER',
     markAlign: 'right',
+    note: {
+      kicker: '04 · ENTER STAGE',
+      align: 'left',
+      depth: -0.03,
+      title: {
+        'zh-CN': '挑一位角色，走进下面的舞台',
+        en: 'Pick a character and step onto the stage',
+        ja: 'ひとり選んで、このまま舞台へ',
+        ko: '캐릭터를 골라 아래 무대로 들어가 보세요',
+      },
+      body: {
+        'zh-CN': '继续向下滚动，窗边读书的诺姆会直接从画廊落进工作台，进入一场真实对话。',
+        en: 'Scroll down as Nom leaves the gallery and lands straight inside a live interactive scene.',
+        ja: 'スクロールを続けると、窓辺のノムがそのままライブの対話ステージへ移動します。',
+        ko: '계속 스크롤하면 창가의 놈이 갤러리에서 바로 실제 대화 무대로 이어집니다.',
+      },
+    },
     items: [
       { card: portraitCards[15], slot: 'a', depth: -0.06, sizes: '(max-width: 720px) 50vw, 19vw' },
       { card: landscapeCards[5], slot: 'b', depth: 0.08, sizes: '(max-width: 720px) 100vw, 34vw' },
@@ -177,8 +256,8 @@ function CardMasonry({
       if (!visible) return
       const vh = window.innerHeight
       const isNarrow = window.innerWidth <= 900
-      const amp = isNarrow ? 0.42 : 1
-      const limit = isNarrow ? 26 : 72
+      const amp = isNarrow ? 0.36 : 1
+      const limit = isNarrow ? 18 : 72
       const writes: Array<[HTMLElement, string]> = []
       // Read phase
       for (const el of layers) {
@@ -257,6 +336,16 @@ function CardMasonry({
               </div>
             )
           })}
+          {cluster.note && (
+            <aside
+              className={`card-cluster__note card-cluster__note--${cluster.note.align}`}
+              data-card-depth={cluster.note.depth}
+            >
+              <span className="card-cluster__note-kicker">{cluster.note.kicker}</span>
+              <h3 className="card-cluster__note-title">{cluster.note.title[locale]}</h3>
+              <p className="card-cluster__note-body">{cluster.note.body[locale]}</p>
+            </aside>
+          )}
         </div>
       ))}
     </div>

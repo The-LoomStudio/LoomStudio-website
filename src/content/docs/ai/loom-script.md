@@ -1,6 +1,6 @@
 ---
 title: 单文件 LoomScript 与正则规则规格
-description: 对齐 Loom Studio 源码的单文件 .loom.js 与声明式 .md 文本规则完整规范、运行环境、权限枚举与最小可运行模板
+description: 想做正文美化、文本替换或小特效？把这份 .md 丢给 AI，它就能按规范写出可直接导入的单文件脚本
 group: ai
 order: 20
 audience: [ai, creator]

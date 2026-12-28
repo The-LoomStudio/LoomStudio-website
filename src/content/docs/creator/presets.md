@@ -1,6 +1,6 @@
 ---
 title: 写预设与 Agent 化思维
-description: 带预设作者完成从「静态拼接提示词」到「Agent 化协作」的观念转换：主动检索、工具边界、语义锚点与 Trace 自调优
+description: 预设不再只是拼长提示词——学会让 AI 自己去翻设定、调用工具，顺手用 Trace 看哪里不对劲
 group: creator
 order: 30
 audience: [creator, ai]

@@ -1,6 +1,6 @@
 ---
 title: 预设与世界书数据结构及语义锚点速查
-description: 对齐 Loom Studio 源码的 loom.promptResource v2 预设/世界书 JSON 格式与全部内建语义锚点顺序表
+description: 让 AI 直接帮你生成可导入的预设或世界书 JSON——所有格式要求和插入位置都整理在这份 .md 里
 group: ai
 order: 40
 audience: [ai, creator]

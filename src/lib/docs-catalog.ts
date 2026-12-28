@@ -49,92 +49,92 @@ const GROUP_META: Record<
   guide: {
     'zh-CN': {
       label: '上手与排错',
-      description: '安装启动、常见报错急救与快速排查路径',
+      description: '从零把 Loom 跑起来，遇到界面玩崩、连不上模型或设定不生效时直接救急',
     },
     en: {
       label: 'Getting Started & Help',
-      description: 'Install, launch, and troubleshoot common issues quickly',
+      description: 'Get Loom running quickly and fix broken UI, model connection, or trigger issues',
     },
     ja: {
       label: 'はじめにとトラブル対処',
-      description: '導入、起動、よくあるエラーの対処手順',
+      description: 'Loom の起動から、表示崩れやモデル接続エラーの対処まで',
     },
     ko: {
       label: '시작하기 및 문제 해결',
-      description: '설치, 실행 및 자주 발생하는 오류 해결',
+      description: 'Loom 실행부터 화면 오류, 모델 연결 문제 해결까지',
     },
   },
   creator: {
     'zh-CN': {
       label: '创作者指南',
-      description: '用一张图看懂 Loom 的底层心智模型，再去指挥 AI 制卡、调预设与做扩展',
+      description: '先看懂 Loom 能帮你做到什么，再决定角色卡、世界书、预设和插件该怎么拆',
     },
     en: {
       label: 'Creator Guide',
-      description: 'Understand Loom mental models visually before directing AI to build cards and presets',
+      description: 'See what Loom makes possible before designing characters, lorebooks, presets, and plugins',
     },
     ja: {
       label: 'クリエイターガイド',
-      description: 'Loom の仕組みを図解で理解し、AI と一緒にカードやプリセットを設計する',
+      description: 'Loom で何ができるかを掴み、カード・世界書・プリセット・拡張を組み立てる',
     },
     ko: {
       label: '크리에이터 가이드',
-      description: 'Loom의 핵심 구조를 도식으로 이해하고 AI와 함께 카드·프리셋을 제작하기',
+      description: 'Loom으로 무엇을 만들 수 있는지 이해하고 카드·세계서·프리셋·확장을 설계하기',
     },
   },
   ai: {
     'zh-CN': {
-      label: 'AI 专用规格（.md）',
-      description: '对齐源码的纯 Markdown 规格书、最小可运行模板与 ST 反模式避坑表',
+      label: '给 AI 看的规格书（.md）',
+      description: '字段、参数、脚本写法和避坑清单都在这——不用人背，直接丢给 AI 照着写',
     },
     en: {
       label: 'AI Reference (.md)',
-      description: 'Source-verified Markdown specs, minimal working examples, and ST migration pitfalls for AI',
+      description: 'Exact schemas, parameters, and migration rules — hand these straight to your AI assistant',
     },
     ja: {
       label: 'AI 向け仕様（.md）',
-      description: 'ソース準拠の純粋な Markdown 仕様、最小テンプレート、ST 移行時の注意点',
+      description: 'スキーマやパラメータ仕様はこちら。人が覚えずに AI へ直接渡せます',
     },
     ko: {
       label: 'AI 전용 명세 (.md)',
-      description: '소스 기준의 순수 Markdown 명세, 최소 실행 템플릿 및 ST 마이그레이션 주의사항',
+      description: '스키마와 파라미터 규칙 모음 — 직접 외우지 말고 AI에게 그대로 전달하세요',
     },
   },
   architecture: {
     'zh-CN': {
       label: '底层架构',
-      description: '面向源码阅读与系统贡献者的运行时概念、构建机制与架构地图',
+      description: '想知道 Loom 背后怎么装配上下文、怎么管扩展和本地数据，从这里翻源码脉络',
     },
     en: {
       label: 'Architecture',
-      description: 'Runtime concepts, prompt build pipeline, and interactive architecture map',
+      description: 'How Loom assembles context, runs extensions, and manages local data under the hood',
     },
     ja: {
       label: '内部アーキテクチャ',
-      description: 'ソースコードを読む貢献者向けのランタイム概念とアーキテクチャマップ',
+      description: 'コンテキスト構築、拡張実行、ローカルデータ管理の裏側を辿る',
     },
     ko: {
       label: '내부 아키텍처',
-      description: '런타임 개념, 프롬프트 빌드 파이프라인 및 인터랙티브 아키텍처 맵',
+      description: '컨텍스트 조립, 확장 실행, 로컬 데이터 관리의 내부 동작 흐름',
     },
   },
 };
 
 const ARCHITECTURE_MAP_LINK: Record<SiteLocale, { label: string; description: string }> = {
   'zh-CN': {
-    label: '开发者架构地图 ↗',
-    description: '交互式追踪文件导入、剧情创建、Agent、模型与本地数据的实际路径',
+    label: '开发者架构地图',
+    description: '一张可点击的全局图，看清导入、剧情、AI 主动检索和本地数据是怎么串起来的',
   },
   en: {
-    label: 'Architecture Map ↗',
+    label: 'Architecture Map',
     description: 'Interactive trace of imports, narrative timelines, agents, models, and local storage',
   },
   ja: {
-    label: 'アーキテクチャマップ ↗',
+    label: 'アーキテクチャマップ',
     description: 'ファイル取り込み、物語タイムライン、Agent、モデル、ローカルデータの経路を俯瞰',
   },
   ko: {
-    label: '아키텍처 맵 ↗',
+    label: '아키텍처 맵',
     description: '파일 가져오기, 서사 타임라인, Agent, 모델, 로컬 데이터 경로를 인터랙티브하게 확인',
   },
 };
