@@ -11,7 +11,8 @@ const text = getHomeDemoText(locale);
 const wallCopy = locale === 'en'
   ? {
       eyebrow: 'BRANCH & ROLLBACK',
-      title: 'Fork from any line, roll back without loss',
+      titleLine1: 'Fork from any line',
+      titleLine2: 'Roll back without loss',
       lead: 'Never worry about a wrong turn or restarting from scratch. Fork a parallel timeline from any message—each branch keeps its own world state and memory snapshot, and you can switch back anytime.',
       notes: [
         {
@@ -38,7 +39,8 @@ const wallCopy = locale === 'en'
     }
   : {
       eyebrow: 'BRANCH & ROLLBACK · 分支与回溯',
-      title: '任意一句都能分叉，随时无损回溯',
+      titleLine1: '任意一句都能分叉',
+      titleLine2: '随时无损回溯',
       lead: '不用怕选错，也不用推倒重开。从任意一轮对话都能 Fork 出新的平行剧情，世界状态与记忆快照各自独立保存，随时切回原线继续写。',
       notes: [
         {
@@ -109,7 +111,7 @@ const denseSizes = [
 <section id="vertical-parallax" class="story-wall" aria-labelledby="story-wall-title">
   <div class="container story-wall__intro" data-motion-reveal>
     <p class="eyebrow">{wallCopy.eyebrow}</p>
-    <h2 id="story-wall-title">{wallCopy.title}</h2>
+    <h2 id="story-wall-title">{wallCopy.titleLine1}<br />{wallCopy.titleLine2}</h2>
     <p>{wallCopy.lead}</p>
   </div>
 

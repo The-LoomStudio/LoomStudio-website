@@ -67,6 +67,8 @@ interface GallerySlot {
   depth: number
   sizes?: string
   isSource?: boolean
+  /** Transparent / irregular silhouette art: disables rectangular box-shadow in favor of contour drop-shadow */
+  isCutout?: boolean
 }
 
 interface GalleryNote {
@@ -156,21 +158,46 @@ const clusters: GalleryCluster[] = [
     mark: '03 / SCENE',
     markAlign: 'right',
     items: [
-      { card: portraitCards[7], slot: 'a', depth: -0.07, sizes: '(max-width: 720px) 50vw, 20vw' },
-      { card: portraitCards[8], slot: 'b', depth: 0.08, sizes: '(max-width: 720px) 50vw, 20vw' },
-      { card: landscapeCards[2], slot: 'c', depth: -0.04, sizes: '(max-width: 720px) 100vw, 38vw' },
+      { card: portraitCards[7], slot: 'a', depth: -0.07, sizes: '(max-width: 720px) 50vw, 24vw' },
+      { card: portraitCards[8], slot: 'b', depth: 0.08, sizes: '(max-width: 720px) 50vw, 24vw' },
+      { card: landscapeCards[3], slot: 'f', depth: -0.05, sizes: '(max-width: 720px) 100vw, 46vw' },
+      { card: portraitCards[10], slot: 'e', depth: 0.05, sizes: '(max-width: 720px) 50vw, 22vw' },
       { card: portraitCards[9], slot: 'd', depth: 0.1, sizes: '(max-width: 720px) 50vw, 22vw' },
-      { card: portraitCards[10], slot: 'e', depth: 0.04, sizes: '(max-width: 720px) 50vw, 18vw' },
-      { card: landscapeCards[3], slot: 'f', depth: -0.06, sizes: '(max-width: 720px) 100vw, 36vw' },
+    ],
+  },
+  {
+    id: 'cutout-spotlight',
+    variant: 'cutout-solo',
+    mark: '04 / PRESENCE',
+    markAlign: 'left',
+    note: {
+      kicker: '03 · FULL PRESENCE',
+      align: 'right',
+      depth: 0.035,
+      title: {
+        'zh-CN': '不止一张头像，而是一整幅舞台',
+        en: 'More than an avatar, a whole living stage',
+        ja: 'アイコン一枚ではなく、街ごと広がる舞台',
+        ko: '프로필 한 장이 아닌, 살아 숨 쉬는 무대 전체',
+      },
+      body: {
+        'zh-CN': '立绘、衣着细节与整座城镇的氛围直接融进画面。把角色放进工作台后，场景与状态也会跟着剧情一起流动。',
+        en: 'Full-body artwork and town atmosphere blend directly into the canvas—once on stage, scene and state evolve alongside the story.',
+        ja: '立ち絵と街の空気感がそのまま一枚の舞台に溶け込みます。スタジオに入れば、背景や状態も物語とともに動きます。',
+        ko: '전신 일러스트와 도시의 분위기가 그대로 무대에 녹아들며, 이야기와 함께 장면과 상태가 살아 움직입니다.',
+      },
+    },
+    items: [
+      { card: landscapeCards[2], slot: 'hero', depth: -0.03, sizes: '(max-width: 720px) 100vw, 58vw', isCutout: true },
     ],
   },
   {
     id: 'air-scatter-2',
     variant: 'scatter-left',
-    mark: '04 / VOICE',
+    mark: '05 / VOICE',
     markAlign: 'left',
     note: {
-      kicker: '03 · CONTINUITY',
+      kicker: '04 · CONTINUITY',
       align: 'right',
       depth: 0.035,
       title: {
@@ -197,10 +224,10 @@ const clusters: GalleryCluster[] = [
   {
     id: 'closing-nom',
     variant: 'exit-focus',
-    mark: '05 / ENTER',
+    mark: '06 / ENTER',
     markAlign: 'right',
     note: {
-      kicker: '04 · ENTER STAGE',
+      kicker: '05 · ENTER STAGE',
       align: 'left',
       depth: -0.03,
       title: {
@@ -314,7 +341,7 @@ function CardMasonry({
           >
             {cluster.mark}
           </span>
-          {cluster.items.map(({ card, slot, depth, sizes, isSource }) => {
+          {cluster.items.map(({ card, slot, depth, sizes, isSource, isCutout }) => {
             const img = images[card.src]
             if (!img) return null
             const plane = depth >= 0.06 ? 'front' : depth <= -0.05 ? 'back' : 'mid'
@@ -323,6 +350,7 @@ function CardMasonry({
                 key={card.src}
                 className={`card-masonry__item card-slot--${slot} card-plane--${plane}`}
                 data-card-depth={depth}
+                data-cutout={isCutout || undefined}
                 data-journey-source={isSource || undefined}
                 data-traveling={isSource && traveling ? 'true' : undefined}
               >
