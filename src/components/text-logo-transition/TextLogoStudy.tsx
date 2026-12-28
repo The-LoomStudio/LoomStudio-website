@@ -26,7 +26,7 @@ export default function TextLogoStudy({ image }: { image: DisplayImage }) {
   const Transition = variant === 'text' ? TextLogoTransition : LogoTransition
   const phase = variant === 'outline' ? '对照 · 原描边方案' : progress < .2 ? '01 · 多语故事文本' : progress < .55 ? '02 · 文本汇聚为 文字 标志' : progress < .70 ? '03 · 字符融入 SVG' : '04 · 从圆心进入故事'
   return <main className="logo-study">
-    <header className="logo-study__heading"><div><p className="logo-study__eyebrow">LOOM STUDIO · MOTION STUDY 02</p><h1>故事，从一句话开始。</h1><p>对白汇聚成字符，字符构成标志，标志打开世界。</p></div><a href="/dev/preview/logo-transition">SVG 轮廓对照 ↗</a></header>
+    <header className="logo-study__heading"><div><p className="logo-study__eyebrow">LOOM STUDIO · MOTION STUDY 02</p><h1>故事，从一句话开始</h1><p>对白汇聚成字符，字符构成标志，标志打开世界。</p></div><a href="/dev/preview/logo-transition">SVG 轮廓对照 ↗</a></header>
     <div className="text-logo-study__choices" role="group" aria-label="转场方案">
       <button aria-pressed={variant === 'text'} onClick={() => { seek(.16); setVariant('text') }}>A · 对白 → 文字 → SVG</button>
       <button aria-pressed={variant === 'outline'} onClick={() => { seek(.44); setVariant('outline') }}>B · 轮廓描绘 → SVG</button>
@@ -34,7 +34,7 @@ export default function TextLogoStudy({ image }: { image: DisplayImage }) {
     <Transition progress={progress} reducedMotion={!!reduced}>
       <img className="logo-study__scene" src={image.src} srcSet={image.srcSet} sizes="(max-width: 1200px) 100vw, 1200px" alt="等待进入的故事画面"
         onLoad={() => { setReady(true); setFailed(false) }} onError={() => { setReady(false); setFailed(true) }} />
-      <div className="logo-study__scene-copy"><span>LOOM STUDIO</span><h2>一个角色，<br />一段未完的故事。</h2><p>编织世界，交织故事。</p></div>
+      <div className="logo-study__scene-copy"><span>LOOM STUDIO</span><h2>一个角色<br />一段未完的故事</h2><p>编织世界，交织故事。</p></div>
     </Transition>
     <div className="logo-study__controls">
       <button disabled={!ready} onClick={() => playing ? seek(progress) : play(progress >= 1 ? 0 : progress)}>{playing ? '暂停' : '继续播放'}</button>

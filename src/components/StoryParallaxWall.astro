@@ -7,6 +7,63 @@ import BranchReveal from './branch-reveal/BranchReveal';
 interface Props { locale?: SiteLocale; }
 const { locale = 'zh-CN' } = Astro.props;
 const text = getHomeDemoText(locale);
+
+const wallCopy = locale === 'en'
+  ? {
+      eyebrow: 'BRANCH & ROLLBACK',
+      title: 'Fork from any line, roll back without loss',
+      lead: 'Never worry about a wrong turn or restarting from scratch. Fork a parallel timeline from any message—each branch keeps its own world state and memory snapshot, and you can switch back anytime.',
+      notes: [
+        {
+          kicker: '01 · FORK AT ANY TURN',
+          title: 'Branch out from any message',
+          body: 'Curious how another choice plays out? Fork a new timeline right from that turn—the new branch inherits prior context and state while the original stays untouched.',
+        },
+        {
+          kicker: '02 · ISOLATED STATE',
+          title: 'Every branch keeps its own state',
+          body: 'Relationship shifts, inventory changes, and worldbook notes are saved per branch so parallel timelines never overwrite or pollute each other.',
+        },
+        {
+          kicker: '03 · ZERO-COPY ROLLBACK',
+          title: 'Roll back cleanly whenever a scene drifts',
+          body: 'Took a turn you want to redo? Step back to any checkpoint—both conversation history and world-state snapshots rewind together.',
+        },
+        {
+          kicker: '04 · PARALLEL ARCHIVE',
+          title: 'Keep every ending you want to explore',
+          body: 'No need to choose between preserving a route and trying another. Multiple story threads live side by side under the same character card.',
+        },
+      ],
+    }
+  : {
+      eyebrow: 'BRANCH & ROLLBACK · 分支与回溯',
+      title: '任意一句都能分叉，随时无损回溯',
+      lead: '不用怕选错，也不用推倒重开。从任意一轮对话都能 Fork 出新的平行剧情，世界状态与记忆快照各自独立保存，随时切回原线继续写。',
+      notes: [
+        {
+          kicker: '01 · FORK AT ANY TURN',
+          title: '从任意一轮直接分叉',
+          body: '想看看另一个选择会怎么发展？在任意消息节点一键 Fork，新分支完整继承前文与当下状态，原来的主线原封不动。',
+        },
+        {
+          kicker: '02 · ISOLATED STATE',
+          title: '每条分支，状态各自独立',
+          body: '分支里的关系变化、道具增减和世界书记忆都会单独落盘，平行线之间互不串线，也不用手动来回删记录。',
+        },
+        {
+          kicker: '03 · ZERO-COPY ROLLBACK',
+          title: '写偏了随时无损回溯',
+          body: '觉得这一段走向不满意？直接回退到任意历史节点，对话记录和世界状态快照会同步复位，换个思路接着往下推。',
+        },
+        {
+          kicker: '04 · PARALLEL ARCHIVE',
+          title: '所有走过的结局都留着',
+          body: '不用在「保留这条线」和「试试另一个结局」之间二选一。同一张角色卡下，多条平行故事可以长期共存、随时切换。',
+        },
+      ],
+    };
+
 const portraits = [
   { src: '/images/nom/illustrations/nom-illustration-001.png', alt: '诺姆手持书本的竖向插画', speed: '-0.08', className: 'story-wall__image--portrait-a' },
   { src: '/images/nom/illustrations/nom-illustration-004.png', alt: '诺姆站在城市光影中的竖向插画', speed: '0.12', className: 'story-wall__image--portrait-b' },
@@ -51,43 +108,69 @@ const denseSizes = [
 
 <section id="vertical-parallax" class="story-wall" aria-labelledby="story-wall-title">
   <div class="container story-wall__intro" data-motion-reveal>
-    <p class="eyebrow">ONE STORY, MANY POSSIBILITIES</p>
-    <h2 id="story-wall-title">{text("如果当时，选了另一条路")}</h2>
-    <p>{text("留下读完那本书，走进雨里的街道，或搭上夜间列车。同一个故事，可以继续走向不同的下一幕。")}</p>
+    <p class="eyebrow">{wallCopy.eyebrow}</p>
+    <h2 id="story-wall-title">{wallCopy.title}</h2>
+    <p>{wallCopy.lead}</p>
   </div>
 
-  <div class="story-wall__portrait-field" aria-label={text("故事的最初片段")}>
-    {portraits.map((image, index) => (
-      <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
-        <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
-          order={[1, 0, 2][index]} text={index === 0 ? text("选择留下。她翻开那本书，让故事从窗边继续。") : undefined}
-          sizes="(max-width: 680px) clamp(150px, 42vw, 190px), clamp(150px, 18vw, 250px)"
-          alt={text(image.alt as HomeDemoText)} />
-      </figure>
-    ))}
+  <div class="story-wall__field story-wall__portrait-field" aria-label={text("故事的最初片段")}>
+    <aside class="story-wall__note story-wall__note--1" data-parallax="0.04">
+      <span class="story-wall__note-kicker">{wallCopy.notes[0].kicker}</span>
+      <h3 class="story-wall__note-title">{wallCopy.notes[0].title}</h3>
+      <p class="story-wall__note-body">{wallCopy.notes[0].body}</p>
+    </aside>
+    <div class="story-wall__stage story-wall__stage--portrait">
+      {portraits.map((image, index) => (
+        <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
+          <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
+            order={[1, 0, 2][index]} text={index === 0 ? text("选择留下。她翻开那本书，让故事从窗边继续。") : undefined}
+            sizes="(max-width: 680px) clamp(150px, 42vw, 190px), clamp(150px, 18vw, 250px)"
+            alt={text(image.alt as HomeDemoText)} />
+        </figure>
+      ))}
+    </div>
   </div>
 
-  <div class="story-wall__wide-field" aria-label={text("故事逐渐展开")}>
-    {wide.map((image, index) => (
-      <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
-        <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
-          order={index + 3} text={index === 1 ? text("如果走进雨里，下一幕就在街道展开。伞下的人向你靠近了一点。") : undefined}
-          sizes={index === 3
-            ? '(max-width: 680px) clamp(175px, 48vw, 250px), clamp(240px, 31vw, 420px)'
-            : '(max-width: 680px) clamp(190px, 55vw, 290px), clamp(280px, 38vw, 520px)'}
-          alt={text(image.alt as HomeDemoText)} />
-      </figure>
-    ))}
+  <div class="story-wall__field story-wall__wide-field" aria-label={text("故事逐渐展开")}>
+    <aside class="story-wall__note story-wall__note--2" data-parallax="-0.04">
+      <span class="story-wall__note-kicker">{wallCopy.notes[1].kicker}</span>
+      <h3 class="story-wall__note-title">{wallCopy.notes[1].title}</h3>
+      <p class="story-wall__note-body">{wallCopy.notes[1].body}</p>
+    </aside>
+    <div class="story-wall__stage story-wall__stage--wide">
+      {wide.map((image, index) => (
+        <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
+          <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
+            order={index + 3} text={index === 1 ? text("如果走进雨里，下一幕就在街道展开。伞下的人向你靠近了一点。") : undefined}
+            sizes={index === 3
+              ? '(max-width: 680px) clamp(175px, 48vw, 250px), clamp(240px, 31vw, 420px)'
+              : '(max-width: 680px) clamp(190px, 55vw, 290px), clamp(280px, 38vw, 520px)'}
+            alt={text(image.alt as HomeDemoText)} />
+        </figure>
+      ))}
+    </div>
+    <aside class="story-wall__note story-wall__note--3 story-wall__note--right" data-parallax="0.045">
+      <span class="story-wall__note-kicker">{wallCopy.notes[2].kicker}</span>
+      <h3 class="story-wall__note-title">{wallCopy.notes[2].title}</h3>
+      <p class="story-wall__note-body">{wallCopy.notes[2].body}</p>
+    </aside>
   </div>
 
-  <div class="story-wall__dense-field" aria-label={text("交织的故事片段")}>
-    {dense.map((image, index) => (
-      <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
-        <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
-          order={index + 7}
-          sizes={denseSizes[index]} alt={text(image.alt as HomeDemoText)} />
-      </figure>
-    ))}
+  <div class="story-wall__field story-wall__dense-field" aria-label={text("交织的故事片段")}>
+    <div class="story-wall__stage story-wall__stage--dense">
+      {dense.map((image, index) => (
+        <figure class={`story-wall__image ${image.className}`} data-parallax={image.speed}>
+          <BranchReveal locale={locale} client:visible={{ rootMargin: '400px' }} image={images[image.src]} fullSrc={images[image.src].fullSrc}
+            order={index + 7}
+            sizes={denseSizes[index]} alt={text(image.alt as HomeDemoText)} />
+        </figure>
+      ))}
+    </div>
+    <aside class="story-wall__note story-wall__note--4 story-wall__note--right" data-parallax="-0.035">
+      <span class="story-wall__note-kicker">{wallCopy.notes[3].kicker}</span>
+      <h3 class="story-wall__note-title">{wallCopy.notes[3].title}</h3>
+      <p class="story-wall__note-body">{wallCopy.notes[3].body}</p>
+    </aside>
   </div>
 </section>
 <noscript><style is:inline>.branch-reveal .zoom-image__trigger { opacity: 1 !important; }.branch-reveal__text, .branch-reveal canvas { display: none; }.branch-reveal__caption { opacity: 1 !important; }</style></noscript>
@@ -110,39 +193,112 @@ const denseSizes = [
 
   .story-wall__intro h2 {
     margin: 0;
-    font: 540 clamp(46px, 7vw, 92px)/1.12 var(--loom-site-font-display);
+    font: 540 clamp(42px, 6.2vw, 84px)/1.14 var(--loom-site-font-display);
     letter-spacing: -0.025em;
     text-wrap: balance;
   }
 
   .story-wall__intro > p:last-child {
     margin: 26px 0 0;
+    max-width: 48ch;
     color: var(--loom-site-text-muted);
     font-size: 15px;
-    line-height: 1.8;
+    line-height: 1.85;
+    text-wrap: pretty;
   }
 
-  .story-wall__portrait-field,
-  .story-wall__wide-field,
-  .story-wall__dense-field {
+  .story-wall__field {
     position: relative;
     width: min(100% - 40px, 1240px);
     margin-inline: auto;
   }
 
   .story-wall__portrait-field {
-    height: 800px;
     margin-top: 90px;
   }
 
   .story-wall__wide-field {
-    height: 1190px;
     margin-top: 40px;
   }
 
   .story-wall__dense-field {
-    padding-top: 1110px;
     margin-top: 20px;
+  }
+
+  .story-wall__stage {
+    position: relative;
+  }
+
+  .story-wall__stage--portrait {
+    height: 800px;
+  }
+
+  .story-wall__stage--wide {
+    height: 1190px;
+  }
+
+  .story-wall__stage--dense {
+    padding-top: 1110px;
+  }
+
+  /* ── Persistent Editorial Notes (Matches CardMasonry .card-cluster__note) ── */
+  .story-wall__note {
+    position: absolute;
+    z-index: 5;
+    width: min(340px, 31%);
+    padding: 16px 4px;
+    transform: translate3d(0, var(--parallax-y, 0px), 0);
+    will-change: transform;
+  }
+
+  .story-wall__note-kicker {
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--loom-site-text-subtle);
+  }
+
+  .story-wall__note-title {
+    margin: 0 0 12px;
+    font-family: var(--loom-site-font-display);
+    font-size: clamp(20px, 2vw, 28px);
+    font-weight: 540;
+    line-height: 1.28;
+    letter-spacing: -0.02em;
+    color: var(--loom-site-text);
+    text-wrap: balance;
+  }
+
+  .story-wall__note-body {
+    margin: 0;
+    color: var(--loom-site-text-muted);
+    font-size: 13.5px;
+    line-height: 1.85;
+    max-width: 34ch;
+    text-wrap: pretty;
+  }
+
+  /* Dedicated open whitespace pockets on desktop */
+  .story-wall__note--1 {
+    top: 56px;
+    left: 4%;
+  }
+
+  .story-wall__note--2 {
+    top: 490px;
+    left: 5%;
+  }
+
+  .story-wall__note--3 {
+    top: 860px;
+    right: 4%;
+  }
+
+  .story-wall__note--4 {
+    right: 3%;
+    bottom: 64px;
   }
 
   .story-wall__image {
@@ -159,7 +315,7 @@ const denseSizes = [
     height: auto;
   }
 
-  .story-wall__portrait-field .story-wall__image {
+  .story-wall__stage--portrait .story-wall__image {
     width: clamp(150px, 18vw, 250px);
   }
 
@@ -168,7 +324,7 @@ const denseSizes = [
   .story-wall__image--portrait-b { top: 20px; left: 43%; }
   .story-wall__image--portrait-c { top: 420px; right: 10%; }
 
-  .story-wall__wide-field .story-wall__image {
+  .story-wall__stage--wide .story-wall__image {
     width: clamp(280px, 38vw, 520px);
   }
 
@@ -192,22 +348,45 @@ const denseSizes = [
     transform: translate3d(0, clamp(-64px, var(--parallax-y, 0px), 64px), 0);
   }
 
+  @media (max-width: 960px) {
+    .story-wall__note {
+      position: relative;
+      top: auto;
+      left: auto;
+      right: auto;
+      bottom: auto;
+      width: auto;
+      max-width: 86%;
+      margin: 28px 0 24px;
+      padding: 8px 4px;
+    }
+
+    .story-wall__note--right {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .story-wall__note--right .story-wall__note-body {
+      margin-left: auto;
+    }
+  }
+
   @media (max-width: 680px) {
     .story-wall { padding: 120px 0 100px; }
-    .story-wall__intro h2 { font-size: 44px; }
-    .story-wall__portrait-field,
-    .story-wall__wide-field,
-    .story-wall__dense-field {
+    .story-wall__intro h2 { font-size: 38px; }
+    .story-wall__field {
       width: calc(100% - 28px);
     }
-    .story-wall__portrait-field { height: 620px; margin-top: 50px; }
-    .story-wall__wide-field { height: 1000px; margin-top: 10px; }
-    .story-wall__dense-field { padding-top: 930px; }
-    .story-wall__portrait-field .story-wall__image { width: clamp(150px, 42vw, 190px); }
+    .story-wall__portrait-field { margin-top: 50px; }
+    .story-wall__wide-field { margin-top: 10px; }
+    .story-wall__stage--portrait { height: 620px; }
+    .story-wall__stage--wide { height: 1000px; }
+    .story-wall__stage--dense { padding-top: 930px; }
+    .story-wall__stage--portrait .story-wall__image { width: clamp(150px, 42vw, 190px); }
     .story-wall__image--portrait-a { top: 320px; left: 0; }
     .story-wall__image--portrait-b { top: 0; left: 50%; }
     .story-wall__image--portrait-c { top: 345px; right: 0; }
-    .story-wall__wide-field .story-wall__image { width: clamp(190px, 55vw, 290px); }
+    .story-wall__stage--wide .story-wall__image { width: clamp(190px, 55vw, 290px); }
     .story-wall__image--wide-a { top: 40px; left: 0; }
     .story-wall__image--wide-b { top: 390px; right: 0; }
     .story-wall__image--wide-c { top: 700px; left: 8%; }
@@ -223,6 +402,7 @@ const denseSizes = [
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .story-wall__image { transform: none; }
+    .story-wall__image,
+    .story-wall__note { transform: none; }
   }
 </style>

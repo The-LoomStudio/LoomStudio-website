@@ -300,7 +300,7 @@ export default function SettingComposition({ portrait }: { portrait: string }) {
 
         {/* 左侧设定树 */}
         <div className="setting-composition__copy">
-          <h1 id="composition-title">从设定，到相遇。</h1>
+          <h1 id="composition-title">从设定，到相遇</h1>
           <div className="setting-composition__tree" aria-label="小夏的设定目录">
             <div className="setting-composition__root">小夏/</div>
             {entries.map((entry, index) => (

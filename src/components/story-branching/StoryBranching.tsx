@@ -738,9 +738,9 @@ export default function StoryBranching({
         <div className="story-branching__copy">
           <div className="story-branching__badge">BRANCH / ZERO-OVERWRITE TIMELINE</div>
           <h1 id="branching-title">
-            在任意一句话，
+            在任意一句话
             <br />
-            分出新的可能。
+            分出新的可能
           </h1>
           <p className="story-branching__lead">
             不用担心选错，也不必推倒重来。剧情在每一个节点都能派生新的分支，回溯、重走或同时保留。所有走过的世界，都完好地停留在时间线里。
