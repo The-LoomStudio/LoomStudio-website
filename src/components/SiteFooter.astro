@@ -100,7 +100,6 @@ const copy = {
 }[currentLocale];
 
 const routes = getRoutes(currentLocale);
-const logo = await siteImage('/brand/loom-logo.png', [28, 42, 56, 84], 90);
 const columns = [
   { num: '01', title: copy.explore, ids: ['download', 'marketplace'] },
   { num: '02', title: copy.learn, ids: ['docs', 'architecture'] },
@@ -160,7 +159,7 @@ const choiceGroups = columns.map((col, colIdx) => {
       >
         <div class="disco-footer__head">
           <div class="disco-footer__brand-line">
-            <img src={logo.src} srcset={logo.srcSet} sizes="34px" alt="" width="34" height="34" />
+            <img src="/brand/loom-logo.svg" alt="" width="34" height="34" />
             <a href={getLocalizedPath('/', currentLocale)}>Loom Studio</a>
           </div>
           <span class="disco-footer__status">{copy.status}</span>
@@ -218,7 +217,7 @@ const choiceGroups = columns.map((col, colIdx) => {
       <div class="container site-footer__inner">
         <div class="site-footer__brand">
           <div class="site-footer__brand-line">
-            <img src={logo.src} srcset={logo.srcSet} sizes="42px" alt="" width="42" height="42" />
+            <img src="/brand/loom-logo.svg" alt="" width="42" height="42" />
             <a href={getLocalizedPath('/', currentLocale)}>Loom Studio</a>
           </div>
           <p>{t(currentLocale, 'footer.slogan')}</p>

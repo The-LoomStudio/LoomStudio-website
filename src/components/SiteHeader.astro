@@ -14,7 +14,6 @@ interface Props {
 const { locale: propLocale } = Astro.props;
 const currentLocale = propLocale ?? getLocaleFromPath(Astro.url.pathname);
 const routes = getNavRoutes(currentLocale);
-const logo = await siteImage('/brand/loom-logo.png', [28, 42, 56, 84], 90);
 const rawPath = stripLocalePrefix(Astro.url.pathname);
 
 const activeRoute = rawPath.startsWith('/docs')
@@ -93,7 +92,7 @@ const routeToneMap: Record<string, string> = {
   <PageMotif path={rawPath} variant="menu" />
   <div class="route-menu__header">
     <a class="route-menu__brand" href={getLocalizedPath('/', currentLocale)} data-menu-link>
-      <img src={logo.src} srcset={logo.srcSet} sizes="28px" alt="" width="28" height="28" />
+      <img src="/brand/loom-logo.svg" alt="" width="28" height="28" />
       <span>Loom Studio</span>
     </a>
     <span class="route-menu__edition" aria-hidden="true">{t(currentLocale, 'nav.indexEdition')}</span>
