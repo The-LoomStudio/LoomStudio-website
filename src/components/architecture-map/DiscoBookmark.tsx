@@ -87,7 +87,7 @@ export function DiscoBookmark({
     : hub
       ? `核心模块 · 内含 ${hub.children.length} 个组件`
       : '';
-  const plateImg = hub?.img ?? '/images/nom/banners/nom-banner-015.png';
+  const plateImg = hub?.img ?? '/images/nom/banners/nom-banner-015.webp';
   const plateMeta = '诺姆';
   const plateBadge = subNode ? '拆开细看' : '架构导览';
   const docLink = subNode ? subNode.docLink : hub?.docLink;

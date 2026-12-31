@@ -59,7 +59,7 @@ type StageLocaleCopy = {
   branches: Record<BranchKey, BranchCopy>
 }
 
-const INITIAL_SCENE_IMG = '/images/nom/banners/nom-banner-005.png'
+const INITIAL_SCENE_IMG = '/images/nom/banners/nom-banner-005.webp'
 
 const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
   'zh-CN': {
@@ -107,8 +107,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       clocktower: {
         name: '日落天台线',
         sceneTitle: '天台铁网边 · 第 15 轮',
-        sceneImg: '/images/nom/banners/nom-banner-018.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-004.png',
+        sceneImg: '/images/nom/banners/nom-banner-018.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-004.webp',
         choiceLabel: '「趁天还没暗，去天台看场日落、吹吹风吧。」',
         playerLine: '「趁天还没暗，去天台看场日落、吹吹风吧。」',
         agentSkill: '【归档回声 · 命中 #04 日落天台】',
@@ -121,8 +121,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       rain: {
         name: '雨中路口线',
         sceneTitle: '雨幕斑马线 · 第 15 轮',
-        sceneImg: '/images/nom/banners/nom-banner-008.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-005.png',
+        sceneImg: '/images/nom/banners/nom-banner-008.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-005.webp',
         choiceLabel: '「外面起雨了，撑上透明伞去街口走走。」',
         playerLine: '「外面起雨了，撑上透明伞去街口走走。」',
         agentSkill: '【语义直觉 · 命中 #12 雨中路口】',
@@ -135,8 +135,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       train: {
         name: '星夜列车线',
         sceneTitle: '星夜列车 · 第 15 轮',
-        sceneImg: '/images/nom/banners/nom-banner-016.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-001.png',
+        sceneImg: '/images/nom/banners/nom-banner-016.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-001.webp',
         choiceLabel: '「坐那班复古夜车，去看窗外的银河与灯火。」',
         playerLine: '「坐那班复古夜车，去看窗外的银河与灯火。」',
         agentSkill: '【分叉直觉 · 命中 #27 星夜列车】',
@@ -149,8 +149,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       idle: {
         name: '原地发呆线',
         sceneTitle: '高楼窗边 · 第 15 轮',
-        sceneImg: '/images/nom/banners/nom-banner-005.png',
-        portraitImg: '/images/nom/expressions/nom-expression-008.png',
+        sceneImg: '/images/nom/banners/nom-banner-005.webp',
+        portraitImg: '/images/nom/expressions/nom-expression-008.webp',
         choiceLabel: '「算了，哪也不去，就贴在落地窗边数楼下的车吧。」',
         playerLine: '「算了，哪也不去，就贴在落地窗边数楼下的车吧。」',
         agentSkill: '【摸鱼直觉】',
@@ -204,8 +204,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       clocktower: {
         name: 'Clocktower',
         sceneTitle: 'Old Overlook · Turn 15',
-        sceneImg: '/images/nom/banners/nom-banner-018.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-004.png',
+        sceneImg: '/images/nom/banners/nom-banner-018.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-004.webp',
         choiceLabel: '"Let’s walk up to the old clocktower and catch the evening breeze."',
         playerLine: '"Let’s walk up to the old clocktower and catch the evening breeze."',
         agentSkill: '[ARCHIVE ECHO · HIT #04 CLOCKTOWER]',
@@ -218,8 +218,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       rain: {
         name: 'Rainy Street',
         sceneTitle: 'Rainy Street · Turn 15',
-        sceneImg: '/images/nom/banners/nom-banner-008.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-005.png',
+        sceneImg: '/images/nom/banners/nom-banner-008.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-005.webp',
         choiceLabel: '"Let’s step straight out into the street while the lamps are warming up."',
         playerLine: '"Let’s step straight out into the street while the lamps are warming up."',
         agentSkill: '[SEMANTIC INTUITION · HIT #12 RAINY STREET]',
@@ -232,8 +232,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       train: {
         name: 'Night Train',
         sceneTitle: 'Night Train · Turn 15',
-        sceneImg: '/images/nom/banners/nom-banner-016.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-001.png',
+        sceneImg: '/images/nom/banners/nom-banner-016.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-001.webp',
         choiceLabel: '"Let’s catch the night train and see where the next stop leads."',
         playerLine: '"Let’s catch the night train and see where the next stop leads."',
         agentSkill: '[BRANCH INSTINCT · HIT #27 NIGHT TRAIN]',
@@ -246,8 +246,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       idle: {
         name: 'Raindrop Counting',
         sceneTitle: 'Old Window · Turn 15',
-        sceneImg: '/images/nom/banners/nom-banner-005.png',
-        portraitImg: '/images/nom/expressions/nom-expression-008.png',
+        sceneImg: '/images/nom/banners/nom-banner-005.webp',
+        portraitImg: '/images/nom/expressions/nom-expression-008.webp',
         choiceLabel: '"Actually, let’s stay right here and count raindrops on the glass."',
         playerLine: '"Actually, let’s stay right here and count raindrops on the glass."',
         agentSkill: '[IDLE INSTINCT]',
@@ -301,8 +301,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       clocktower: {
         name: '旧市街の時計塔',
         sceneTitle: '旧市街の高台 · 第 15 ターン',
-        sceneImg: '/images/nom/banners/nom-banner-018.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-004.png',
+        sceneImg: '/images/nom/banners/nom-banner-018.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-004.webp',
         choiceLabel: '「旧市街の時計塔まで歩いて、夜風に当たろう。」',
         playerLine: '「旧市街の時計塔まで歩いて、夜風に当たろう。」',
         agentSkill: '【アーカイブの残響 · ヒット #04 時計塔】',
@@ -315,8 +315,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       rain: {
         name: '雨上がりの通り',
         sceneTitle: '雨上がりの通り · 第 15 ターン',
-        sceneImg: '/images/nom/banners/nom-banner-008.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-005.png',
+        sceneImg: '/images/nom/banners/nom-banner-008.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-005.webp',
         choiceLabel: '「街灯が点き始めたし、そのまま通りへ出よう。」',
         playerLine: '「街灯が点き始めたし、そのまま通りへ出よう。」',
         agentSkill: '【文脈の直感 · ヒット #12 雨上がりの通り】',
@@ -329,8 +329,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       train: {
         name: '夜行列車',
         sceneTitle: '夜行列車 · 第 15 ターン',
-        sceneImg: '/images/nom/banners/nom-banner-016.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-001.png',
+        sceneImg: '/images/nom/banners/nom-banner-016.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-001.webp',
         choiceLabel: '「この夜行列車に乗って、次の駅まで行ってみよう。」',
         playerLine: '「この夜行列車に乗って、次の駅まで行ってみよう。」',
         agentSkill: '【分岐の直感 · ヒット #27 夜行列車】',
@@ -343,8 +343,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       idle: {
         name: '雨粒を数える線',
         sceneTitle: '旧市街の窓辺 · 第 15 ターン',
-        sceneImg: '/images/nom/banners/nom-banner-005.png',
-        portraitImg: '/images/nom/expressions/nom-expression-008.png',
+        sceneImg: '/images/nom/banners/nom-banner-005.webp',
+        portraitImg: '/images/nom/expressions/nom-expression-008.webp',
         choiceLabel: '「やっぱり今夜はどこにも行かず、窓の雨粒を数えていよう。」',
         playerLine: '「やっぱり今夜はどこにも行かず、窓の雨粒を数えていよう。」',
         agentSkill: '【ひと休み直感】',
@@ -398,8 +398,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       clocktower: {
         name: '구시가지 시계탑',
         sceneTitle: '구시가지 언덕 · 15턴',
-        sceneImg: '/images/nom/banners/nom-banner-018.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-004.png',
+        sceneImg: '/images/nom/banners/nom-banner-018.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-004.webp',
         choiceLabel: '「구시가지 시계탑 쪽으로 걸어가며 바람 좀 쐬자.」',
         playerLine: '「구시가지 시계탑 쪽으로 걸어가며 바람 좀 쐬자.」',
         agentSkill: '【아카이브 잔향 · #04 시계탑 적중】',
@@ -412,8 +412,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       rain: {
         name: '비 갠 거리',
         sceneTitle: '비 갠 거리 · 15턴',
-        sceneImg: '/images/nom/banners/nom-banner-008.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-005.png',
+        sceneImg: '/images/nom/banners/nom-banner-008.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-005.webp',
         choiceLabel: '「가로등이 켜졌으니 바로 거리로 나가 걸어보자.」',
         playerLine: '「가로등이 켜졌으니 바로 거리로 나가 걸어보자.」',
         agentSkill: '【문맥 직감 · #12 비 갠 거리 적중】',
@@ -426,8 +426,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       train: {
         name: '야간 열차',
         sceneTitle: '야간 열차 · 15턴',
-        sceneImg: '/images/nom/banners/nom-banner-016.png',
-        portraitImg: '/images/nom/illustrations/nom-illustration-001.png',
+        sceneImg: '/images/nom/banners/nom-banner-016.webp',
+        portraitImg: '/images/nom/illustrations/nom-illustration-001.webp',
         choiceLabel: '「이 야간 열차를 타고 다음 역까지 가보자.」',
         playerLine: '「이 야간 열차를 타고 다음 역까지 가보자.」',
         agentSkill: '【분기 직감 · #27 야간 열차 적중】',
@@ -440,8 +440,8 @@ const STAGE_COPY: Record<SiteLocale, StageLocaleCopy> = {
       idle: {
         name: '빗방울 세기',
         sceneTitle: '구시가지 창가 · 15턴',
-        sceneImg: '/images/nom/banners/nom-banner-005.png',
-        portraitImg: '/images/nom/expressions/nom-expression-008.png',
+        sceneImg: '/images/nom/banners/nom-banner-005.webp',
+        portraitImg: '/images/nom/expressions/nom-expression-008.webp',
         choiceLabel: '「그냥 오늘은 어디도 가지 말고 창문에 맺힌 빗방울이나 세자.」',
         playerLine: '「그냥 오늘은 어디도 가지 말고 창문에 맺힌 빗방울이나 세자.」',
         agentSkill: '【멍때리기 직감】',

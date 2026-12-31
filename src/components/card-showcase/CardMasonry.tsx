@@ -6,65 +6,65 @@ import ZoomImage from '../illustration/ZoomImage'
 import type { DisplayImage } from '../../lib/site-images'
 
 const portraitCards = [
-  { src: '/images/cards/display/card-019.png', alt: '角色卡展示图一' },
-  { src: '/images/cards/display/card-002.png', alt: '角色卡展示图二' },
-  { src: '/images/cards/display/card-003.png', alt: '角色卡展示图三' },
-  { src: '/images/cards/display/card-020.png', alt: '角色卡展示图四' },
-  { src: '/images/cards/display/card-005.png', alt: '角色卡展示图五' },
-  { src: '/images/cards/display/card-006.png', alt: '角色卡展示图六' },
-  { src: '/images/cards/display/card-021.png', alt: '角色卡展示图七' },
-  { src: '/images/cards/display/card-022.png', alt: '角色卡展示图八' },
-  { src: '/images/cards/display/card-009.png', alt: '角色卡展示图九' },
-  { src: '/images/cards/display/card-010.png', alt: '角色卡展示图十' },
-  { src: '/images/cards/display/card-011.png', alt: '角色卡展示图十一' },
-  { src: '/images/cards/display/card-012.png', alt: '角色卡展示图十二' },
-  { src: '/images/cards/display/card-013.png', alt: '角色卡展示图十三' },
-  { src: '/images/cards/display/card-014.png', alt: '角色卡展示图十四' },
-  { src: '/images/cards/display/card-015.png', alt: '角色卡展示图十五' },
-  { src: '/images/cards/display/card-016.png', alt: '角色卡展示图十六' },
-  { src: '/images/cards/display/card-017.png', alt: '角色卡展示图十七' },
-  { src: '/images/cards/display/card-018.png', alt: '角色卡展示图十八' },
+  { src: '/images/cards/display/card-019.webp', alt: '角色卡展示图一' },
+  { src: '/images/cards/display/card-002.webp', alt: '角色卡展示图二' },
+  { src: '/images/cards/display/card-003.webp', alt: '角色卡展示图三' },
+  { src: '/images/cards/display/card-020.webp', alt: '角色卡展示图四' },
+  { src: '/images/cards/display/card-005.webp', alt: '角色卡展示图五' },
+  { src: '/images/cards/display/card-006.webp', alt: '角色卡展示图六' },
+  { src: '/images/cards/display/card-021.webp', alt: '角色卡展示图七' },
+  { src: '/images/cards/display/card-022.webp', alt: '角色卡展示图八' },
+  { src: '/images/cards/display/card-009.webp', alt: '角色卡展示图九' },
+  { src: '/images/cards/display/card-010.webp', alt: '角色卡展示图十' },
+  { src: '/images/cards/display/card-011.webp', alt: '角色卡展示图十一' },
+  { src: '/images/cards/display/card-012.webp', alt: '角色卡展示图十二' },
+  { src: '/images/cards/display/card-013.webp', alt: '角色卡展示图十三' },
+  { src: '/images/cards/display/card-014.webp', alt: '角色卡展示图十四' },
+  { src: '/images/cards/display/card-015.webp', alt: '角色卡展示图十五' },
+  { src: '/images/cards/display/card-016.webp', alt: '角色卡展示图十六' },
+  { src: '/images/cards/display/card-017.webp', alt: '角色卡展示图十七' },
+  { src: '/images/cards/display/card-018.webp', alt: '角色卡展示图十八' },
 ]
 
 const landscapeCards = [
   {
-    src: '/images/cards_wide/card-wide-007.png',
+    src: '/images/cards_wide/card-wide-007.webp',
     alt: '宽幅角色场景插画一',
   },
   {
-    src: '/images/cards_wide/card-wide-002.png',
+    src: '/images/cards_wide/card-wide-002.webp',
     alt: '书房窗边的少女',
   },
   {
-    src: '/images/cards_wide/card-wide-003.png',
+    src: '/images/cards_wide/card-wide-003.webp',
     alt: '星空花田中的透明舞台插画',
   },
   {
-    src: '/images/cards_wide/card-wide-008.png',
+    src: '/images/cards_wide/card-wide-008.webp',
     alt: '宽幅角色场景插画二',
   },
   {
-    src: '/images/cards_wide/card-wide-005.png',
+    src: '/images/cards_wide/card-wide-005.webp',
     alt: '摩托车旁的旅行者',
   },
   {
-    src: '/images/cards_wide/card-wide-006.png',
+    src: '/images/cards_wide/card-wide-006.webp',
     alt: '山野间的红白巫女',
   },
 ]
 
 export const selectedCard = {
-  src: '/images/nom/illustrations/nom-illustration-001.png',
+  src: '/images/nom/illustrations/nom-illustration-001.webp',
   alt: '窗边读书的诺姆',
 }
 
 const sniperReadyCard = {
-  src: '/images/cards_wide/card-wide-009.png',
+  src: '/images/cards_wide/card-wide-009.webp',
   alt: '雪地狙击手待命',
 }
 
 const sniperAimCard = {
-  src: '/images/cards_wide/card-wide-010.png',
+  src: '/images/cards_wide/card-wide-010.webp',
   alt: '雪地狙击手举枪瞄准',
 }
 

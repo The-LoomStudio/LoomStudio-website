@@ -67,27 +67,27 @@ const wallCopy = locale === 'en'
     };
 
 const portraits = [
-  { src: '/images/nom/illustrations/nom-illustration-002.png', alt: '樱花树下长椅上翻开书本的诺姆', speed: '-0.08', className: 'story-wall__image--portrait-a' },
-  { src: '/images/nom/illustrations/nom-illustration-003.png', alt: '湖畔长椅上提笔记录的诺姆', speed: '0.12', className: 'story-wall__image--portrait-b' },
-  { src: '/images/nom/illustrations/nom-illustration-005.png', alt: '雨中撑着透明伞的诺姆与黑猫', speed: '-0.16', className: 'story-wall__image--portrait-c' },
+  { src: '/images/nom/illustrations/nom-illustration-002.webp', alt: '樱花树下长椅上翻开书本的诺姆', speed: '-0.08', className: 'story-wall__image--portrait-a' },
+  { src: '/images/nom/illustrations/nom-illustration-003.webp', alt: '湖畔长椅上提笔记录的诺姆', speed: '0.12', className: 'story-wall__image--portrait-b' },
+  { src: '/images/nom/illustrations/nom-illustration-005.webp', alt: '雨中撑着透明伞的诺姆与黑猫', speed: '-0.16', className: 'story-wall__image--portrait-c' },
 ];
 
 const wide = [
-  { src: '/images/nom/banners/nom-banner-002.png', alt: '午后暖阳里坐在地板上翻书的诺姆', speed: '0.08', className: 'story-wall__image--wide-a' },
-  { src: '/images/nom/banners/nom-banner-008.png', alt: '诺姆撑着透明雨伞走在城市街道', speed: '-0.12', className: 'story-wall__image--wide-b' },
-  { src: '/images/nom/banners/nom-banner-006.png', alt: '林间夜色篝火旁的两个身影', speed: '0.16', className: 'story-wall__image--wide-c' },
-  { src: '/images/nom/banners/nom-banner-012.png', alt: '山城远景中的两个人', speed: '-0.06', className: 'story-wall__image--wide-d' },
+  { src: '/images/nom/banners/nom-banner-002.webp', alt: '午后暖阳里坐在地板上翻书的诺姆', speed: '0.08', className: 'story-wall__image--wide-a' },
+  { src: '/images/nom/banners/nom-banner-008.webp', alt: '诺姆撑着透明雨伞走在城市街道', speed: '-0.12', className: 'story-wall__image--wide-b' },
+  { src: '/images/nom/banners/nom-banner-006.webp', alt: '林间夜色篝火旁的两个身影', speed: '0.16', className: 'story-wall__image--wide-c' },
+  { src: '/images/nom/banners/nom-banner-012.webp', alt: '山城远景中的两个人', speed: '-0.06', className: 'story-wall__image--wide-d' },
 ];
 
 const dense = [
-  { src: '/images/nom/banners/nom-banner-001.png', alt: '极光夜色下的静谧湖畔', speed: '-0.1', className: 'story-wall__image--dense-a' },
-  { src: '/images/nom/banners/nom-banner-003.png', alt: '诺姆在画室创作', speed: '0.14', className: 'story-wall__image--dense-b' },
-  { src: '/images/nom/banners/nom-banner-007.png', alt: '拱窗与书架中的诺姆', speed: '-0.18', className: 'story-wall__image--dense-c' },
-  { src: '/images/nom/banners/nom-banner-009.png', alt: '海湾码头上的两个人', speed: '0.1', className: 'story-wall__image--dense-d' },
-  { src: '/images/nom/banners/nom-banner-010.png', alt: '晴朗海边长椅上的歇脚时光', speed: '-0.08', className: 'story-wall__image--dense-e' },
-  { src: '/images/nom/banners/nom-banner-013.png', alt: '雨夜窗边咖啡馆里的片刻停留', speed: '0.16', className: 'story-wall__image--dense-f' },
-  { src: '/images/nom/banners/nom-banner-020.png', alt: '温暖餐吧里的夜晚', speed: '-0.12', className: 'story-wall__image--dense-g' },
-  { src: '/images/nom/banners/nom-banner-021.png', alt: '高处远眺城市与城堡', speed: '0.08', className: 'story-wall__image--dense-h' },
+  { src: '/images/nom/banners/nom-banner-001.webp', alt: '极光夜色下的静谧湖畔', speed: '-0.1', className: 'story-wall__image--dense-a' },
+  { src: '/images/nom/banners/nom-banner-003.webp', alt: '诺姆在画室创作', speed: '0.14', className: 'story-wall__image--dense-b' },
+  { src: '/images/nom/banners/nom-banner-007.webp', alt: '拱窗与书架中的诺姆', speed: '-0.18', className: 'story-wall__image--dense-c' },
+  { src: '/images/nom/banners/nom-banner-009.webp', alt: '海湾码头上的两个人', speed: '0.1', className: 'story-wall__image--dense-d' },
+  { src: '/images/nom/banners/nom-banner-010.webp', alt: '晴朗海边长椅上的歇脚时光', speed: '-0.08', className: 'story-wall__image--dense-e' },
+  { src: '/images/nom/banners/nom-banner-013.webp', alt: '雨夜窗边咖啡馆里的片刻停留', speed: '0.16', className: 'story-wall__image--dense-f' },
+  { src: '/images/nom/banners/nom-banner-020.webp', alt: '温暖餐吧里的夜晚', speed: '-0.12', className: 'story-wall__image--dense-g' },
+  { src: '/images/nom/banners/nom-banner-021.webp', alt: '高处远眺城市与城堡', speed: '0.08', className: 'story-wall__image--dense-h' },
 ];
 
 const images = Object.fromEntries(await Promise.all([...portraits, ...wide, ...dense].map(async ({ src }) => [

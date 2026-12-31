@@ -33,10 +33,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const currentLocale = locale ?? getLocaleFromPath(path);
 
 const portraitPool = [
-  '/images/nom/expressions/nom-expression-001.png',
-  '/images/nom/expressions/nom-expression-006.png',
-  '/images/nom/expressions/nom-expression-007.png',
-  '/images/nom/expressions/nom-expression-008.png',
+  '/images/nom/expressions/nom-expression-001.webp',
+  '/images/nom/expressions/nom-expression-006.webp',
+  '/images/nom/expressions/nom-expression-007.webp',
+  '/images/nom/expressions/nom-expression-008.webp',
 ];
 const pathHash = Array.from(path).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const marginPlate = await siteImage(portraitPool[pathHash % portraitPool.length], [320, 640], 86);
@@ -129,7 +129,7 @@ const pageHeadings = headings.filter((heading) => heading.depth === 2);
           </div>
         </div>
         <div class="docs-nav__companion">
-          <NomSticker src="/images/nom/stickers/fullbody/reading.png" size="small" />
+          <NomSticker src="/images/nom/stickers/fullbody/reading.webp" size="small" />
           <span style="white-space: pre-line;">{navLabels.companion}</span>
         </div>
       </div>

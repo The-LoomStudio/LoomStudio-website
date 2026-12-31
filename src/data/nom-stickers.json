@@ -3,7 +3,7 @@
     "id": "fullbody-idle",
     "group": "fullbody",
     "title": "抱书陪伴",
-    "file": "fullbody/holding-book.png",
+    "file": "fullbody/holding-book.webp",
     "usage": [
       "首页介绍",
       "侧栏陪伴",
@@ -15,7 +15,7 @@
     "id": "fullbody-welcome",
     "group": "fullbody",
     "title": "挥手欢迎",
-    "file": "fullbody/welcome.png",
+    "file": "fullbody/welcome.webp",
     "usage": [
       "首页欢迎",
       "新手入口",
@@ -27,7 +27,7 @@
     "id": "fullbody-point-left",
     "group": "fullbody",
     "title": "向左引导",
-    "file": "fullbody/guide-left.png",
+    "file": "fullbody/guide-left.webp",
     "usage": [
       "右侧角色与左侧气泡",
       "下载入口",
@@ -39,7 +39,7 @@
     "id": "fullbody-point-right",
     "group": "fullbody",
     "title": "向右引导",
-    "file": "fullbody/guide-right.png",
+    "file": "fullbody/guide-right.webp",
     "usage": [
       "左侧角色与右侧气泡",
       "文档入口",
@@ -51,7 +51,7 @@
     "id": "fullbody-reading",
     "group": "fullbody",
     "title": "翻书阅读",
-    "file": "fullbody/reading.png",
+    "file": "fullbody/reading.webp",
     "usage": [
       "文档",
       "教程",
@@ -63,7 +63,7 @@
     "id": "fullbody-celebrate",
     "group": "fullbody",
     "title": "举手庆祝",
-    "file": "fullbody/celebrating.png",
+    "file": "fullbody/celebrating.webp",
     "usage": [
       "更新发布",
       "里程碑",
@@ -75,7 +75,7 @@
     "id": "fullbody-working",
     "group": "fullbody",
     "title": "电脑前忙碌",
-    "file": "fullbody/working.png",
+    "file": "fullbody/working.webp",
     "usage": [
       "处理中",
       "维护说明",
@@ -87,7 +87,7 @@
     "id": "fullbody-rest",
     "group": "fullbody",
     "title": "抱书休息",
-    "file": "fullbody/resting.png",
+    "file": "fullbody/resting.webp",
     "usage": [
       "页脚",
       "晚安",
@@ -99,7 +99,7 @@
     "id": "bust-proud",
     "group": "bust",
     "title": "抱书得意",
-    "file": "bust/proud.png",
+    "file": "bust/proud.webp",
     "usage": [
       "推荐内容",
       "创作展示",
@@ -111,7 +111,7 @@
     "id": "bust-tip",
     "group": "bust",
     "title": "举指提示",
-    "file": "bust/tip.png",
+    "file": "bust/tip.webp",
     "usage": [
       "教程提示",
       "注意事项",
@@ -123,7 +123,7 @@
     "id": "bust-thinking",
     "group": "bust",
     "title": "托腮思考",
-    "file": "bust/thinking.png",
+    "file": "bust/thinking.webp",
     "usage": [
       "搜索引导",
       "常见问题",
@@ -135,7 +135,7 @@
     "id": "bust-success",
     "group": "bust",
     "title": "竖拇指认可",
-    "file": "bust/thumbs-up.png",
+    "file": "bust/thumbs-up.webp",
     "usage": [
       "操作成功",
       "安装完成",
@@ -147,7 +147,7 @@
     "id": "bust-apology",
     "group": "bust",
     "title": "合掌抱歉",
-    "file": "bust/sorry.png",
+    "file": "bust/sorry.webp",
     "usage": [
       "错误说明",
       "暂不可用",
@@ -159,7 +159,7 @@
     "id": "bust-surprise",
     "group": "bust",
     "title": "捂嘴惊喜",
-    "file": "bust/surprised.png",
+    "file": "bust/surprised.webp",
     "usage": [
       "新功能",
       "发现内容",
@@ -171,7 +171,7 @@
     "id": "bust-thanks",
     "group": "bust",
     "title": "比心感谢",
-    "file": "bust/thank-you.png",
+    "file": "bust/thank-you.webp",
     "usage": [
       "贡献者",
       "反馈感谢",
@@ -183,7 +183,7 @@
     "id": "bust-gift",
     "group": "bust",
     "title": "递出礼物",
-    "file": "bust/gift.png",
+    "file": "bust/gift.webp",
     "usage": [
       "下载",
       "扩展推荐",
@@ -195,7 +195,7 @@
     "id": "bust-smile",
     "group": "bust",
     "title": "满足微笑",
-    "file": "bust/smile.png",
+    "file": "bust/smile.webp",
     "usage": [
       "默认陪伴",
       "轻提示",
@@ -207,7 +207,7 @@
     "id": "bust-laugh",
     "group": "bust",
     "title": "开心大笑",
-    "file": "bust/laugh.png",
+    "file": "bust/laugh.webp",
     "usage": [
       "成功反馈",
       "社区欢呼",
@@ -219,7 +219,7 @@
     "id": "bust-puzzled",
     "group": "bust",
     "title": "困惑疑问",
-    "file": "bust/confused.png",
+    "file": "bust/confused.webp",
     "usage": [
       "帮助",
       "无搜索结果",
@@ -231,7 +231,7 @@
     "id": "bust-sad",
     "group": "bust",
     "title": "委屈难过",
-    "file": "bust/sad.png",
+    "file": "bust/sad.webp",
     "usage": [
       "空状态",
       "找不到页面",
@@ -243,7 +243,7 @@
     "id": "bust-panic",
     "group": "bust",
     "title": "慌张冒汗",
-    "file": "bust/panic.png",
+    "file": "bust/panic.webp",
     "usage": [
       "错误",
       "异常提示",
@@ -255,7 +255,7 @@
     "id": "bust-determined",
     "group": "bust",
     "title": "认真加油",
-    "file": "bust/determined.png",
+    "file": "bust/determined.webp",
     "usage": [
       "进行中",
       "目标与进度",
@@ -267,7 +267,7 @@
     "id": "bust-sleepy",
     "group": "bust",
     "title": "困困打盹",
-    "file": "bust/sleepy.png",
+    "file": "bust/sleepy.webp",
     "usage": [
       "等待",
       "夜间",
@@ -279,7 +279,7 @@
     "id": "bust-wink",
     "group": "bust",
     "title": "俏皮眨眼",
-    "file": "bust/wink.png",
+    "file": "bust/wink.webp",
     "usage": [
       "小彩蛋",
       "完成提醒",
@@ -291,7 +291,7 @@
     "id": "bust-giggle",
     "group": "bust",
     "title": "捂嘴偷笑",
-    "file": "bust/giggle.png",
+    "file": "bust/giggle.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -302,7 +302,7 @@
     "id": "bust-tsundere",
     "group": "bust",
     "title": "傲娇别扭",
-    "file": "bust/tsundere.png",
+    "file": "bust/tsundere.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -313,7 +313,7 @@
     "id": "bust-sleeping",
     "group": "bust",
     "title": "抱枕睡觉",
-    "file": "bust/sleeping.png",
+    "file": "bust/sleeping.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -324,7 +324,7 @@
     "id": "bust-angry",
     "group": "bust",
     "title": "气鼓鼓",
-    "file": "bust/angry.png",
+    "file": "bust/angry.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -335,7 +335,7 @@
     "id": "bust-crying",
     "group": "bust",
     "title": "放声大哭",
-    "file": "bust/crying.png",
+    "file": "bust/crying.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -346,7 +346,7 @@
     "id": "bust-hopeful",
     "group": "bust",
     "title": "闪亮期待",
-    "file": "bust/hopeful.png",
+    "file": "bust/hopeful.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -357,7 +357,7 @@
     "id": "bust-love",
     "group": "bust",
     "title": "心动喜欢",
-    "file": "bust/love.png",
+    "file": "bust/love.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -368,7 +368,7 @@
     "id": "bust-pudding",
     "group": "bust",
     "title": "满足吃布丁",
-    "file": "bust/pudding.png",
+    "file": "bust/pudding.webp",
     "usage": [
       "社区互动",
       "对白搭配"
@@ -379,7 +379,7 @@
     "id": "bust-tea",
     "group": "bust",
     "title": "淡定喝茶",
-    "file": "bust/tea.png",
+    "file": "bust/tea.webp",
     "usage": [
       "悠闲围观",
       "休息陪伴",

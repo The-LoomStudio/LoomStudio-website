@@ -12,8 +12,8 @@ const copy = {
   ko: { characters: '익숙한 캐릭터', story: '새로운 이야기', dusk: '이야기 속 황혼', home: '다음은 집으로' },
 }[locale];
 const cards = kind === 'bridge' ? await Promise.all([
-  siteImage('/images/cards/display/card-007.png', [188, 376]),
-  siteImage('/images/cards/display/card-001.png', [188, 376]),
+  siteImage('/images/cards/display/card-007.webp', [188, 376]),
+  siteImage('/images/cards/display/card-001.webp', [188, 376]),
 ]) : [];
 const worldIcon = kind === 'world' ? await siteImage('/brand/the-world-icon.png', [200, 400]) : undefined;
 ---

@@ -10,8 +10,8 @@ interface Props {
 const { locale = 'zh-CN' } = Astro.props;
 const downloadHref = getLocalizedPath('/download', locale);
 const [cutoutLeft, cutoutRight] = await Promise.all([
-  siteImage('/images/cards/cutouts/cutout-001.png', [360, 640], 88),
-  siteImage('/images/cards/cutouts/cutout-002.png', [360, 640], 88),
+  siteImage('/images/cards/cutouts/cutout-001.webp', [360, 640], 88),
+  siteImage('/images/cards/cutouts/cutout-002.webp', [360, 640], 88),
 ]);
 
 const copy = {

@@ -17,11 +17,11 @@ const copy = downloadPageCopy[locale];
 const meta = pageMeta.download[locale];
 
 const [heroMain, heroDetail, brand, interludeOne, interludeTwo] = await Promise.all([
-  siteImage('/images/nom/banners/nom-banner-021.png', [640, 960, 1440, 1920], 88),
-  siteImage('/images/nom/illustrations/nom-illustration-008.png', [360, 720], 88),
+  siteImage('/images/nom/banners/nom-banner-021.webp', [640, 960, 1440, 1920], 88),
+  siteImage('/images/nom/illustrations/nom-illustration-008.webp', [360, 720], 88),
   siteImage('/brand/banner.png', [360, 720, 1080], 90),
-  siteImage('/images/nom/banners/nom-banner-013.png', [360, 720], 88),
-  siteImage('/images/nom/banners/nom-banner-007.png', [360, 720], 88),
+  siteImage('/images/nom/banners/nom-banner-013.webp', [360, 720], 88),
+  siteImage('/images/nom/banners/nom-banner-007.webp', [360, 720], 88),
 ]);
 
 const heroCopy: Record<SiteLocale, {
@@ -387,7 +387,7 @@ const docsFixHref = getLocalizedPath('/docs/troubleshooting', locale);
           </div>
         </div>
         <div class="dl-ribbon-bar__nom">
-          <NomSticker src="/images/nom/stickers/bust/tip.png" size="small" message={copy.tip} />
+          <NomSticker src="/images/nom/stickers/bust/tip.webp" size="small" message={copy.tip} />
         </div>
       </div>
 
@@ -478,7 +478,7 @@ const docsFixHref = getLocalizedPath('/docs/troubleshooting', locale);
           </div>
           <p class="dl-body" set:html={copy.provider} />
           <div class="dl-closing__nom" data-parallax="-0.04">
-            <NomSticker src="/images/nom/stickers/fullbody/working.png" size="medium" />
+            <NomSticker src="/images/nom/stickers/fullbody/working.webp" size="medium" />
           </div>
         </article>
       </div>

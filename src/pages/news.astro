@@ -15,8 +15,8 @@ const { locale = 'zh-CN' } = Astro.props;
 const copy = newsCopy[locale];
 const [logo, cover, postcard] = await Promise.all([
   siteImage('/brand/banner.png', [360, 720, 1080], 90),
-  siteImage('/images/nom/banners/nom-banner-015.png', [480, 960]),
-  siteImage('/images/nom/banners/nom-banner-003.png', [480, 960]),
+  siteImage('/images/nom/banners/nom-banner-015.webp', [480, 960]),
+  siteImage('/images/nom/banners/nom-banner-003.webp', [480, 960]),
 ]);
 const categories = {
  'zh-CN': [['all', '全部'], ['update', '更新'], ['fix', '修复'], ['journal', '随笔']],
@@ -66,7 +66,7 @@ const categories = {
         <div class="ticket-perforation" aria-hidden="true"></div>
         <h2 set:html={copy.scrollTitle} />
         <p>{copy.scrollBody}</p>
-        <div class="news-nom"><NomSticker src="/images/nom/stickers/bust/wink.png" size="small" /></div>
+        <div class="news-nom"><NomSticker src="/images/nom/stickers/bust/wink.webp" size="small" /></div>
         <footer><time datetime="2026-10-07">2026.10.07</time></footer>
       </article></div>
 
@@ -74,7 +74,7 @@ const categories = {
         <Megaphone size={32} stroke-width={1.7} aria-hidden="true" />
         <h2 set:html={copy.boardTitle} />
         <p>{copy.boardBody}</p>
-        <div class="news-nom"><NomSticker src="/images/nom/stickers/fullbody/welcome.png" size="small" /></div>
+        <div class="news-nom"><NomSticker src="/images/nom/stickers/fullbody/welcome.webp" size="small" /></div>
         <footer><time datetime="2026-10-07">2026.10.07</time></footer>
       </article></div>
 

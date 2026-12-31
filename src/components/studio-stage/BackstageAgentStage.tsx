@@ -23,7 +23,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
   'zh-CN': [
     {
       num: '01',
-      scene: '/images/nom/banners/nom-banner-004.png',
+      scene: '/images/nom/banners/nom-banner-004.webp',
       quote: '「这页夹着一张没落款的浮空城草图。」她在书桌台灯下合起手记，先把线索折进书页里。',
       voiceLabel: '【归档回声】',
       voice: '草图上的笔触已经记入伏笔表，等你们走进画室或再翻手记时，它会自动浮出来。',
@@ -39,7 +39,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '02',
-      scene: '/images/nom/banners/nom-banner-003.png',
+      scene: '/images/nom/banners/nom-banner-003.webp',
       quote: '午后的画室里画架林立，石膏像落满阳光。你们翻出同款炭笔底稿，确认了画师留下的山坡坐标。',
       voiceLabel: '【结构直觉】',
       voice: '路线定型了。趁正文还在画室里翻找画稿，先把第二幕的节点排好，不抢你的画面。',
@@ -58,7 +58,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '03',
-      scene: '/images/nom/banners/nom-banner-012.png',
+      scene: '/images/nom/banners/nom-banner-012.webp',
       quote: '顺着山坡走到崖边，远方云海里真的浮着那座城堡。画室留的字条说，绘图师此刻正在码头等人。',
       voiceLabel: '【长期记忆】',
       voice: '地标与人物去向已写入关系图谱，过三十轮也不会把画师和城址记串。',
@@ -78,7 +78,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '04',
-      scene: '/images/nom/banners/nom-banner-009.png',
+      scene: '/images/nom/banners/nom-banner-009.webp',
       quote: '你们没有绕去仓库后巷探听，而是摊开地图与手记，直接在海风里的港口栈桥边和对方碰了头。',
       voiceLabel: '【剪枝判断】',
       voice: '既然在码头正面会合，先前备用的绕路分支就不必占空间了。清理干净，工作区保持利落。',
@@ -99,7 +99,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '05',
-      scene: '/images/nom/banners/nom-banner-020.png',
+      scene: '/images/nom/banners/nom-banner-020.webp',
       quote: '夜色降临后，你们在暖黄灯火的木质小馆里补完最后一页手记，第一幕留下的草图终于严丝合缝。',
       voiceLabel: '【闭环回收】',
       voice: '第一幕埋下的草图伏笔在此刻自然扣上。伏笔标记为已回收，正文里无需任何生硬提示。',
@@ -121,7 +121,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
   en: [
     {
       num: '01',
-      scene: '/images/nom/banners/nom-banner-004.png',
+      scene: '/images/nom/banners/nom-banner-004.webp',
       quote: '“There’s an unsigned sketch of a floating citadel tucked in here.” She folds the clue into her notebook beneath the library lamp.',
       voiceLabel: '[Archive Echo]',
       voice: 'She closed the page lightly—yet the charcoal sketch is already logged for when you reach the studio.',
@@ -137,7 +137,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '02',
-      scene: '/images/nom/banners/nom-banner-003.png',
+      scene: '/images/nom/banners/nom-banner-003.webp',
       quote: 'Afternoon light fills the easel-lined studio. Among the plaster busts you find a matching draft with hill coordinates.',
       voiceLabel: '[Plot Sense]',
       voice: 'Route locked. Sketching Act II nodes off-stage while you inspect the canvases.',
@@ -156,7 +156,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '03',
-      scene: '/images/nom/banners/nom-banner-012.png',
+      scene: '/images/nom/banners/nom-banner-012.webp',
       quote: 'From the mountain overlook, the distant castle really does hang above the mist. The studio note points down to the pier.',
       voiceLabel: '[Long Memory]',
       voice: 'Landmark and draftsman link recorded so names and locations stay consistent thirty turns later.',
@@ -176,7 +176,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '04',
-      scene: '/images/nom/banners/nom-banner-009.png',
+      scene: '/images/nom/banners/nom-banner-009.webp',
       quote: 'Skipping the back-alley detour, you spread the map right on the breezy harbor pier and meet face to face.',
       voiceLabel: '[Branch Prune]',
       voice: 'Direct pier meeting chosen. Removing the unused back-alley draft to keep the workspace clean.',
@@ -197,7 +197,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '05',
-      scene: '/images/nom/banners/nom-banner-020.png',
+      scene: '/images/nom/banners/nom-banner-020.webp',
       quote: 'After dusk, under the warm lamps of a wooden bistro, you finish the last journal entry and close the sketch’s trail.',
       voiceLabel: '[Payoff Closed]',
       voice: 'The Act I sketch lands naturally without a single pop-up. Marked resolved in memory.',
@@ -219,7 +219,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
   ja: [
     {
       num: '01',
-      scene: '/images/nom/banners/nom-banner-004.png',
+      scene: '/images/nom/banners/nom-banner-004.webp',
       quote: '「署名の無い浮遊城のスケッチが挟まってる。」図書室の机で彼女は手記を閉じ、手がかりを胸にしまった。',
       voiceLabel: '【記録の残響】',
       voice: '静かに本を閉じただけ。でもそのスケッチは伏線リストに刻まれた。',
@@ -235,7 +235,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '02',
-      scene: '/images/nom/banners/nom-banner-003.png',
+      scene: '/images/nom/banners/nom-banner-003.webp',
       quote: '陽の差すアトリエにはイーゼルと石膏像が並ぶ。同じ木炭の下絵から、高台の座標が見つかった。',
       voiceLabel: '【構成の直感】',
       voice: 'ルートが定まった。本文を邪魔せず裏方で第二幕の骨組みを組んでおく。',
@@ -254,7 +254,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '03',
-      scene: '/images/nom/banners/nom-banner-012.png',
+      scene: '/images/nom/banners/nom-banner-012.webp',
       quote: '山の見晴らし台に立つと、遠い雲海の中に本当に城が浮かんでいた。メモには描き手が港にいるとある。',
       voiceLabel: '【長期記憶】',
       voice: '地名と人物のつながりを記録。何十ターン後でも食い違わない。',
@@ -274,7 +274,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '04',
-      scene: '/images/nom/banners/nom-banner-009.png',
+      scene: '/images/nom/banners/nom-banner-009.webp',
       quote: '倉庫の裏路地へ回らず、海風の吹く港の桟橋で地図を広げ、正面から合流した。',
       voiceLabel: '【分岐整理】',
       voice: '桟橋で正面合流するなら裏道案は不要。作業領域を軽く保つ。',
@@ -295,7 +295,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '05',
-      scene: '/images/nom/banners/nom-banner-020.png',
+      scene: '/images/nom/banners/nom-banner-020.webp',
       quote: '日が暮れてから暖かい灯りの木造ビストロで最後の記録を書き終え、第一幕のスケッチがつながった。',
       voiceLabel: '【回収完了】',
       voice: '第一幕の伏線が自然につながる。MEMORY.md へ同期完了。',
@@ -317,7 +317,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
   ko: [
     {
       num: '01',
-      scene: '/images/nom/banners/nom-banner-004.png',
+      scene: '/images/nom/banners/nom-banner-004.webp',
       quote: '「서명 없는 부유성 스케치가 끼워져 있어요.」 도서관 책상 불빛 아래 그녀는 단서를 수첩에 접어 넣었다.',
       voiceLabel: '【기록의 잔향】',
       voice: '가볍게 책을 덮었을 뿐이지만, 스케치 단서는 이미 복선 목록에 기록됐다.',
@@ -333,7 +333,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '02',
-      scene: '/images/nom/banners/nom-banner-003.png',
+      scene: '/images/nom/banners/nom-banner-003.webp',
       quote: '햇살이 드는 화실엔 이젤과 석고상이 놓여 있다. 같은 목탄 밑그림에서 언덕 좌표를 찾아냈다.',
       voiceLabel: '【구성 직감】',
       voice: '경로가 잡혔다. 본문을 방해하지 않고 무대 뒤에서 2막 뼈대를 세운다.',
@@ -352,7 +352,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '03',
-      scene: '/images/nom/banners/nom-banner-012.png',
+      scene: '/images/nom/banners/nom-banner-012.webp',
       quote: '산 전망대에 오르자 먼 구름 너머로 그 성이 실제로 떠 있었다. 화실 쪽지엔 작가가 항구에 있다고 적혀 있다.',
       voiceLabel: '【장기 기억】',
       voice: '장소와 인물 관계를 그래프에 기록했다. 수십 턴 뒤에도 어긋나지 않는다.',
@@ -372,7 +372,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '04',
-      scene: '/images/nom/banners/nom-banner-009.png',
+      scene: '/images/nom/banners/nom-banner-009.webp',
       quote: '창고 뒷골목으로 우회하지 않고, 바닷바람 부는 항구 부두에서 지도를 펼치며 정면으로 합류했다.',
       voiceLabel: '【분기 정리】',
       voice: '부두 정면 합류를 택했으니 예비 우회 초안은 정리해 작업 공간을 비워둔다.',
@@ -393,7 +393,7 @@ const beatsByLocale: Record<SiteLocale, BeatItem[]> = {
     },
     {
       num: '05',
-      scene: '/images/nom/banners/nom-banner-020.png',
+      scene: '/images/nom/banners/nom-banner-020.webp',
       quote: '밤이 내린 뒤 따뜻한 조명의 나무 선술집에서 마지막 기록을 적으며 1막 스케치의 실마리를 닫았다.',
       voiceLabel: '【복선 회수】',
       voice: '1막의 스케치가 자연스럽게 맞물렸다. MEMORY.md 동기화 완료.',
