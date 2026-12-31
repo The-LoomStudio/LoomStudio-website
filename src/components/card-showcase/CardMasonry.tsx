@@ -28,27 +28,27 @@ const portraitCards = [
 
 const landscapeCards = [
   {
-    src: '/images/cards_wide/1.45__minaba_hideo____0.6__ogipote____0.75__casino_casinoep____0.7__houkis_s-2615832345_4.png',
+    src: '/images/cards_wide/card-wide-001.png',
     alt: '向日葵花田中的女孩',
   },
   {
-    src: '/images/cards_wide/1.45__minaba_hideo____0.6__ogipote____0.75__casino_casinoep____0.7__houkis_s-4268011405.png',
+    src: '/images/cards_wide/card-wide-002.png',
     alt: '书房窗边的少女',
   },
   {
-    src: '/images/cards_wide/image (1).png',
+    src: '/images/cards_wide/card-wide-003.png',
     alt: '城堡前的金发骑士',
   },
   {
-    src: '/images/cards_wide/image (2).png',
+    src: '/images/cards_wide/card-wide-004.png',
     alt: '海边的白发精灵',
   },
   {
-    src: '/images/cards_wide/image (3).png',
+    src: '/images/cards_wide/card-wide-005.png',
     alt: '摩托车旁的旅行者',
   },
   {
-    src: '/images/cards_wide/image.png',
+    src: '/images/cards_wide/card-wide-006.png',
     alt: '山野间的红白巫女',
   },
 ]
