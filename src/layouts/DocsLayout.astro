@@ -33,9 +33,10 @@ const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const currentLocale = locale ?? getLocaleFromPath(path);
 
 const portraitPool = [
-  '/images/nom/illustrations/nom-illustration-001.png',
-  '/images/nom/illustrations/nom-illustration-004.png',
-  '/images/nom/illustrations/nom-illustration-007.png',
+  '/images/nom/expressions/nom-expression-001.png',
+  '/images/nom/expressions/nom-expression-006.png',
+  '/images/nom/expressions/nom-expression-007.png',
+  '/images/nom/expressions/nom-expression-008.png',
 ];
 const pathHash = Array.from(path).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const marginPlate = await siteImage(portraitPool[pathHash % portraitPool.length], [320, 640], 86);

@@ -32,6 +32,8 @@ const copy = {
       },
     ],
     status: 'LOCAL-FIRST · EPILOGUE',
+    creditsTitle: '插画创作者致谢',
+    creditsTag: 'ARTWORK CREDITS',
   },
   en: {
     explore: 'Explore Loom',
@@ -56,6 +58,8 @@ const copy = {
       },
     ],
     status: 'LOCAL-FIRST · EPILOGUE',
+    creditsTitle: 'Illustration Credits',
+    creditsTag: 'ARTWORK CREDITS',
   },
   ja: {
     explore: 'Loom を探す',
@@ -76,6 +80,8 @@ const copy = {
       },
     ],
     status: 'LOCAL-FIRST · EPILOGUE',
+    creditsTitle: 'イラスト制作クレジット',
+    creditsTag: 'ARTWORK CREDITS',
   },
   ko: {
     explore: 'Loom 둘러보기',
@@ -96,8 +102,27 @@ const copy = {
       },
     ],
     status: 'LOCAL-FIRST · EPILOGUE',
+    creditsTitle: '일러스트 크리에이터 감사',
+    creditsTag: 'ARTWORK CREDITS',
   },
 }[currentLocale];
+
+const artworkCreators = [
+  'akizuki2639',
+  'wangqueque_',
+  'mayoiyami',
+  'hxmm0260',
+  'theforgeofdays.',
+  'titania_elf',
+  'whitenoise_x',
+  '77_leobert',
+  'zeta_msz006',
+  'dmzdy',
+  'merrin08057',
+  'boqiyingjin',
+  'sky_blue_jelly',
+  'oromiee',
+] as const;
 
 const routes = getRoutes(currentLocale);
 const columns = [
@@ -105,7 +130,7 @@ const columns = [
   { num: '02', title: copy.learn, ids: ['docs', 'architecture'] },
   { num: '03', title: copy.connect, ids: ['news', 'stickers'] },
 ];
-const artwork = easterEgg ? await siteImage('/images/nom/banners/nom-banner-013.png', [768, 1280, 1920], 90) : null;
+const artwork = easterEgg ? await siteImage('/images/nom/banners/nom-banner-017.png', [768, 1280, 1920], 90) : null;
 
 let choiceCounter = 0;
 const choiceGroups = columns.map((col, colIdx) => {
@@ -144,12 +169,41 @@ const choiceGroups = columns.map((col, colIdx) => {
       )}
       <div class="disco-footer__vignette" aria-hidden="true"></div>
 
-      {/* Bottom-left quiet illustration expand button */}
-      {artwork && (
-        <div class="disco-footer__art-action">
-          <FooterArtwork client:visible image={artwork} label={copy.expand} />
+      {/* Bottom-right quiet colophon trigger + borderless frosted drawer (leaves artwork unobstructed) */}
+      <div class="disco-footer__right-stack" data-colophon-root>
+        <div class="colophon-sheet" id="footer-colophon-sheet" aria-label={copy.creditsTitle}>
+          <div class="colophon-sheet__head">
+            <span class="colophon-sheet__kicker">{copy.creditsTag}</span>
+            <span class="colophon-sheet__count">{String(artworkCreators.length).padStart(2, '0')}</span>
+          </div>
+          <ol class="colophon-sheet__list">
+            {artworkCreators.map((creator, idx) => (
+              <li class="colophon-sheet__item">
+                <span class="colophon-sheet__idx">{String(idx + 1).padStart(2, '0')}</span>
+                <span class="colophon-sheet__name">{creator}</span>
+              </li>
+            ))}
+          </ol>
         </div>
-      )}
+        <div class="disco-footer__right-bar">
+          <button
+            type="button"
+            class="colophon-toggle"
+            data-colophon-toggle
+            aria-expanded="false"
+            aria-controls="footer-colophon-sheet"
+          >
+            <span class="colophon-toggle__num">04</span>
+            <span>{copy.creditsTitle}</span>
+            <span class="colophon-toggle__caret" aria-hidden="true">+</span>
+          </button>
+          {artwork && (
+            <div class="disco-footer__art-action">
+              <FooterArtwork client:visible image={artwork} label={copy.expand} />
+            </div>
+          )}
+        </div>
+      </div>
 
       {/* Right vertical Disco Elysium narrative rail housing all footer choices */}
       <aside
@@ -207,6 +261,7 @@ const choiceGroups = columns.map((col, colIdx) => {
           ))}
         </div>
 
+
         <div class="disco-footer__foot">
           <p>{t(currentLocale, 'footer.slogan')}</p>
         </div>
@@ -237,6 +292,21 @@ const choiceGroups = columns.map((col, colIdx) => {
           </nav>
         ))}
       </div>
+      <section class="container colophon-solid" aria-label={copy.creditsTitle}>
+        <div class="colophon-solid__head">
+          <span class="colophon-solid__tag">{copy.creditsTag}</span>
+          <span class="colophon-solid__title">{copy.creditsTitle}</span>
+          <span class="colophon-solid__count">{String(artworkCreators.length).padStart(2, '0')}</span>
+        </div>
+        <ol class="colophon-solid__list">
+          {artworkCreators.map((creator, idx) => (
+            <li class="colophon-solid__item">
+              <span class="colophon-solid__idx">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="colophon-solid__name">{creator}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </footer>
   )}
 </div>
@@ -296,11 +366,21 @@ const choiceGroups = columns.map((col, colIdx) => {
     pointer-events: none;
   }
 
-  .disco-footer__art-action {
+  .disco-footer__right-stack {
     position: absolute;
     right: clamp(24px, 4vw, 56px);
-    bottom: clamp(52px, 7vh, 72px);
+    bottom: clamp(36px, 5.5vh, 60px);
     z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 16px;
+    width: min(410px, calc(100vw - min(420px, 38vw) - 110px));
+    pointer-events: none;
+  }
+
+  .disco-footer__right-stack > * {
+    pointer-events: auto;
   }
 
   .disco-footer__art-action .zoom-image__trigger {
@@ -557,14 +637,231 @@ const choiceGroups = columns.map((col, colIdx) => {
       padding: 28px 20px 36px;
     }
 
+    .disco-footer__right-stack {
+      position: static;
+      width: 100%;
+      align-items: stretch;
+      padding: 0 20px 24px;
+      box-sizing: border-box;
+      order: 2;
+    }
+
     .disco-footer__art-action {
-      top: 20px;
-      left: 20px;
-      bottom: auto;
+      align-self: flex-start;
     }
 
     .site-footer__inner {
       grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) and (min-width: 641px) {
+    .disco-footer__right-stack {
+      width: min(300px, calc(100vw - min(420px, 68vw) - 36px));
+      right: 18px;
+      bottom: 24px;
+    }
+  }
+
+  /* Borderless editorial colophon drawer (zero borders, zero glow, pure frosted glass) */
+  .disco-footer__right-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .colophon-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 0;
+    background: rgba(18, 21, 26, 0.76);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--loom-site-text);
+    font-family: var(--loom-site-font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  .colophon-toggle:hover,
+  .disco-footer__right-stack[data-open='true'] .colophon-toggle {
+    background: rgba(18, 21, 26, 0.92);
+  }
+
+  .colophon-toggle__num {
+    color: var(--loom-site-text-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .colophon-toggle__caret {
+    display: inline-block;
+    color: var(--loom-site-text-subtle);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .disco-footer__right-stack[data-open='true'] .colophon-toggle__caret {
+    transform: rotate(45deg);
+  }
+
+  .colophon-sheet {
+    width: min(360px, 100%);
+    padding: 20px 22px 18px;
+    background: rgba(19, 22, 27, 0.88);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 20px 48px rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    transform: translateY(10px);
+    clip-path: inset(100% 0 0 0);
+    pointer-events: none;
+    transition:
+      clip-path 380ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 260ms ease,
+      transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .disco-footer__right-stack[data-open='true'] .colophon-sheet,
+  .disco-footer__right-stack:hover .colophon-sheet {
+    opacity: 1;
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0);
+    pointer-events: auto;
+  }
+
+  .colophon-sheet__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-family: var(--loom-site-font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: var(--loom-site-text-subtle);
+  }
+
+  .colophon-sheet__count {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .colophon-sheet__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colophon-sheet__item {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--loom-site-text-muted);
+    transition: color 160ms ease;
+  }
+
+  .colophon-sheet__item:hover {
+    color: var(--loom-site-text);
+  }
+
+  .colophon-sheet__idx {
+    font-size: 10px;
+    color: var(--loom-site-text-subtle);
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .colophon-sheet__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Solid subpage Swiss colophon */
+  .colophon-solid {
+    margin-top: 56px;
+    padding-top: 24px;
+    border-top: 1px solid color-mix(in srgb, var(--loom-site-text) 12%, transparent);
+  }
+
+  .colophon-solid__head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 18px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--loom-site-text-subtle);
+  }
+
+  .colophon-solid__title {
+    font-family: var(--loom-site-font-sans);
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--loom-site-text);
+  }
+
+  .colophon-solid__count {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .colophon-solid__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 8px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .colophon-solid__item {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--loom-site-font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--loom-site-text-muted);
+  }
+
+  .colophon-solid__idx {
+    font-size: 10px;
+    color: var(--loom-site-text-subtle);
+    opacity: 0.55;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 640px) {
+    .colophon-sheet {
+      width: 100%;
+      opacity: 1;
+      transform: none;
+      clip-path: none;
+      pointer-events: auto;
+    }
+
+    .disco-footer__right-bar {
+      justify-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .colophon-sheet,
+    .colophon-toggle__caret {
+      transition: none;
     }
   }
 
@@ -614,6 +911,16 @@ const choiceGroups = columns.map((col, colIdx) => {
         idx += 1;
         voiceLabel.textContent = next.label;
         voiceText.textContent = next.text;
+      });
+    }
+
+    const colophonRoot = slot.querySelector<HTMLElement>('[data-colophon-root]');
+    const colophonToggle = slot.querySelector<HTMLButtonElement>('[data-colophon-toggle]');
+    if (colophonRoot && colophonToggle) {
+      colophonToggle.addEventListener('click', () => {
+        const nextOpen = colophonRoot.dataset.open !== 'true';
+        colophonRoot.dataset.open = String(nextOpen);
+        colophonToggle.setAttribute('aria-expanded', String(nextOpen));
       });
     }
   });

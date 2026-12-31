@@ -1,0 +1,218 @@
+---
+import type { SiteLocale } from '../lib/i18n';
+import { siteImage } from '../lib/site-images';
+
+interface Props {
+  locale?: SiteLocale;
+}
+
+const { locale = 'zh-CN' } = Astro.props;
+
+const [angleWide, anglePortrait] = await Promise.all([
+  siteImage('/images/nom/banners/nom-banner-024.png', [768, 1280, 1920], 90),
+  siteImage('/images/nom/illustrations/nom-illustration-009.png', [360, 720], 90),
+]);
+
+const copy: Record<SiteLocale, { label: string; switchHint: string }> = {
+  'zh-CN': { label: '紫光书库', switchHint: '切换视角' },
+  en: { label: 'VIOLET STACKS', switchHint: 'Switch angle' },
+  ja: { label: '紫光の書庫', switchHint: '視点切替' },
+  ko: { label: '보랏빛 서고', switchHint: '시점 전환' },
+};
+
+const t = copy[locale];
+---
+
+<section
+  class="breath-cut"
+  aria-label={t.label}
+  data-breath-cut
+  data-angle="1"
+>
+  <figure class="breath-cut__stage">
+    <button
+      type="button"
+      class="breath-cut__viewport"
+      data-breath-cut-trigger
+      aria-label={`${t.label} · ${t.switchHint}`}
+      aria-pressed="false"
+    >
+      <img
+        class="breath-cut__img breath-cut__img--wide"
+        src={angleWide.src}
+        srcset={angleWide.srcSet}
+        sizes="(max-width: 640px) 92vw, 760px"
+        width={angleWide.width}
+        height={angleWide.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+      <img
+        class="breath-cut__img breath-cut__img--portrait"
+        src={anglePortrait.src}
+        srcset={anglePortrait.srcSet}
+        sizes="(max-width: 640px) 74vw, 360px"
+        width={anglePortrait.width}
+        height={anglePortrait.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </button>
+
+    <figcaption class="breath-cut__meta">
+      <span class="breath-cut__label">{t.label}</span>
+      <button type="button" class="breath-cut__toggle" data-breath-cut-trigger>
+        <span>04</span>
+        <span class="breath-cut__angle" data-breath-cut-angle>· I / II</span>
+      </button>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .breath-cut {
+    position: relative;
+    min-height: clamp(580px, 84vh, 860px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(84px, 12vh, 144px) clamp(24px, 7vw, 120px);
+    background: var(--loom-site-bg);
+  }
+
+  /* Fixed geometry: never resizes or shifts page flow */
+  .breath-cut__stage {
+    margin: 0;
+    width: clamp(300px, 54vw, 760px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .breath-cut__viewport {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .breath-cut__viewport:focus,
+  .breath-cut__toggle:focus {
+    outline: none;
+  }
+
+  .breath-cut__viewport:focus-visible,
+  .breath-cut__toggle:focus-visible {
+    outline: 1px solid var(--loom-site-text-subtle);
+    outline-offset: 6px;
+  }
+
+  .breath-cut__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .breath-cut__img--wide {
+    object-fit: cover;
+    object-position: center 42%;
+    opacity: 1;
+  }
+
+  .breath-cut__img--portrait {
+    object-fit: contain;
+    object-position: center center;
+    opacity: 0;
+  }
+
+  .breath-cut[data-angle='2'] .breath-cut__img--wide {
+    opacity: 0;
+  }
+
+  .breath-cut[data-angle='2'] .breath-cut__img--portrait {
+    opacity: 1;
+  }
+
+  .breath-cut__meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .breath-cut__label {
+    font-family: var(--loom-site-font-sans);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--loom-site-text-muted);
+  }
+
+  .breath-cut__toggle {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--loom-site-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--loom-site-text-subtle);
+    transition: color 180ms ease;
+  }
+
+  .breath-cut__toggle:hover {
+    color: var(--loom-site-text);
+  }
+
+  .breath-cut__angle {
+    opacity: 0.68;
+  }
+
+  @media (max-width: 640px) {
+    .breath-cut {
+      min-height: clamp(460px, 72vh, 660px);
+    }
+
+    .breath-cut__stage {
+      width: 90vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .breath-cut__img {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-breath-cut]').forEach((section) => {
+    const triggers = Array.from(section.querySelectorAll<HTMLButtonElement>('[data-breath-cut-trigger]'));
+    const angleEl = section.querySelector<HTMLElement>('[data-breath-cut-angle]');
+    let currentAngle: '1' | '2' = '1';
+
+    const toggle = () => {
+      currentAngle = currentAngle === '1' ? '2' : '1';
+      section.dataset.angle = currentAngle;
+      triggers.forEach((btn) => btn.setAttribute('aria-pressed', String(currentAngle === '2')));
+      if (angleEl) {
+        angleEl.textContent = currentAngle === '2' ? '· II / II' : '· I / II';
+      }
+    };
+
+    triggers.forEach((btn) => btn.addEventListener('click', toggle));
+  });
+</script>

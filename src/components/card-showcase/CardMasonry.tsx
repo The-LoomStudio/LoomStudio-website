@@ -1,19 +1,19 @@
 import type { SiteLocale } from '../../lib/i18n'
 import { getHomeDemoText, type HomeDemoText } from '../../data/home-demo-copy'
-import { memo, useEffect, useRef } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import './card-showcase.css'
 import ZoomImage from '../illustration/ZoomImage'
 import type { DisplayImage } from '../../lib/site-images'
 
 const portraitCards = [
-  { src: '/images/cards/display/card-001.png', alt: '角色卡展示图一' },
+  { src: '/images/cards/display/card-019.png', alt: '角色卡展示图一' },
   { src: '/images/cards/display/card-002.png', alt: '角色卡展示图二' },
   { src: '/images/cards/display/card-003.png', alt: '角色卡展示图三' },
-  { src: '/images/cards/display/card-004.png', alt: '角色卡展示图四' },
+  { src: '/images/cards/display/card-020.png', alt: '角色卡展示图四' },
   { src: '/images/cards/display/card-005.png', alt: '角色卡展示图五' },
   { src: '/images/cards/display/card-006.png', alt: '角色卡展示图六' },
-  { src: '/images/cards/display/card-007.png', alt: '角色卡展示图七' },
-  { src: '/images/cards/display/card-008.png', alt: '角色卡展示图八' },
+  { src: '/images/cards/display/card-021.png', alt: '角色卡展示图七' },
+  { src: '/images/cards/display/card-022.png', alt: '角色卡展示图八' },
   { src: '/images/cards/display/card-009.png', alt: '角色卡展示图九' },
   { src: '/images/cards/display/card-010.png', alt: '角色卡展示图十' },
   { src: '/images/cards/display/card-011.png', alt: '角色卡展示图十一' },
@@ -28,8 +28,8 @@ const portraitCards = [
 
 const landscapeCards = [
   {
-    src: '/images/cards_wide/card-wide-001.png',
-    alt: '向日葵花田中的女孩',
+    src: '/images/cards_wide/card-wide-007.png',
+    alt: '宽幅角色场景插画一',
   },
   {
     src: '/images/cards_wide/card-wide-002.png',
@@ -37,11 +37,11 @@ const landscapeCards = [
   },
   {
     src: '/images/cards_wide/card-wide-003.png',
-    alt: '城堡前的金发骑士',
+    alt: '星空花田中的透明舞台插画',
   },
   {
-    src: '/images/cards_wide/card-wide-004.png',
-    alt: '海边的白发精灵',
+    src: '/images/cards_wide/card-wide-008.png',
+    alt: '宽幅角色场景插画二',
   },
   {
     src: '/images/cards_wide/card-wide-005.png',
@@ -58,10 +58,48 @@ export const selectedCard = {
   alt: '窗边读书的诺姆',
 }
 
-export const cards = [...portraitCards, ...landscapeCards, selectedCard]
+const sniperReadyCard = {
+  src: '/images/cards_wide/card-wide-009.png',
+  alt: '雪地狙击手待命',
+}
+
+const sniperAimCard = {
+  src: '/images/cards_wide/card-wide-010.png',
+  alt: '雪地狙击手举枪瞄准',
+}
+
+const sniperCopy: Record<SiteLocale, { idleBadge: string; activeBadge: string; skill: string; line: string }> = {
+  'zh-CN': {
+    idleBadge: '02 FRAMES · 点击触发动作',
+    activeBadge: 'AIMING · 点击复位',
+    skill: '【直觉 · 检定通过】',
+    line: '「风速偏左三度——别动。」',
+  },
+  en: {
+    idleBadge: '02 FRAMES · CLICK TO TRIGGER',
+    activeBadge: 'AIMING · CLICK TO RESET',
+    skill: '[PERCEPTION · SUCCESS]',
+    line: '"Wind three degrees left—hold still."',
+  },
+  ja: {
+    idleBadge: '02 FRAMES · クリックで発動',
+    activeBadge: 'AIMING · クリックで戻す',
+    skill: '【直感 · 判定成功】',
+    line: '「風は左へ三度——動くな。」',
+  },
+  ko: {
+    idleBadge: '02 FRAMES · 클릭하여 전환',
+    activeBadge: 'AIMING · 클릭하여 복귀',
+    skill: '【직감 · 판정 성공】',
+    line: '「풍속 왼쪽으로 3도—움직이지 마.」',
+  },
+}
+
+export const cards = [...portraitCards, ...landscapeCards, sniperReadyCard, sniperAimCard, selectedCard]
 
 interface GallerySlot {
   card: { src: string; alt: string }
+  actionCard?: { src: string; alt: string }
   slot: string
   /** Parallax depth speed: negative = recedes (background), positive = floats forward (foreground), 0 = anchored */
   depth: number
@@ -216,7 +254,7 @@ const clusters: GalleryCluster[] = [
     items: [
       { card: portraitCards[11], slot: 'a', depth: 0.09, sizes: '(max-width: 720px) 50vw, 24vw' },
       { card: portraitCards[12], slot: 'b', depth: -0.07, sizes: '(max-width: 720px) 50vw, 18vw' },
-      { card: landscapeCards[4], slot: 'c', depth: 0.05, sizes: '(max-width: 720px) 100vw, 40vw' },
+      { card: sniperReadyCard, actionCard: sniperAimCard, slot: 'c', depth: 0.05, sizes: '(max-width: 720px) 100vw, 40vw' },
       { card: portraitCards[13], slot: 'd', depth: 0.12, sizes: '(max-width: 720px) 50vw, 20vw' },
       { card: portraitCards[14], slot: 'e', depth: -0.05, sizes: '(max-width: 720px) 50vw, 22vw' },
     ],
@@ -265,6 +303,8 @@ function CardMasonry({
 }) {
   const text = getHomeDemoText(locale)
   const rootRef = useRef<HTMLDivElement>(null)
+  const [sniperArmed, setSniperArmed] = useState(false)
+  const actionText = sniperCopy[locale] ?? sniperCopy['zh-CN']
 
   useEffect(() => {
     const root = rootRef.current
@@ -341,10 +381,61 @@ function CardMasonry({
           >
             {cluster.mark}
           </span>
-          {cluster.items.map(({ card, slot, depth, sizes, isSource, isCutout }) => {
+          {cluster.items.map(({ card, actionCard, slot, depth, sizes, isSource, isCutout }) => {
             const img = images[card.src]
             if (!img) return null
+            const actionImg = actionCard ? images[actionCard.src] : undefined
             const plane = depth >= 0.06 ? 'front' : depth <= -0.05 ? 'back' : 'mid'
+            if (actionCard && actionImg) {
+              return (
+                <div
+                  key={card.src}
+                  className={`card-masonry__item card-slot--${slot} card-plane--${plane} card-masonry__item--action`}
+                  data-card-depth={depth}
+                >
+                  <button
+                    type="button"
+                    className="card-action-stage"
+                    data-armed={sniperArmed ? 'true' : 'false'}
+                    aria-pressed={sniperArmed}
+                    onClick={() => setSniperArmed((prev) => !prev)}
+                  >
+                    <span className="card-action-stage__frame">
+                      <img
+                        className="card-action-stage__img card-action-stage__img--base"
+                        src={img.src}
+                        srcSet={img.srcSet}
+                        sizes={sizes ?? '(max-width: 720px) 100vw, 40vw'}
+                        width={img.width}
+                        height={img.height}
+                        alt={card.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <img
+                        className="card-action-stage__img card-action-stage__img--active"
+                        src={actionImg.src}
+                        srcSet={actionImg.srcSet}
+                        sizes={sizes ?? '(max-width: 720px) 100vw, 40vw'}
+                        width={actionImg.width}
+                        height={actionImg.height}
+                        alt={actionCard.alt}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </span>
+                    <span className="card-action-stage__meta" aria-live="polite">
+                      <span className="card-action-stage__index">
+                        {sniperArmed ? '02 / 02' : '01 / 02'}
+                      </span>
+                      <span className="card-action-stage__line">
+                        {sniperArmed ? actionText.line : actionText.idleBadge}
+                      </span>
+                    </span>
+                  </button>
+                </div>
+              )
+            }
             return (
               <div
                 key={card.src}

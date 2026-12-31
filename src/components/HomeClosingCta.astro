@@ -1,6 +1,7 @@
 ---
 import { ArrowUpRight } from '@lucide/astro';
 import { getLocalizedPath, type SiteLocale } from '../lib/i18n';
+import { siteImage } from '../lib/site-images';
 
 interface Props {
   locale?: SiteLocale;
@@ -8,6 +9,10 @@ interface Props {
 
 const { locale = 'zh-CN' } = Astro.props;
 const downloadHref = getLocalizedPath('/download', locale);
+const [cutoutLeft, cutoutRight] = await Promise.all([
+  siteImage('/images/cards/cutouts/cutout-001.png', [360, 640], 88),
+  siteImage('/images/cards/cutouts/cutout-002.png', [360, 640], 88),
+]);
 
 const copy = {
   'zh-CN': {
@@ -55,6 +60,30 @@ const copy = {
 
 <section id="get-started" class="closing-cta" aria-labelledby="closing-cta-title">
   <div class="closing-cta__band">
+    <figure class="closing-cta__cutout closing-cta__cutout--left" data-parallax="0.055" aria-hidden="true">
+      <img
+        src={cutoutLeft.src}
+        srcset={cutoutLeft.srcSet}
+        sizes="240px"
+        width={cutoutLeft.width}
+        height={cutoutLeft.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+    <figure class="closing-cta__cutout closing-cta__cutout--right" data-parallax="-0.055" aria-hidden="true">
+      <img
+        src={cutoutRight.src}
+        srcset={cutoutRight.srcSet}
+        sizes="240px"
+        width={cutoutRight.width}
+        height={cutoutRight.height}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
     <div class="closing-cta__inner" data-motion-reveal>
       <div class="closing-cta__lead">
         <p class="closing-cta__tag">{copy.tag}</p>
@@ -88,23 +117,63 @@ const copy = {
 
 <style>
   .closing-cta {
-    padding: clamp(40px, 6vh, 72px) 0 clamp(56px, 8vh, 96px);
+    padding: clamp(72px, 9vh, 112px) 0 clamp(64px, 8vh, 104px);
     background: var(--loom-site-bg);
+    overflow: clip;
   }
 
   .closing-cta__band {
+    position: relative;
     width: min(1320px, calc(100% - 72px));
     margin: 0 auto;
     padding: clamp(44px, 6vw, 76px) clamp(28px, 5vw, 68px);
     background: color-mix(in srgb, var(--loom-site-surface) 78%, transparent);
     box-sizing: border-box;
+    overflow: visible;
+  }
+
+  .closing-cta__cutout {
+    position: absolute;
+    bottom: -14px;
+    margin: 0;
+    width: clamp(160px, 14.5vw, 224px);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .closing-cta__cutout--left {
+    left: -26px;
+  }
+
+  .closing-cta__cutout--right {
+    right: -24px;
+  }
+
+  .closing-cta__cutout img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.46));
   }
 
   .closing-cta__inner {
+    position: relative;
+    z-index: 3;
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 28px;
     align-items: center;
+    padding-inline: clamp(140px, 13vw, 200px);
+  }
+
+  @media (max-width: 1220px) {
+    .closing-cta__cutout {
+      display: none;
+    }
+
+    .closing-cta__inner {
+      padding-inline: 0;
+    }
   }
 
   .closing-cta__lead {

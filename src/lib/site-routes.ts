@@ -23,8 +23,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'home',
     baseHref: '/',
-    image: 'banners/nom-banner-015.png',
-    detail: 'illustrations/nom-illustration-004.png',
+    image: 'banners/nom-banner-025.png',
+    detail: 'expressions/nom-expression-001.png',
     i18n: {
       'zh-CN': { label: '发布', short: '首页', caption: '本地优先的 Agent 叙事工作台。从一个角色出发，走进完整世界。' },
       'en': { label: 'Release', short: 'Home', caption: 'Weave worlds, interweave stories. A single character opens a new timeline.' },
@@ -35,8 +35,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'showcase',
     baseHref: '/showcase',
-    image: 'illustrations/nom-illustration-001.png',
-    detail: 'banners/nom-banner-020.png',
+    image: 'banners/nom-banner-026.png',
+    detail: 'expressions/nom-expression-006.png',
     i18n: {
       'zh-CN': { label: '作品展厅', short: '展厅', caption: '一封来信，一座陌生的城。每一次选择，都有新的故事。' },
       'en': { label: 'Showcase', short: 'Showcase', caption: 'A letter from afar, an unfamiliar town. With every choice comes a new chapter.' },
@@ -47,8 +47,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'marketplace',
     baseHref: '/marketplace',
-    image: 'banners/nom-banner-017.png',
-    detail: 'banners/nom-banner-007.png',
+    image: 'banners/nom-banner-027.png',
+    detail: 'expressions/nom-expression-007.png',
     i18n: {
       'zh-CN': { label: '生态市场', short: '市场', caption: '角色、设定与创作的工具。让故事拥有更多可能。' },
       'en': { label: 'Marketplace', short: 'Market', caption: 'Characters, lore, and creation tools. New possibilities for every world.' },
@@ -59,8 +59,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'download',
     baseHref: '/download',
-    image: 'banners/nom-banner-009.png',
-    detail: 'banners/nom-banner-016.png',
+    image: 'banners/nom-banner-021.png',
+    detail: 'illustrations/nom-illustration-008.png',
     i18n: {
       'zh-CN': { label: '客户端下载', short: '下载', caption: '把故事带回自己的工作台。下一段旅程，从这里开始。' },
       'en': { label: 'Download', short: 'Download', caption: 'A local workbench for stories. Installation and startup instructions.' },
@@ -71,8 +71,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'docs',
     baseHref: '/docs',
-    image: 'illustrations/nom-illustration-007.png',
-    detail: 'banners/nom-banner-014.png',
+    image: 'banners/nom-banner-024.png',
+    detail: 'illustrations/nom-illustration-009.png',
     i18n: {
       'zh-CN': { label: '公开文档', short: '文档', caption: '翻开工作台的使用手册。从第一步，到故事的深处。' },
       'en': { label: 'Documentation', short: 'Docs', caption: 'Open the workbench guide. From initial setup to the details of storytelling.' },
@@ -83,7 +83,7 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'architecture',
     baseHref: '/docs/architecture',
-    image: 'banners/nom-banner-003.png',
+    image: 'banners/nom-banner-007.png',
     detail: 'banners/nom-banner-012.png',
     i18n: {
       'zh-CN': { label: '架构地图', short: '架构', caption: '正文、推演与上下文。沿着一条线，走进工作台的幕后。' },
@@ -95,8 +95,8 @@ const rawRoutes: RouteTemplate[] = [
   {
     id: 'news',
     baseHref: '/news',
-    image: 'banners/nom-banner-018.png',
-    detail: 'banners/nom-banner-021.png',
+    image: 'banners/nom-banner-022.png',
+    detail: 'expressions/nom-expression-002.png',
     i18n: {
       'zh-CN': { label: '工作室手记', short: '动态', caption: '新消息、小修补，还有创作途中的一点灵感。来公告板前，看看最近的故事。' },
       'en': { label: 'Studio Notes', short: 'News', caption: 'Updates, refinements, and creative sparks. Check the board for the latest stories.' },
@@ -108,7 +108,7 @@ const rawRoutes: RouteTemplate[] = [
     id: 'stickers',
     baseHref: '/stickers',
     image: 'stickers/fullbody/welcome.png',
-    detail: 'stickers/bust/wink.png',
+    detail: 'expressions/nom-expression-004.png',
     i18n: {
       'zh-CN': { label: 'Nom 表情包', short: '表情包', caption: '有时认真，有时困困。挑一张 Nom，把一点陪伴带进日常。' },
       'en': { label: 'Nom Stickers', short: 'Stickers', caption: 'Thoughtful, sleepy, or a little proud. A little Nom for everyday moments.' },

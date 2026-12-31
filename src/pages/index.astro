@@ -9,6 +9,7 @@ import { cards } from '../components/card-showcase/CardMasonry.tsx';
 import WhyDifferent from '../components/WhyDifferent.astro';
 import AudienceSplit from '../components/AudienceSplit.astro';
 import HomeClosingCta from '../components/HomeClosingCta.astro';
+import MagicLibraryInterlude from '../components/MagicLibraryInterlude.astro';
 import StoryParallaxWall from '../components/StoryParallaxWall.astro';
 import StudioStageJourney from '../components/studio-stage/StudioStageJourney';
 import BreathingInterlude from '../components/BreathingInterlude.astro';
@@ -18,36 +19,35 @@ const cardImages = Object.fromEntries(await Promise.all(cards.map(async ({ src }
 
 const heroSlides = [
   {
-    id: 'window',
-    main: await siteImage('/images/nom/banners/nom-banner-005.png', [640, 960, 1440, 1920], 88),
-    detail: await siteImage('/images/nom/illustrations/nom-illustration-001.png', [360, 720], 88),
-    label: { 'zh-CN': '旧城窗边', en: 'Old Town Window', ja: '旧市街の窓辺', ko: '구시가지 창가' },
+    id: 'cafe',
+    main: await siteImage('/images/nom/banners/nom-banner-025.png', [640, 960, 1440, 1920], 88),
+    detail: await siteImage('/images/nom/illustrations/nom-illustration-002.png', [360, 720], 88),
+    label: { 'zh-CN': '街角咖啡馆', en: 'Corner Cafe', ja: '街角のカフェ', ko: '길모퉁이 카페' },
   },
   {
-    id: 'rain',
-    main: await siteImage('/images/nom/banners/nom-banner-008.png', [640, 960, 1440, 1920], 88),
-    detail: await siteImage('/images/nom/illustrations/nom-illustration-004.png', [360, 720], 88),
-    label: { 'zh-CN': '雨夜街道', en: 'Rainy Street', ja: '雨夜の通り', ko: '비 오는 밤거리' },
+    id: 'street',
+    main: await siteImage('/images/nom/banners/nom-banner-026.png', [640, 960, 1440, 1920], 88),
+    detail: await siteImage('/images/nom/illustrations/nom-illustration-003.png', [360, 720], 88),
+    label: { 'zh-CN': '阳光钟楼街', en: 'Sunlit Clock Street', ja: '陽だまりの時計通り', ko: '햇살 시계탑 거리' },
   },
   {
-    id: 'dusk',
-    main: await siteImage('/images/nom/banners/nom-banner-018.png', [640, 960, 1440, 1920], 88),
+    id: 'terrace',
+    main: await siteImage('/images/nom/banners/nom-banner-027.png', [640, 960, 1440, 1920], 88),
+    detail: await siteImage('/images/nom/illustrations/nom-illustration-006.png', [360, 720], 88),
+    label: { 'zh-CN': '海风露台', en: 'Seaside Terrace', ja: '海風のテラス', ko: '바닷바람 테라스' },
+  },
+  {
+    id: 'library',
+    main: await siteImage('/images/nom/banners/nom-banner-014.png', [640, 960, 1440, 1920], 88),
     detail: await siteImage('/images/nom/illustrations/nom-illustration-007.png', [360, 720], 88),
-    label: { 'zh-CN': '黄昏钟楼', en: 'Clocktower at Dusk', ja: '黄昏の時計塔', ko: '황혼의 시계탑' },
-  },
-  {
-    id: 'train',
-    main: await siteImage('/images/nom/banners/nom-banner-016.png', [640, 960, 1440, 1920], 88),
-    detail: await siteImage('/images/nom/banners/nom-banner-007.png', [360, 720], 88),
-    label: { 'zh-CN': '夜间列车', en: 'Night Train', ja: '夜行列車', ko: '야간 열차' },
+    label: { 'zh-CN': '暮色图书馆', en: 'Twilight Library', ja: '黄昏の図書館', ko: '황혼의 도서관' },
   },
 ];
 const brand = await siteImage('/brand/banner.png', [360, 720, 1080], 90);
-const promptIllustration = await siteImage('/images/nom/illustrations/nom-illustration-001.png', [480, 960], 90);
-const interludeOne = await siteImage('/images/nom/banners/nom-banner-017.png', [360, 720], 88);
-const interludeTwo = await siteImage('/images/nom/banners/nom-banner-014.png', [360, 720], 88);
-const interludeThree = await siteImage('/images/nom/banners/nom-banner-008.png', [360, 720], 88);
-const interludeFour = await siteImage('/images/nom/banners/nom-banner-018.png', [360, 720], 88);
+const promptIllustration = await siteImage('/images/nom/illustrations/nom-illustration-004.png', [480, 960], 90);
+const interludeOne = await siteImage('/images/nom/banners/nom-banner-001.png', [360, 720], 88);
+const interludeTwo = await siteImage('/images/nom/banners/nom-banner-002.png', [360, 720], 88);
+const interludeThree = await siteImage('/images/nom/banners/nom-banner-006.png', [360, 720], 88);
 
 import { getLocaleFromPath, getHomeCopy, getLocalizedPath, type SiteLocale } from '../lib/i18n';
 
@@ -74,10 +74,10 @@ const descriptions: Record<SiteLocale, string> = {
 };
 
 const interludes: Record<SiteLocale, [string, string, string, string]> = {
-  'zh-CN': ['雨停之后', '旧街灯影', '第四十二页', '夜色未尽'],
-  en: ['AFTER THE RAIN', 'LAMPLIGHT', 'PAGE 42', 'LATE LIGHT'],
-  ja: ['雨上がり', '旧市街の灯', '第四十二頁', '夜の余韻'],
-  ko: ['비 갠 뒤', '구시가지 등불', '42쪽', '밤의 여운'],
+  'zh-CN': ['极光湖畔', '午后书页', '林间篝火', '晴海长椅'],
+  en: ['AURORA LAKE', 'SUNLIT PAGES', 'CAMPFIRE NIGHT', 'SEASIDE BENCH'],
+  ja: ['オーロラの湖畔', '午後の書頁', '森の焚き火', '海辺のベンチ'],
+  ko: ['오로라 호숫가', '오후의 책장', '숲속 모닥불', '바닷가 벤치'],
 };
 ---
 
@@ -113,7 +113,7 @@ const interludes: Record<SiteLocale, [string, string, string, string]> = {
 
       <StoryParallaxWall locale={currentLocale} />
 
-      <BreathingInterlude label={interludes[currentLocale][3]} num="04" align="center" image={interludeFour} />
+      <MagicLibraryInterlude locale={currentLocale} />
 
       <HomeClosingCta locale={currentLocale} />
 
