@@ -3,6 +3,4 @@ allowBuilds:
   esbuild: true
 
 publicHoistPattern:
-  - '*eslint*'
-  - '*prettier*'
   - 'cookie'
