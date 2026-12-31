@@ -405,8 +405,9 @@ export const SakuraFX = {
         this.pointFlower.particles = new Array(this.pointFlower.numFlowers);
         this.pointFlower.dataArray = new Float32Array(this.pointFlower.numFlowers * (3 + 3 + 2)); this.pointFlower.buffer = this.gl.createBuffer();
         this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.pointFlower.buffer); this.gl.bufferData(this.gl.ARRAY_BUFFER, this.pointFlower.dataArray, this.gl.DYNAMIC_DRAW); this.gl.bindBuffer(this.gl.ARRAY_BUFFER, null); this.unuseShader(this.pointFlower.program);
-        const BlossomParticle = function(){ this.velocity=[0,0,0]; this.baseVelocity=[0,0,0]; this.rotation=[0,0,0]; this.position=[0,0,0]; this.euler=[0,0,0]; this.size=1.0; this.windDriftPhase=Math.random()*Math.PI*2.0; this.windDriftFreq=0.6+Math.random()*1.2; this.windDriftAmp=0.12+Math.random()*0.3; this.microTurb=0.05+Math.random()*0.12; this.spiralPhase=Math.random()*Math.PI*2.0; this.spiralFreq=0.9+Math.random()*1.4; this.spiralAmp=0.08+Math.random()*0.2; this.loopBurstAmp=0.35+Math.random()*0.45; this.spinClamp=0.38+Math.random()*0.22; };
-        BlossomParticle.prototype.update = function(dt, et, windStrengthNorm = 0){
+        class BlossomParticle {
+            constructor(){ this.velocity=[0,0,0]; this.baseVelocity=[0,0,0]; this.rotation=[0,0,0]; this.position=[0,0,0]; this.euler=[0,0,0]; this.size=1.0; this.windDriftPhase=Math.random()*Math.PI*2.0; this.windDriftFreq=0.6+Math.random()*1.2; this.windDriftAmp=0.12+Math.random()*0.3; this.microTurb=0.05+Math.random()*0.12; this.spiralPhase=Math.random()*Math.PI*2.0; this.spiralFreq=0.9+Math.random()*1.4; this.spiralAmp=0.08+Math.random()*0.2; this.loopBurstAmp=0.35+Math.random()*0.45; this.spinClamp=0.38+Math.random()*0.22; }
+            update(dt, et, windStrengthNorm = 0){
             const windWave = Math.sin(et * this.windDriftFreq + this.windDriftPhase);
             const crossWave = Math.cos(et * (this.windDriftFreq * 0.7) + this.windDriftPhase * 0.6);
             const spiral = Math.sin(et * this.spiralFreq + this.spiralPhase);
@@ -431,7 +432,8 @@ export const SakuraFX = {
             this.euler[0] += (this.rotation[0] + windWave * 0.08 + spiral * 0.09 + spinBoost) * dt;
             this.euler[1] += (this.rotation[1] + crossWave * 0.06 - spiral * 0.07) * dt;
             this.euler[2] += (this.rotation[2] + lateralCurve * 0.10 + spinBoost * 0.55) * dt;
-        };
+            }
+        }
         for(let i = 0; i < this.pointFlower.numFlowers; i++) this.pointFlower.particles[i] = new BlossomParticle();
     },
     initPointFlowers: function() {

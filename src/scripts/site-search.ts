@@ -144,7 +144,7 @@ document.addEventListener('keydown', event => {
   event.preventDefault(); if (dialog.open && !closing) close(); else open();
 });
 dialog.addEventListener('keydown', event => {
-  if (event.isComposing || event.keyCode === 229) return;
+  if (event.isComposing || event.key === 'Process') return;
   if (event.target !== input && !(event.target as Element).closest('[data-search-results]')) return;
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault(); select(selected + (event.key === 'ArrowDown' ? 1 : -1), true);
